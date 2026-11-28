@@ -12,7 +12,7 @@ export const passwordChangeConfirm = ({ link, minutes }: Props) => {
 
   return {
     subject,
-    html: render('passwordChangeConfirm', { link, minutes, subject }),
+    html: render('password-change-confirm', { link, minutes, subject }),
     // For clients that don't show HTML.
     text: [
       t('password_change_confirm_asked'),

@@ -7,7 +7,7 @@ export const passwordChanged = () => {
 
   return {
     subject,
-    html: render('passwordChanged', { contact, subject }),
+    html: render('password-changed', { contact, subject }),
     // For clients that don't show HTML.
     text: [
       t('password_changed_notice'),

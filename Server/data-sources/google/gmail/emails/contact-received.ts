@@ -9,7 +9,7 @@ export const contactReceived = () => {
 
   return {
     subject,
-    html: render('contactReceived', { subject }),
+    html: render('contact-received', { subject }),
     // For clients that don't show HTML.
     text: [t('contact_received_thanks'), t('contact_received_unread')].join(
       ' '

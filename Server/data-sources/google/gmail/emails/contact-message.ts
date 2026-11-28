@@ -15,7 +15,7 @@ export const contactMessage = ({
 
     return {
       subject,
-      html: render('contactMessage', { message: message, subject }),
+      html: render('contact-message', { message: message, subject }),
       // For clients that don't show HTML.
       text: message,
     };
