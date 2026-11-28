@@ -20,15 +20,9 @@ import { PasswordChangeStatus } from 'server/Types/graphql.js';
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest();
 
-/** Where the emailed link points. Only development may fall back to the caller's origin. */
-function confirmUrl(context: Context): string {
-  const origin = context.headers.origin;
-
-  const url =
-    process.env.MAILER_PASSWORD_CHANGE_URL ||
-    (process.env.NODE_ENV === 'development' && typeof origin === 'string'
-      ? `${origin}/me/password/confirm`
-      : undefined);
+/** Where the emailed link points: the host's page, which only the deployment knows. */
+function confirmUrl(): string {
+  const url = process.env.MAILER_PASSWORD_CHANGE_URL;
 
   if (!url) {
     throw Unavailable(translate('api', 'error_email_unavailable'));
@@ -85,7 +79,7 @@ export default {
     ) => {
       const { email, userGUID } = requireUser(context);
       const input = validate(PasswordChangeRequestSchema, args.passwordChangeRequest);
-      const url = confirmUrl(context);
+      const url = confirmUrl();
 
       const user = await Users.findOne({ userGUID, active: true }, 'password');
 

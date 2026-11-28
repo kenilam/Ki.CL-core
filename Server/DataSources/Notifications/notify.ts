@@ -23,12 +23,11 @@ interface Words {
 const TOPIC = process.env.NOTIFICATIONS_TOPIC;
 const LOCAL_URL = process.env.NOTIFICATIONS_URL;
 
+// Relative to each source's own root: Ki.CL decides where that is and resolves the link.
 const PATHS: Record<string, (id: string) => string> = {
-  image_agent_threads: (id) => `/experiments/image-agent/${id}`,
-  kinetic_light_readings: (id) => `/experiments/kinetic-light/${id}`,
-  password_changes: () => '/me/password',
-  swatches: (id) => `/experiments/swatch/${id}`,
-  tree_of_life: (id) => `/experiments/tree-of-life/${id}/details`,
+  image_agent_threads: (id) => `/${id}`,
+  kinetic_light_readings: (id) => `/${id}`,
+  tree_of_life: (id) => `/${id}/details`,
 };
 
 const RUNNING = { level: 'info', running: true } as const;
