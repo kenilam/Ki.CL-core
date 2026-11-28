@@ -152,3 +152,5 @@ Config is entirely env-driven (`dotenv`, see `.env.template` for the full list -
 ## Writing
 
 Comments, commit messages and docs are read by people. Keep them plain: say what and why in normal sentences, no flourishes, no rhythm tricks, no narrating what the code already shows. If it would sound odd said out loud to a teammate, rewrite it.
+
+Text a person reads in `api.json` or `email.json` links what it names, as "Writing" in Ki.CL's CLAUDE.md says: a page on the site by its path, and a source, spec, tool or web feature by its own page.
