@@ -32,7 +32,7 @@ function throwOtolMiss(miss: { status: number; message?: string }): never {
  * nothing stored forward on the parent.
  * Batch variant shares Mongo warm-path + DataLoader `$in` loads.
  */
-export default {
+const resolvers = {
   Query: {
     treeOfLifeSubtree: async (
       _: unknown,
@@ -140,3 +140,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

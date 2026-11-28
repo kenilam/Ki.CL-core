@@ -40,7 +40,7 @@ function busyOnDuplicate(error: unknown): never {
   throw error;
 }
 
-export default {
+const resolvers = {
   Swatch: {
     name: (swatch: SwatchResult) => {
       return nameFor(swatch);
@@ -203,3 +203,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

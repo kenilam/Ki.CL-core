@@ -28,7 +28,9 @@ and `.` where none does.
 """
 input KineticLightOutline {
   title: NonEmptyString!
-  """Quarter-note beats per minute."""
+  """
+  Quarter-note beats per minute.
+  """
   tempo: Float!
   beatsPerBar: Int!
   steps: Int!
@@ -82,7 +84,9 @@ type KineticLightSection {
   to: Int!
   pattern: KineticLightPattern
   fill: KineticLightPattern
-  """A crash on the section's first beat."""
+  """
+  A crash on the section's first beat.
+  """
   crash: Boolean!
 }
 
@@ -97,19 +101,25 @@ type KineticLightArrangement {
   zoom: Float!
   hue: Float!
   glow: Float!
-  """The outline's `steps`, which the patterns are written in."""
+  """
+  The outline's `steps`, which the patterns are written in.
+  """
   steps: Int!
   sections: [KineticLightSection!]!
 }
 
-"""A chord symbol printed above the staff. `bar` and `beat` count from 1, in quarter notes."""
+"""
+A chord symbol printed above the staff. `bar` and `beat` count from 1, in quarter notes.
+"""
 type KineticLightChord {
   bar: Int!
   beat: Float!
   symbol: String!
 }
 
-"""Where a song came from: a sheet the API read, or a MIDI or MusicXML file."""
+"""
+Where a song came from: a sheet the API read, or a MIDI or MusicXML file.
+"""
 enum KineticLightSource {
   SHEET
   FILE
@@ -121,7 +131,9 @@ enum KineticLightStatus {
   FAILED
 }
 
-"""What a reading is busy with: the notes on the staff, then the chord symbols."""
+"""
+What a reading is busy with: the notes on the staff, then the chord symbols.
+"""
 enum KineticLightStage {
   NOTES
   CHORDS
@@ -139,44 +151,74 @@ type KineticLightReading {
   id: ID!
   source: KineticLightSource!
   status: KineticLightStatus!
-  """Null once the reading has finished."""
+  """
+  Null once the reading has finished.
+  """
   stage: KineticLightStage
-  """Bars the sheet reader found."""
+  """
+  Bars the sheet reader found.
+  """
   bars: Int
-  """Pitched notes the sheet reader found."""
+  """
+  Pitched notes the sheet reader found.
+  """
   notes: Int
-  """Why the read failed, in the visitor's language. Null unless FAILED."""
+  """
+  Why the read failed, in the visitor's language. Null unless FAILED.
+  """
   failure: String
-  """The notes on the staff, as MusicXML."""
+  """
+  The notes on the staff, as MusicXML.
+  """
   musicxml: String
-  """The MIDI file, in base64."""
+  """
+  The MIDI file, in base64.
+  """
   midi: String
-  """The file's name without its extension, until a reader finds the title."""
+  """
+  The file's name without its extension, until a reader finds the title.
+  """
   title: String!
-  """Quarter-note beats per minute."""
+  """
+  Quarter-note beats per minute.
+  """
   tempo: Float
   beatsPerBar: Int
   chords: [KineticLightChord!]!
-  """Null until the owner has asked a model to arrange the song."""
+  """
+  Null until the owner has asked a model to arrange the song.
+  """
   arrangement: KineticLightArrangement
-  """The caller made this song, so they can ask for an arrangement."""
+  """
+  The caller made this song, so they can ask for an arrangement.
+  """
   mine: Boolean!
   createdAt: DateTime!
   updatedAt: DateTime!
 }
 
-"""Sheets the caller may still read today."""
+"""
+Sheets the caller may still read today.
+"""
 type KineticLightAllowance {
-  """Also 0 while the service is at its own limit."""
+  """
+  Also 0 while the service is at its own limit.
+  """
   remaining: Int!
   limit: Int!
-  """Set while the caller has to wait before the next read."""
+  """
+  Set while the caller has to wait before the next read.
+  """
   nextAllowedAt: DateTime
-  """One of the caller's sheets is being read. A new one is refused until it ends."""
+  """
+  One of the caller's sheets is being read. A new one is refused until it ends.
+  """
   busy: Boolean!
 }
 
-"""A song in a list, without its notes."""
+"""
+A song in a list, without its notes.
+"""
 type KineticLightSong {
   id: ID!
   title: String!
@@ -185,14 +227,22 @@ type KineticLightSong {
 }
 
 type Query {
-  """The caller's sheets still being read, newest first."""
+  """
+  The caller's sheets still being read, newest first.
+  """
   kineticLightReadings: [KineticLightReading!]!
-  """The caller's songs that are ready to play, newest first."""
+  """
+  The caller's songs that are ready to play, newest first.
+  """
   kineticLightSongs: [KineticLightSong!]!
-  """The example songs every visitor can play, in the order they were added."""
+  """
+  The example songs every visitor can play, in the order they were added.
+  """
   kineticLightExamples: [KineticLightSong!]!
   kineticLightAllowance: KineticLightAllowance!
-  """A song by its id, for anyone with the link. Null once it has expired."""
+  """
+  A song by its id, for anyone with the link. Null once it has expired.
+  """
   kineticLightReading(id: ID!): KineticLightReading
 }
 
@@ -203,17 +253,24 @@ type Mutation {
   pushes it when it's done. A caller has one reading at a time.
   """
   kineticLightRead(file: KineticLightFile!): KineticLightReading!
-  """Keeps a MIDI or MusicXML file as a song, so it has a link."""
+  """
+  Keeps a MIDI or MusicXML file as a song, so it has a link.
+  """
   kineticLightSave(song: KineticLightSongInput!): KineticLightReading!
   """
   Asks a model to choose how the caller's song starts and to write its drums,
   from an outline the browser made of it. A song is arranged once: one that
   already has an arrangement comes back as it is.
   """
-  kineticLightArrange(id: ID!, outline: KineticLightOutline!): KineticLightReading!
+  kineticLightArrange(
+    id: ID!
+    outline: KineticLightOutline!
+  ): KineticLightReading!
 }
 
 type Subscription {
-  """Pushes each of the caller's readings as it fills in and when it finishes."""
+  """
+  Pushes each of the caller's readings as it fills in and when it finishes.
+  """
   kineticLightReadingUpdated: KineticLightReading!
 }

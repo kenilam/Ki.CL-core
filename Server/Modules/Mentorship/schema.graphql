@@ -11,7 +11,9 @@ type MentorshipQuote {
   text: String!
   rating: Int!
   writtenAt: DateTime!
-  """The writer's job title and employer. Their name is not kept."""
+  """
+  The writer's job title and employer. Their name is not kept.
+  """
   title: String
   organisation: String
 }

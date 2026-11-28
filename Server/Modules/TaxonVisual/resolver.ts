@@ -69,7 +69,7 @@ async function resolveNode(ottId: number, name: string, rank: string | null) {
   return existing;
 }
 
-export default {
+const resolvers = {
   Query: {
     taxonVisual: async (
       _: unknown,
@@ -276,3 +276,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

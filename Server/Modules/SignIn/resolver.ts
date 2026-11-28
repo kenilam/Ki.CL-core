@@ -7,7 +7,7 @@ import { BadUserInput, Forbidden } from 'server/Errors/index.js';
 import type { Context } from 'server/Context/index.js';
 import { translate } from 'server/Helpers/translate.js';
 
-export default {
+const resolvers = {
   Mutation: {
     signIn: async (_: unknown, args: { signIn: unknown }, context: Context) => {
       const input = validate(SignInSchema, args.signIn);
@@ -39,3 +39,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

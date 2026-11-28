@@ -1,4 +1,6 @@
-"""A picture someone uploaded. `data` is its bytes in base64."""
+"""
+A picture someone uploaded. `data` is its bytes in base64.
+"""
 input SwatchFile {
   data: String!
 }
@@ -74,49 +76,79 @@ type Swatch {
   id: ID!
   source: SwatchSource!
   status: SwatchStatus!
-  """Null once the swatch is made or has failed."""
+  """
+  Null once the swatch is made or has failed.
+  """
   stage: SwatchStage
-  """`#RRGGBB`. Null while an upload is still being read."""
+  """
+  `#RRGGBB`. Null while an upload is still being read.
+  """
   hex: String
-  """The colour's name, in the visitor's language. Null until it's named."""
+  """
+  The colour's name, in the visitor's language. Null until it's named.
+  """
   name: String
   tone: SwatchTone
-  """The path of the photograph, also shown in place of the film with reduced motion."""
+  """
+  The path of the photograph, also shown in place of the film with reduced motion.
+  """
   still: String
-  """The path of the film, an MP4 that loops."""
+  """
+  The path of the film, an MP4 that loops.
+  """
   video: String
   """
   The film has its own sound, the subject's natural sound, which the page plays
   over `tone` when the visitor turns the sound on.
   """
   audio: Boolean!
-  """Why it failed, in the visitor's language. Null unless FAILED."""
+  """
+  Why it failed, in the visitor's language. Null unless FAILED.
+  """
   failure: String
-  """The caller uploaded this swatch."""
+  """
+  The caller uploaded this swatch.
+  """
   mine: Boolean!
   createdAt: DateTime!
   updatedAt: DateTime!
 }
 
-"""New swatches the caller may still make today."""
+"""
+New swatches the caller may still make today.
+"""
 type SwatchAllowance {
-  """Also 0 while the service is at its own limit."""
+  """
+  Also 0 while the service is at its own limit.
+  """
   remaining: Int!
   limit: Int!
-  """Set while the caller has to wait before the next one."""
+  """
+  Set while the caller has to wait before the next one.
+  """
   nextAllowedAt: DateTime
-  """One of the caller's swatches is being made. A new one is refused until it ends."""
+  """
+  One of the caller's swatches is being made. A new one is refused until it ends.
+  """
   busy: Boolean!
 }
 
 type Query {
-  """A swatch by its id."""
+  """
+  A swatch by its id.
+  """
   swatch(id: ID!): Swatch
-  """Every finished swatch, newest first, up to 500, for finding the one nearest a colour."""
+  """
+  Every finished swatch, newest first, up to 500, for finding the one nearest a colour.
+  """
   swatchList: [Swatch!]!
-  """The caller's uploads, newest first, including any still being made."""
+  """
+  The caller's uploads, newest first, including any still being made.
+  """
   swatches: [Swatch!]!
-  """Every picked colour that has a swatch, ready or being made, oldest first."""
+  """
+  Every picked colour that has a swatch, ready or being made, oldest first.
+  """
   swatchPicks: [Swatch!]!
   """
   Up to five swatches every visitor sees first, oldest first. The host opens
@@ -143,6 +175,8 @@ type Mutation {
 }
 
 type Subscription {
-  """Pushes a swatch as each step of making it finishes."""
+  """
+  Pushes a swatch as each step of making it finishes.
+  """
   swatchUpdated(id: ID!): Swatch!
 }

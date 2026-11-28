@@ -2,7 +2,7 @@ import type { Context } from 'server/Context/index.js';
 import { parseCookies } from 'server/Helpers/cookies.js';
 import * as session from 'server/Helpers/session.js';
 
-export default {
+const resolvers = {
   Mutation: {
     signOut: async (_: unknown, __: unknown, context: Context) => {
       await session.end(
@@ -16,3 +16,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

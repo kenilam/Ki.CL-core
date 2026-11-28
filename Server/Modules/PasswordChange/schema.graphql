@@ -13,15 +13,21 @@ type Mutation {
   """
   Checks the current password, keeps the new one hashed, and emails the signed-in user a link to confirm the change.
   """
-  passwordChangeRequest(passwordChangeRequest: PasswordChangeRequestInput!): PasswordChange!
+  passwordChangeRequest(
+    passwordChangeRequest: PasswordChangeRequestInput!
+  ): PasswordChange!
   """
   Called from the emailed link. Any session may call it: the secret is the proof.
   """
-  passwordChangeConfirm(passwordChangeConfirm: PasswordChangeConfirmInput!): Boolean
+  passwordChangeConfirm(
+    passwordChangeConfirm: PasswordChangeConfirmInput!
+  ): Boolean
   """
   Sets the password kept with the request, once it has been confirmed.
   """
-  passwordChangeComplete(passwordChangeComplete: PasswordChangeCompleteInput!): Boolean
+  passwordChangeComplete(
+    passwordChangeComplete: PasswordChangeCompleteInput!
+  ): Boolean
 }
 
 type Subscription {

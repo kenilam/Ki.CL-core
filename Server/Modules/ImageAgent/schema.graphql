@@ -5,32 +5,50 @@ enum ImageAgentRole {
 
 enum ImageAgentMessageKind {
   TEXT
-  """The agent needs one more thing before it draws."""
+  """
+  The agent needs one more thing before it draws.
+  """
   QUESTION
-  """Turned away by the governor. See `rejection`; `text` says why."""
+  """
+  Turned away by the governor. See `rejection`; `text` says why.
+  """
   REFUSAL
-  """The agent is drawing; `text` says what it is doing right now."""
+  """
+  The agent is drawing; `text` says what it is doing right now.
+  """
   PROGRESS
-  """A finished picture: `asset` and `score`."""
+  """
+  A finished picture: `asset` and `score`.
+  """
   IMAGE
-  """The drawing did not finish. `text` says why; see `exhaustion`."""
+  """
+  The drawing did not finish. `text` says why; see `exhaustion`.
+  """
   FAILURE
 }
 
 enum ImageAgentThreadStatus {
-  """Waiting on the person."""
+  """
+  Waiting on the person.
+  """
   IDLE
-  """Reading the last message."""
+  """
+  Reading the last message.
+  """
   THINKING
   DRAWING
 }
 
-"""Why the governor turned a request away."""
+"""
+Why the governor turned a request away.
+"""
 enum ImageAgentRejection {
   UNSAFE_SEXUAL
   UNSAFE_VIOLENT
   UNSAFE_OTHER
-  """Not about a picture: gibberish, tests, or instructions aimed at the model."""
+  """
+  Not about a picture: gibberish, tests, or instructions aimed at the model.
+  """
   SPAM
 }
 
@@ -51,7 +69,9 @@ enum ImageAgentStyle {
   RENDER_3D
 }
 
-"""Vision review of a delivered image, 1-10 per criterion."""
+"""
+Vision review of a delivered image, 1-10 per criterion.
+"""
 type ImageAgentScore {
   relevance: Float!
   quality: Float!
@@ -80,11 +100,15 @@ type ImageAgentMessage {
   at: DateTime!
 }
 
-"""One conversation with the agent, newest message last."""
+"""
+One conversation with the agent, newest message last.
+"""
 type ImageAgentThread {
   id: ID!
   status: ImageAgentThreadStatus!
-  """The agent's current understanding of the picture, once it has one."""
+  """
+  The agent's current understanding of the picture, once it has one.
+  """
   brief: String
   style: ImageAgentStyle
   """
@@ -97,24 +121,32 @@ type ImageAgentThread {
   updatedAt: DateTime!
 }
 
-"""What the caller may still draw today."""
+"""
+What the caller may still draw today.
+"""
 type ImageAgentAllowance {
   remaining: Int!
   limit: Int!
-  """Set while the caller has to wait before the next message."""
+  """
+  Set while the caller has to wait before the next message.
+  """
   nextAllowedAt: DateTime
   """
   A turn is running in one of the caller's conversations. A new message is
   refused until it ends.
   """
   busy: Boolean!
-  """The caller's conversations with a turn running, most recent first."""
+  """
+  The caller's conversations with a turn running, most recent first.
+  """
   running: [ImageAgentThread!]!
 }
 
 type Query {
   imageAgentThread(id: ID!): ImageAgentThread
-  """The caller's conversations, most recently active first."""
+  """
+  The caller's conversations, most recently active first.
+  """
   imageAgentThreads(limit: Int): [ImageAgentThread!]!
   imageAgentAllowance: ImageAgentAllowance!
   """
@@ -147,6 +179,8 @@ type Mutation {
 }
 
 type Subscription {
-  """Pushes the whole conversation on every change."""
+  """
+  Pushes the whole conversation on every change.
+  """
   imageAgentThreadUpdated(id: ID!): ImageAgentThread!
 }

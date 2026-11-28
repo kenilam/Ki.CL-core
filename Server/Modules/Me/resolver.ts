@@ -3,7 +3,7 @@ import { Unauthenticated } from 'server/Errors/index.js';
 import type { Context } from 'server/Context/index.js';
 import { translate } from 'server/Helpers/translate.js';
 
-export default {
+const resolvers = {
   Query: {
     me: async (_: unknown, __: unknown, context: Context) => {
       if (!context.tokenPayload) {
@@ -43,3 +43,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

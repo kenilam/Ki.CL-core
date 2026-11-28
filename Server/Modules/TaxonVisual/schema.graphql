@@ -18,7 +18,9 @@ enum TaxonVisualExhaustion {
   BILLING
 }
 
-"""Vision QA scores from the studio generate pipeline."""
+"""
+Vision QA scores from the studio generate pipeline.
+"""
 type TaxonVisualScore {
   overall: Float!
   taxonMatch: Float!
@@ -36,19 +38,19 @@ type TaxonVisual {
   assetId: ID
   description: String
   visualScore: TaxonVisualScore
-  """Set only when status is EXHAUSTED."""
+  """
+  Set only when status is EXHAUSTED.
+  """
   exhaustion: TaxonVisualExhaustion
 }
 
 type Query {
-  taxonVisual(
-    ottId: Int!
-    name: String!
-    rank: String
-  ): TaxonVisual!
+  taxonVisual(ottId: Int!, name: String!, rank: String): TaxonVisual!
 }
 
 type Subscription {
-  """Pushes when async studio generation settles (READY, ERROR, or EXHAUSTED)."""
+  """
+  Pushes when async studio generation settles (READY, ERROR, or EXHAUSTED).
+  """
   taxonVisualUpdated(ottId: Int!): TaxonVisual!
 }

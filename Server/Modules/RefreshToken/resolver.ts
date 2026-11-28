@@ -4,7 +4,7 @@ import { translate } from 'server/Helpers/translate.js';
 import { parseCookies } from 'server/Helpers/cookies.js';
 import * as session from 'server/Helpers/session.js';
 
-export default {
+const resolvers = {
   Mutation: {
     refreshToken: async (_: unknown, __: unknown, context: Context) => {
       const token = parseCookies(
@@ -27,3 +27,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

@@ -18,7 +18,7 @@ function literal(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-export default {
+const resolvers = {
   Query: {
     taxonSearch: async (
       _: unknown,
@@ -80,3 +80,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

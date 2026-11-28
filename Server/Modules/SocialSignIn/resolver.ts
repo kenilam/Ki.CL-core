@@ -33,7 +33,7 @@ async function getProviderUserInfo(
   }
 }
 
-export default {
+const resolvers = {
   Mutation: {
     socialSignIn: async (
       _: unknown,
@@ -89,3 +89,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

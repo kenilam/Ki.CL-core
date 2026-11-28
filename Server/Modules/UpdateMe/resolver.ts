@@ -5,7 +5,7 @@ import { Unauthenticated } from 'server/Errors/index.js';
 import type { Context } from 'server/Context/index.js';
 import { translate } from 'server/Helpers/translate.js';
 
-export default {
+const resolvers = {
   Mutation: {
     // The password has its own module, `PasswordChange`, because it is confirmed by email.
     updateMe: async (
@@ -43,3 +43,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

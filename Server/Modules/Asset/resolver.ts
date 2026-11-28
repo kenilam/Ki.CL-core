@@ -1,6 +1,6 @@
 import type { Context } from 'server/Context/index.js';
 
-export default {
+const resolvers = {
   Query: {
     asset: async (_: unknown, args: { id: string }, context: Context) => {
       const id = args.id?.trim();
@@ -17,3 +17,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

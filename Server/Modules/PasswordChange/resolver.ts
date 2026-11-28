@@ -70,7 +70,7 @@ function requireUser(context: Context) {
   return context.user;
 }
 
-export default {
+const resolvers = {
   Query: {
     passwordChange: async (_: unknown, __: unknown, context: Context) => {
       const { userGUID } = requireUser(context);
@@ -250,3 +250,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

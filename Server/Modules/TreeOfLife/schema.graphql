@@ -31,11 +31,15 @@ Nothing is stored forward on the parent. Studio image via `asset` ← assetId.
 """
 type TreeOfLifeNode {
   nodeId: String!
-  """OTOL taxonomy id - an attribute/lookup key, not a relationship. Missing on some unnamed / synthetic nodes."""
+  """
+  OTOL taxonomy id - an attribute/lookup key, not a relationship. Missing on some unnamed / synthetic nodes.
+  """
   ottId: Int
   name: String
   rank: String
-  """Parent node, stitched from this node's own ancestorNodeId. Null for the root (no OTOL parent)."""
+  """
+  Parent node, stitched from this node's own ancestorNodeId. Null for the root (no OTOL parent).
+  """
   ancestor: TreeOfLifeNode
   descendants: [TreeOfLifeNode!]
   """
@@ -47,6 +51,8 @@ type TreeOfLifeNode {
   asset: Asset
   description: String
   visualStatus: TaxonVisualStatus
-  """Studio vision QA for the current asset, when generated."""
+  """
+  Studio vision QA for the current asset, when generated.
+  """
   visualScore: TaxonVisualScore
 }

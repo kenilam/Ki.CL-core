@@ -2,7 +2,7 @@ import { portfoliosOf } from 'server/DataSources/MongoDB/portfolioRelations.js';
 import type { Context } from 'server/Context/index.js';
 import type { MePayload } from 'server/Types/graphql.js';
 
-export default {
+const resolvers = {
   MePayload: {
     /*
      * Only the caller's own pieces: Me has already refused a revoked session,
@@ -25,3 +25,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

@@ -22,7 +22,7 @@ function inbox(): string {
   return address;
 }
 
-export default {
+const resolvers = {
   Mutation: {
     contact: async (
       _: unknown,
@@ -72,3 +72,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

@@ -1,6 +1,6 @@
 import { readMentorship } from './read.js';
 
-export default {
+const resolvers = {
   Query: {
     mentorship: async () => {
       const copy = await readMentorship();
@@ -18,3 +18,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

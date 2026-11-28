@@ -61,7 +61,7 @@ async function loadThread(
   }).lean<LeanImageAgentThread | null>();
 }
 
-export default {
+const resolvers = {
   Query: {
     imageAgentThread: async (
       _: unknown,
@@ -318,3 +318,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

@@ -9,7 +9,7 @@ import { ExistingRecord } from 'server/Errors/index.js';
 import type { Context } from 'server/Context/index.js';
 import { translate } from 'server/Helpers/translate.js';
 
-export default {
+const resolvers = {
   Mutation: {
     register: async (
       _: unknown,
@@ -52,3 +52,5 @@ export default {
     },
   },
 };
+
+export { resolvers };

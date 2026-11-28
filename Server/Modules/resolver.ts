@@ -8,7 +8,7 @@ import {
   NonEmptyStringResolver,
 } from 'graphql-scalars';
 
-export default {
+const resolvers = {
   DateTime: DateTimeResolver,
   EmailAddress: EmailAddressResolver,
   UUID: UUIDResolver,
@@ -17,3 +17,5 @@ export default {
   URL: URLResolver,
   NonEmptyString: NonEmptyStringResolver,
 };
+
+export { resolvers };

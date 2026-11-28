@@ -95,7 +95,7 @@ async function start(ownerGUID: string, name: string) {
 // How far back a reconnecting subscriber is caught up on readings that finished.
 const CAUGHT_UP_MS = 30 * 60 * 1000;
 
-export default {
+const resolvers = {
   KineticLightReading: {
     failure: (reading: ReadingResult) => {
       return reading.failure
@@ -349,3 +349,5 @@ export default {
     },
   },
 };
+
+export { resolvers };
