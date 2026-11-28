@@ -4,7 +4,10 @@ import { ProviderLimitError } from 'server/DataSources/AI/providerLimitError.js'
 import { releasePlate } from 'server/DataSources/MongoDB/TreeOfLife/claim.js';
 import { TreeOfLifeNodes } from 'server/DataSources/MongoDB/TreeOfLife/Model.js';
 import { settlePlate } from 'server/DataSources/MongoDB/TreeOfLife/plates.js';
-import { TaxonVisualExhaustion, TaxonVisualStatus } from 'server/Types/graphql.js';
+import {
+  TaxonVisualExhaustion,
+  TaxonVisualStatus,
+} from 'server/Types/graphql.js';
 import { generateTaxonDescription } from './generateDescription.js';
 import { runTaxonVisualPipeline } from './pipeline.js';
 import { buildTaxonDescriptionPrompt } from './prompt.js';
@@ -25,32 +28,32 @@ function exhaustionKind(error: unknown): TaxonVisualExhaustion | null {
     return null;
   }
 
-  return error.needsBilling ? TaxonVisualExhaustion.Billing : TaxonVisualExhaustion.Refills;
+  return error.needsBilling
+    ? TaxonVisualExhaustion.Billing
+    : TaxonVisualExhaustion.Refills;
 }
 
-function failureStatus(error: unknown): TaxonVisualStatus.Error | TaxonVisualStatus.Exhausted {
+function failureStatus(
+  error: unknown
+): TaxonVisualStatus.Error | TaxonVisualStatus.Exhausted {
   if (error instanceof ProviderLimitError) {
     return TaxonVisualStatus.Exhausted;
   }
   const message = error instanceof Error ? error.message : String(error);
-  return isQuotaMessage(message) ? TaxonVisualStatus.Exhausted : TaxonVisualStatus.Error;
+  return isQuotaMessage(message)
+    ? TaxonVisualStatus.Exhausted
+    : TaxonVisualStatus.Error;
 }
 
 export async function runGeneration(
   ottId: number,
   nodeId: string,
   name: string,
-  rank: string | null,
+  rank: string | null
 ) {
-
   try {
-    const {
-      assetId,
-      prompt,
-      description,
-      imageAttempts,
-      imageScore,
-    } = await runTaxonVisualPipeline(ottId, name, rank);
+    const { assetId, prompt, description, imageAttempts, imageScore } =
+      await runTaxonVisualPipeline(ottId, name, rank);
 
     /*
      * Only a real review is stored. `scored: false` means no provider ever
@@ -65,12 +68,12 @@ export async function runGeneration(
             taxonMatch: imageScore.taxon_match,
             pass: imageScore.pass,
           }
-        : null,
+        : null
     );
 
     console.log(
-      `[TaxonVisual] pipeline ready ottId=${ottId} attempts=${imageAttempts} `
-      + `score=${imageScore?.overall ?? 'n/a'} pass=${imageScore?.pass ?? 'n/a'}`,
+      `[TaxonVisual] pipeline ready ottId=${ottId} attempts=${imageAttempts} ` +
+        `score=${imageScore?.overall ?? 'n/a'} pass=${imageScore?.pass ?? 'n/a'}`
     );
 
     await TreeOfLifeNodes.findOneAndUpdate(
@@ -88,20 +91,23 @@ export async function runGeneration(
           error: null,
         },
         $unset: { imageUrl: 1 },
-      },
+      }
     );
-    publishTaxonVisualUpdated(toResult({
-      ottId,
-      nodeId,
-      description,
-      assetId,
-      visualScore,
-      status: TaxonVisualStatus.Ready,
-    }));
+    publishTaxonVisualUpdated(
+      toResult({
+        ottId,
+        nodeId,
+        description,
+        assetId,
+        visualScore,
+        status: TaxonVisualStatus.Ready,
+      })
+    );
     await settlePlate(nodeId, TaxonVisualStatus.Ready);
   } catch (error) {
     const status = failureStatus(error);
-    const message = error instanceof Error ? error.message : 'Image generation failed';
+    const message =
+      error instanceof Error ? error.message : 'Image generation failed';
     await TreeOfLifeNodes.findOneAndUpdate(
       { ottId },
       {
@@ -116,17 +122,19 @@ export async function runGeneration(
           error: message,
         },
         $unset: { assetId: 1, imageUrl: 1 },
-      },
+      }
     );
-    publishTaxonVisualUpdated(toResult({
-      ottId,
-      nodeId,
-      description: null,
-      assetId: null,
-      visualScore: null,
-      status,
-      error: message,
-    }));
+    publishTaxonVisualUpdated(
+      toResult({
+        ottId,
+        nodeId,
+        description: null,
+        assetId: null,
+        visualScore: null,
+        status,
+        error: message,
+      })
+    );
     await settlePlate(nodeId, status);
   } finally {
     await releasePlate(ottId);
@@ -138,24 +146,25 @@ export async function runDescriptionOnly(
   nodeId: string,
   name: string,
   rank: string | null,
-  assetId: string,
+  assetId: string
 ) {
-
   try {
     const description = await generateTaxonDescription(
-      buildTaxonDescriptionPrompt(name, rank),
+      buildTaxonDescriptionPrompt(name, rank)
     );
     await TreeOfLifeNodes.findOneAndUpdate(
       { ottId },
-      { $set: { description } },
+      { $set: { description } }
     );
-    publishTaxonVisualUpdated(toResult({
-      ottId,
-      nodeId,
-      description,
-      assetId,
-      status: TaxonVisualStatus.Ready,
-    }));
+    publishTaxonVisualUpdated(
+      toResult({
+        ottId,
+        nodeId,
+        description,
+        assetId,
+        status: TaxonVisualStatus.Ready,
+      })
+    );
   } catch {
     // Image already READY - keep it; description stays null.
   } finally {
@@ -186,16 +195,11 @@ export async function runRegeneration(
   name: string,
   rank: string | null,
   previousAssetId: string,
-  previousDescription: string | null,
+  previousDescription: string | null
 ) {
-
   try {
-    const {
-      assetId,
-      prompt,
-      description,
-      imageScore,
-    } = await runTaxonVisualPipeline(ottId, name, rank);
+    const { assetId, prompt, description, imageScore } =
+      await runTaxonVisualPipeline(ottId, name, rank);
 
     /*
      * Only a real review is stored. `scored: false` means no provider ever
@@ -210,7 +214,7 @@ export async function runRegeneration(
             taxonMatch: imageScore.taxon_match,
             pass: imageScore.pass,
           }
-        : null,
+        : null
     );
 
     await TreeOfLifeNodes.findOneAndUpdate(
@@ -228,16 +232,18 @@ export async function runRegeneration(
           error: null,
         },
         $inc: { visualAttempts: 1 },
-      },
+      }
     );
-    publishTaxonVisualUpdated(toResult({
-      ottId,
-      nodeId,
-      description: description ?? previousDescription,
-      assetId,
-      visualScore,
-      status: TaxonVisualStatus.Ready,
-    }));
+    publishTaxonVisualUpdated(
+      toResult({
+        ottId,
+        nodeId,
+        description: description ?? previousDescription,
+        assetId,
+        visualScore,
+        status: TaxonVisualStatus.Ready,
+      })
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
 
@@ -251,27 +257,33 @@ export async function runRegeneration(
      * back. Measured: two of one taxon's three attempts were spent this way
      * before the exhaustion was even visible.
      */
-    const nothingRendered = error instanceof ProviderLimitError
-      || message.includes('exhausted quota')
-      || message.includes('No image providers configured');
+    const nothingRendered =
+      error instanceof ProviderLimitError ||
+      message.includes('exhausted quota') ||
+      message.includes('No image providers configured');
 
     if (!nothingRendered) {
-      await TreeOfLifeNodes.updateOne({ ottId }, { $inc: { visualAttempts: 1 } });
+      await TreeOfLifeNodes.updateOne(
+        { ottId },
+        { $inc: { visualAttempts: 1 } }
+      );
     }
 
     console.warn(
-      `[TaxonVisual] regeneration failed for ottId ${ottId}`
-      + `${nothingRendered ? ' (providers unavailable - attempt not counted)' : ''};`
-      + ` keeping existing asset:`,
-      message,
+      `[TaxonVisual] regeneration failed for ottId ${ottId}` +
+        `${nothingRendered ? ' (providers unavailable - attempt not counted)' : ''};` +
+        ` keeping existing asset:`,
+      message
     );
-    publishTaxonVisualUpdated(toResult({
-      ottId,
-      nodeId,
-      description: previousDescription,
-      assetId: previousAssetId,
-      status: TaxonVisualStatus.Ready,
-    }));
+    publishTaxonVisualUpdated(
+      toResult({
+        ottId,
+        nodeId,
+        description: previousDescription,
+        assetId: previousAssetId,
+        status: TaxonVisualStatus.Ready,
+      })
+    );
   } finally {
     await releasePlate(ottId);
   }

@@ -42,11 +42,20 @@ function busyOnDuplicate(error: unknown): never {
 
 export default {
   Swatch: {
-    name: (swatch: SwatchResult) => nameFor(swatch),
-    failure: (swatch: SwatchResult) =>
-      swatch.failure ? translate('api', 'swatch_error', { context: swatch.failure }) : null,
-    mine: (swatch: SwatchResult, _: unknown, context: Context) =>
-      Boolean(swatch.ownerGUID) && swatch.ownerGUID === context.tokenPayload?.userGUID,
+    name: (swatch: SwatchResult) => {
+      return nameFor(swatch);
+    },
+    failure: (swatch: SwatchResult) => {
+      return swatch.failure
+        ? translate('api', 'swatch_error', { context: swatch.failure })
+        : null;
+    },
+    mine: (swatch: SwatchResult, _: unknown, context: Context) => {
+      return (
+        Boolean(swatch.ownerGUID) &&
+        swatch.ownerGUID === context.tokenPayload?.userGUID
+      );
+    },
   },
   Query: {
     swatch: async (_: unknown, args: { id: string }, context: Context) => {
@@ -65,8 +74,7 @@ export default {
     swatchList: async (_: unknown, __: unknown, context: Context) => {
       requireOwner(context);
 
-      const swatches = await Swatches
-        .find({ status: SwatchStatus.Ready })
+      const swatches = await Swatches.find({ status: SwatchStatus.Ready })
         .sort({ startedAt: -1 })
         .limit(LIST)
         .lean();
@@ -78,15 +86,19 @@ export default {
 
       await recoverStalled({ startedBy: owner });
 
-      const swatches = await Swatches.find({ ownerGUID: owner }).sort({ createdAt: -1 }).lean();
+      const swatches = await Swatches.find({ ownerGUID: owner })
+        .sort({ createdAt: -1 })
+        .lean();
 
       return swatches.map(toResult);
     },
     swatchPicks: async (_: unknown, __: unknown, context: Context) => {
       requireOwner(context);
 
-      const picks = await Swatches
-        .find({ source: SwatchSource.Pick, status: { $ne: SwatchStatus.Failed } })
+      const picks = await Swatches.find({
+        source: SwatchSource.Pick,
+        status: { $ne: SwatchStatus.Failed },
+      })
         .sort({ createdAt: 1 })
         .lean();
 
@@ -95,8 +107,10 @@ export default {
     swatchExamples: async (_: unknown, __: unknown, context: Context) => {
       requireOwner(context);
 
-      const examples = await Swatches
-        .find({ example: true, status: SwatchStatus.Ready })
+      const examples = await Swatches.find({
+        example: true,
+        status: SwatchStatus.Ready,
+      })
         .sort({ createdAt: 1 })
         .limit(EXAMPLES)
         .lean();
@@ -133,7 +147,10 @@ export default {
 
       await recoverStalled({ source: SwatchSource.Pick, hex });
 
-      const existing = await Swatches.findOne({ source: SwatchSource.Pick, hex }).lean();
+      const existing = await Swatches.findOne({
+        source: SwatchSource.Pick,
+        hex,
+      }).lean();
 
       if (existing && existing.status !== SwatchStatus.Failed) {
         if (existing.status === SwatchStatus.Making) {
@@ -150,24 +167,39 @@ export default {
   },
   Subscription: {
     swatchUpdated: {
-      subscribe: (_parent: unknown, args: { id: string }, context?: Context) => startingWith(
-        withFilter(
-          (_parent, _args, context?: Context) => {
-            if (!context) {
-              throw Unauthenticated();
+      subscribe: (
+        _parent: unknown,
+        args: { id: string },
+        context?: Context
+      ) => {
+        return startingWith(
+          withFilter(
+            (_parent, _args, context?: Context) => {
+              if (!context) {
+                throw Unauthenticated();
+              }
+              requireOwner(context);
+              return swatchPubSub.asyncIterableIterator(SWATCH_UPDATED);
+            },
+            (
+              payload: { swatchUpdated?: SwatchResult } | undefined,
+              variables: { id?: string } | undefined
+            ) => {
+              return Boolean(
+                payload?.swatchUpdated &&
+                payload.swatchUpdated.id === variables?.id
+              );
             }
-            requireOwner(context);
-            return swatchPubSub.asyncIterableIterator(SWATCH_UPDATED);
-          },
-          (payload: { swatchUpdated?: SwatchResult } | undefined, variables: { id?: string } | undefined) =>
-            Boolean(payload?.swatchUpdated && payload.swatchUpdated.id === variables?.id),
-        )(undefined, args, context),
-        async () => {
-          const swatch = Types.ObjectId.isValid(args.id) ? await Swatches.findById(args.id).lean() : null;
+          )(undefined, args, context),
+          async () => {
+            const swatch = Types.ObjectId.isValid(args.id)
+              ? await Swatches.findById(args.id).lean()
+              : null;
 
-          return swatch ? [{ swatchUpdated: toResult(swatch) }] : [];
-        },
-      ),
+            return swatch ? [{ swatchUpdated: toResult(swatch) }] : [];
+          }
+        );
+      },
     },
   },
 };

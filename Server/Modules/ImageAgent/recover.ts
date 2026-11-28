@@ -18,7 +18,6 @@ import { toResult, type LeanImageAgentThread } from './types.js';
 
 const LOG = '[ImageAgent]';
 
-
 const MINUTE_MS = 60 * 1000;
 
 /**
@@ -72,52 +71,66 @@ export async function recoverStalled(scope: {
     ],
   }).lean<LeanImageAgentThread[]>();
 
-  await Promise.all(stalled.map(async (thread) => {
-    // Guarded on the same state, so a turn that moved on meanwhile is left alone.
-    const closed = await ImageAgentThreads.findOneAndUpdate(
-      { _id: String(thread._id), status: thread.status, updatedAt: thread.updatedAt },
-      {
-        $push: {
-          messages: {
-            id: new Types.ObjectId().toString(),
-            role: ImageAgentRole.Agent,
-            kind: ImageAgentMessageKind.Failure,
-            text: translate('api', 'image_agent_failure_interrupted'),
-            jobId: null,
-            assetId: null,
-            score: null,
-            rejection: null,
-            exhaustion: null,
-            choices: [],
-            at: new Date(),
-          },
+  await Promise.all(
+    stalled.map(async (thread) => {
+      // Guarded on the same state, so a turn that moved on meanwhile is left alone.
+      const closed = await ImageAgentThreads.findOneAndUpdate(
+        {
+          _id: String(thread._id),
+          status: thread.status,
+          updatedAt: thread.updatedAt,
         },
-        $set: { status: ImageAgentThreadStatus.Idle, activity: null },
-      },
-      { returnDocument: 'after' },
-    ).lean<LeanImageAgentThread | null>();
+        {
+          $push: {
+            messages: {
+              id: new Types.ObjectId().toString(),
+              role: ImageAgentRole.Agent,
+              kind: ImageAgentMessageKind.Failure,
+              text: translate('api', 'image_agent_failure_interrupted'),
+              jobId: null,
+              assetId: null,
+              score: null,
+              rejection: null,
+              exhaustion: null,
+              choices: [],
+              at: new Date(),
+            },
+          },
+          $set: { status: ImageAgentThreadStatus.Idle, activity: null },
+        },
+        { returnDocument: 'after' }
+      ).lean<LeanImageAgentThread | null>();
 
-    if (!closed) {
-      return;
-    }
+      if (!closed) {
+        return;
+      }
 
-    // Otherwise the progress line of a dead drawing would spin forever.
-    const cleared = await ImageAgentThreads.findOneAndUpdate(
-      { _id: String(thread._id) },
-      { $pull: { messages: { kind: ImageAgentMessageKind.Progress } } },
-      { returnDocument: 'after' },
-    ).lean<LeanImageAgentThread | null>();
+      // Otherwise the progress line of a dead drawing would spin forever.
+      const cleared = await ImageAgentThreads.findOneAndUpdate(
+        { _id: String(thread._id) },
+        { $pull: { messages: { kind: ImageAgentMessageKind.Progress } } },
+        { returnDocument: 'after' }
+      ).lean<LeanImageAgentThread | null>();
 
-    await ImageAgentJobs.updateMany(
-      { threadId: String(thread._id), status: ImageAgentJobStatus.Running },
-      {
-        $set: { status: ImageAgentJobStatus.Error, error: 'interrupted' },
-        $push: { steps: { kind: ImageAgentStepKind.Fail, detail: 'interrupted', at: new Date() } },
-      },
-    );
+      await ImageAgentJobs.updateMany(
+        { threadId: String(thread._id), status: ImageAgentJobStatus.Running },
+        {
+          $set: { status: ImageAgentJobStatus.Error, error: 'interrupted' },
+          $push: {
+            steps: {
+              kind: ImageAgentStepKind.Fail,
+              detail: 'interrupted',
+              at: new Date(),
+            },
+          },
+        }
+      );
 
-    console.warn(`${LOG} recovered stalled thread=${String(thread._id)} status=${thread.status}`);
-    publishImageAgentThreadUpdated(toResult(cleared ?? closed));
-    await notifyThread(toResult(cleared ?? closed));
-  }));
+      console.warn(
+        `${LOG} recovered stalled thread=${String(thread._id)} status=${thread.status}`
+      );
+      publishImageAgentThreadUpdated(toResult(cleared ?? closed));
+      await notifyThread(toResult(cleared ?? closed));
+    })
+  );
 }

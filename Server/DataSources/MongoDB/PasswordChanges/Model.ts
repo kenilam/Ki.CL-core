@@ -47,10 +47,12 @@ const PasswordChangeSchema = new Schema<IPasswordChange>(
   {
     timestamps: { createdAt: true, updatedAt: false },
     collection: 'password_changes',
-  },
+  }
 );
 
 // Mongo removes a request once it has expired. Readers check ExpiresAt too, since removal can lag a minute.
 PasswordChangeSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-export const PasswordChanges = mongoose.models.PasswordChanges as mongoose.Model<IPasswordChange> || mongoose.model<IPasswordChange>('PasswordChanges', PasswordChangeSchema);
+export const PasswordChanges =
+  (mongoose.models.PasswordChanges as mongoose.Model<IPasswordChange>) ||
+  mongoose.model<IPasswordChange>('PasswordChanges', PasswordChangeSchema);

@@ -41,7 +41,7 @@ type ByteRange = { end: number; start: number };
  */
 function parseRange(
   header: string | undefined,
-  size: number,
+  size: number
 ): ByteRange | false | null {
   const match = /^bytes=(\d*)-(\d*)$/.exec(header?.trim() ?? '');
 
@@ -53,9 +53,8 @@ function parseRange(
   const start = match[1]
     ? Number(match[1])
     : Math.max(0, size - Number(match[2]));
-  const end = match[1] && match[2]
-    ? Math.min(Number(match[2]), size - 1)
-    : size - 1;
+  const end =
+    match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
 
   return start > end || start >= size ? false : { end, start };
 }
@@ -64,7 +63,7 @@ export function createGoogleStorageAssetHandler() {
   return async function googleStorageAssetHandler(
     req: Request,
     res: Response,
-    next: NextFunction,
+    next: NextFunction
   ): Promise<void> {
     try {
       // Mounted at GOOGLE_STORAGE_PROXY (`/assets`) → path is `/{segment}/…`
@@ -124,15 +123,13 @@ export function createGoogleStorageAssetHandler() {
 
       res.setHeader(
         'Content-Type',
-        String(meta.contentType || 'application/octet-stream'),
+        String(meta.contentType || 'application/octet-stream')
       );
       res.setHeader(
         'Cache-Control',
         String(
-          meta.cacheControl
-            || CACHE_CONTROL[segment]
-            || DEFAULT_CACHE_CONTROL,
-        ),
+          meta.cacheControl || CACHE_CONTROL[segment] || DEFAULT_CACHE_CONTROL
+        )
       );
 
       /*
@@ -157,7 +154,7 @@ export function createGoogleStorageAssetHandler() {
         res.status(206);
         res.setHeader(
           'Content-Range',
-          `bytes ${range.start}-${range.end}/${size}`,
+          `bytes ${range.start}-${range.end}/${size}`
         );
         res.setHeader('Content-Length', String(range.end - range.start + 1));
       } else if (size) {

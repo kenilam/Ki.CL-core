@@ -32,11 +32,11 @@ const AssetSchema = new Schema<IAsset>(
   {
     timestamps: true,
     collection: 'assets',
-  },
+  }
 );
 
 export const Assets =
-  (mongoose.models.Assets as mongoose.Model<IAsset>)
-  || mongoose.model<IAsset>('Assets', AssetSchema);
+  (mongoose.models.Assets as mongoose.Model<IAsset>) ||
+  mongoose.model<IAsset>('Assets', AssetSchema);
 
 export type CreatedAsset = { assetId: string; url: string; generator: string };

@@ -41,10 +41,12 @@ const ContactMessageSchema = new Schema<IContactMessage>(
   {
     timestamps: { createdAt: true, updatedAt: false },
     collection: 'contact_messages',
-  },
+  }
 );
 
 // Mongo removes a message once its retention has passed. The privacy line on the form states the period.
 ContactMessageSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-export const ContactMessages = mongoose.models.ContactMessages as mongoose.Model<IContactMessage> || mongoose.model<IContactMessage>('ContactMessages', ContactMessageSchema);
+export const ContactMessages =
+  (mongoose.models.ContactMessages as mongoose.Model<IContactMessage>) ||
+  mongoose.model<IContactMessage>('ContactMessages', ContactMessageSchema);

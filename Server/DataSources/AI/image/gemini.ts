@@ -4,9 +4,7 @@ import { parseModelList } from 'server/DataSources/AI/modelList.js';
 /**
  * Paid last-resort image models. Each has its own quota in AI Studio.
  */
-export const DEFAULT_GEMINI_IMAGE_MODELS = [
-  'gemini-2.5-flash-image',
-] as const;
+export const DEFAULT_GEMINI_IMAGE_MODELS = ['gemini-2.5-flash-image'] as const;
 
 interface GeminiPart {
   text?: string;
@@ -37,7 +35,9 @@ export function resolveGeminiImageModels(): string[] {
 
   return [
     preferred,
-    ...DEFAULT_GEMINI_IMAGE_MODELS.filter((model) => model !== preferred),
+    ...DEFAULT_GEMINI_IMAGE_MODELS.filter((model) => {
+      return model !== preferred;
+    }),
   ];
 }
 
@@ -52,7 +52,7 @@ export function isGeminiImageConfigured(): boolean {
 export async function generateImageGemini(
   prompt: string,
   model: string,
-  imageConfig?: { aspectRatio?: string; imageSize?: string },
+  imageConfig?: { aspectRatio?: string; imageSize?: string }
 ): Promise<Buffer> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
@@ -61,8 +61,8 @@ export async function generateImageGemini(
 
   const provider = `gemini:${model}`;
   const url =
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
-    + `?key=${encodeURIComponent(apiKey)}`;
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent` +
+    `?key=${encodeURIComponent(apiKey)}`;
 
   const response = await fetch(url, {
     method: 'POST',
@@ -79,15 +79,18 @@ export async function generateImageGemini(
   const payload = (await response.json()) as GeminiResponse;
 
   if (!response.ok) {
-    const message = payload.error?.message
-      ?? payload.error?.status
-      ?? `Gemini HTTP ${response.status}`;
+    const message =
+      payload.error?.message ??
+      payload.error?.status ??
+      `Gemini HTTP ${response.status}`;
     throwIfProviderLimitError(message, provider);
     throw new Error(message);
   }
 
   const parts = payload.candidates?.[0]?.content?.parts ?? [];
-  const imagePart = parts.find((part) => part.inlineData?.data);
+  const imagePart = parts.find((part) => {
+    return part.inlineData?.data;
+  });
   const data = imagePart?.inlineData?.data;
   if (!data) {
     throw new Error('Gemini returned no image data');

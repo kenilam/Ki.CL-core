@@ -24,7 +24,9 @@ async function run(): Promise<void> {
 
   const { deletedCount } = await ContactMessages.deleteMany({ email: email });
 
-  console.log(`${deletedCount} message(s) from ${email} deleted (${mongoose.connection.name}).`);
+  console.log(
+    `${deletedCount} message(s) from ${email} deleted (${mongoose.connection.name}).`
+  );
 }
 
 run()
@@ -32,4 +34,6 @@ run()
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   })
-  .finally(() => mongoose.disconnect());
+  .finally(() => {
+    return mongoose.disconnect();
+  });

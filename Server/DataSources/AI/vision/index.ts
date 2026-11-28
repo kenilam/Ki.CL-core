@@ -25,19 +25,25 @@ import {
  */
 export function buildVisionProviders(
   options: VisionChatOptions,
-  geminiModels = resolveGeminiVisionModels(),
+  geminiModels = resolveGeminiVisionModels()
 ): ProviderAttempt<string>[] {
   return [
     {
       name: `openai:${resolveOpenAiVisionModel()}`,
       isConfigured: isOpenAiVisionConfigured,
-      run: () => chatOpenAiVision(options),
+      run: () => {
+        return chatOpenAiVision(options);
+      },
     },
-    ...geminiModels.map((model) => ({
-      name: `gemini:${model}`,
-      isConfigured: isGeminiVisionConfigured,
-      run: () => chatGeminiVision({ ...options, model }),
-    })),
+    ...geminiModels.map((model) => {
+      return {
+        name: `gemini:${model}`,
+        isConfigured: isGeminiVisionConfigured,
+        run: () => {
+          return chatGeminiVision({ ...options, model });
+        },
+      };
+    }),
   ];
 }
 

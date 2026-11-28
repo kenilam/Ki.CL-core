@@ -12,12 +12,23 @@ import { useServer, type Extra } from 'graphql-ws/use/ws';
 import type { ConnectionInitMessage, ServerOptions } from 'graphql-ws';
 
 import { schema } from './Schema.js';
-import { createContext, createWsContext, type Context } from './Context/index.js';
+import {
+  createContext,
+  createWsContext,
+  type Context,
+} from './Context/index.js';
 import { corsMiddleware } from './Middleware/cors.js';
 import { securityHeaders } from './Middleware/securityHeaders.js';
 import { acceptLanguage } from './Middleware/acceptLanguage.js';
-import { connectDatabase, mongoose, pingPrimary } from './DataSources/MongoDB/index.js';
-import { stopWatchingChanges, watchChanges } from './DataSources/MongoDB/changes.js';
+import {
+  connectDatabase,
+  mongoose,
+  pingPrimary,
+} from './DataSources/MongoDB/index.js';
+import {
+  stopWatchingChanges,
+  watchChanges,
+} from './DataSources/MongoDB/changes.js';
 import { runsRoute } from './DataSources/Google/Tasks/index.js';
 import { runImageAgentTask } from './Modules/ImageAgent/task.js';
 import { runKineticLightTask } from './Modules/KineticLight/task.js';
@@ -43,11 +54,17 @@ const httpServer = createServer(app);
 const graphqlWss = new WebSocketServer({ noServer: true });
 const apiWss = new WebSocketServer({ noServer: true });
 
-const wsServerOptions: ServerOptions<ConnectionInitMessage['payload'], Extra> = {
-  schema,
-  context: (ctx) => createWsContext({ connectionParams: ctx.connectionParams, request: ctx.extra.request }),
-  validate: wsValidate,
-};
+const wsServerOptions: ServerOptions<ConnectionInitMessage['payload'], Extra> =
+  {
+    schema,
+    context: (ctx) => {
+      return createWsContext({
+        connectionParams: ctx.connectionParams,
+        request: ctx.extra.request,
+      });
+    },
+    validate: wsValidate,
+  };
 
 const graphqlWsCleanup = useServer(wsServerOptions, graphqlWss);
 const apiWsCleanup = useServer(wsServerOptions, apiWss);
@@ -82,7 +99,10 @@ const server = new ApolloServer<Partial<Context>>({
       async serverWillStart() {
         return {
           async drainServer() {
-            await Promise.all([graphqlWsCleanup.dispose(), apiWsCleanup.dispose()]);
+            await Promise.all([
+              graphqlWsCleanup.dispose(),
+              apiWsCleanup.dispose(),
+            ]);
           },
         };
       },
@@ -125,7 +145,9 @@ async function start() {
   });
 
   app.get('/.well-known/jwks.json', async (_req, res) => {
-    res.set('Cache-Control', 'public, max-age=300').json(await accessTokens.jwks());
+    res
+      .set('Cache-Control', 'public, max-age=300')
+      .json(await accessTokens.jwks());
   });
 
   // GCS assets - stream via service account (bucket is private; anonymous proxy 403s)
@@ -133,15 +155,21 @@ async function start() {
     app.use(
       GOOGLE_STORAGE_PROXY,
       corsMiddleware,
-      createGoogleStorageAssetHandler(),
+      createGoogleStorageAssetHandler()
     );
   }
 
   // Block GET on GraphQL paths when playground is disabled (production)
   if (process.env.APOLLO_PLAYGROUND !== 'true') {
-    app.get('/graphql', (req, res) => { res.status(404).end(); });
-    app.get('/api', (req, res) => { res.status(404).end(); });
-    app.get('/', (req, res) => { res.status(404).end(); });
+    app.get('/graphql', (req, res) => {
+      res.status(404).end();
+    });
+    app.get('/api', (req, res) => {
+      res.status(404).end();
+    });
+    app.get('/', (req, res) => {
+      res.status(404).end();
+    });
   }
 
   const graphqlRoute = [
@@ -156,12 +184,15 @@ async function start() {
   ] as const;
 
   // Work that carries on after a request, called by Cloud Tasks (see DataSources/Google/Tasks).
-  app.use('/internal/runs', runsRoute({
-    'image-agent': runImageAgentTask,
-    'kinetic-light': runKineticLightTask,
-    swatch: runSwatchTask,
-    'taxon-visual': runTaxonVisualTask,
-  }));
+  app.use(
+    '/internal/runs',
+    runsRoute({
+      'image-agent': runImageAgentTask,
+      'kinetic-light': runKineticLightTask,
+      swatch: runSwatchTask,
+      'taxon-visual': runTaxonVisualTask,
+    })
+  );
 
   app.use('/api', ...graphqlRoute);
   app.use('/graphql', ...graphqlRoute);
@@ -175,8 +206,12 @@ async function start() {
   httpServer.listen(PORT, () => {
     console.log(`🚀 Server ready at http://localhost:${PORT}/api`);
     console.log(`🔌 WebSocket ready at ws://localhost:${PORT}/api`);
-    console.log(`🎮 Playground: ${process.env.APOLLO_PLAYGROUND === 'true' ? `http://localhost:${PORT}/graphql` : 'disabled'}`);
-    console.log(`📊 Introspection: ${process.env.GRAPHQL_INTROSPECTION === 'true' ? 'enabled' : 'disabled'}`);
+    console.log(
+      `🎮 Playground: ${process.env.APOLLO_PLAYGROUND === 'true' ? `http://localhost:${PORT}/graphql` : 'disabled'}`
+    );
+    console.log(
+      `📊 Introspection: ${process.env.GRAPHQL_INTROSPECTION === 'true' ? 'enabled' : 'disabled'}`
+    );
   });
 
   // The open sockets and the database connection would keep the process alive past a stop signal, so
@@ -184,14 +219,20 @@ async function start() {
   const shutdown = (signal: NodeJS.Signals) => {
     console.log(`${signal}: shutting down`);
     for (const wss of [graphqlWss, apiWss]) {
-      wss.clients.forEach((client) => client.terminate());
+      wss.clients.forEach((client) => {
+        return client.terminate();
+      });
       wss.close();
     }
     httpServer.close();
     httpServer.closeAllConnections();
     stopWatchingChanges()
-      .then(() => mongoose.disconnect())
-      .finally(() => process.exit(0));
+      .then(() => {
+        return mongoose.disconnect();
+      })
+      .finally(() => {
+        return process.exit(0);
+      });
   };
 
   process.once('SIGINT', shutdown);

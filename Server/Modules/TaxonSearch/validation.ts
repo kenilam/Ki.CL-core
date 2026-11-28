@@ -11,10 +11,10 @@ export const TaxonSearchSchema = v.object({
     v.string(),
     v.trim(),
     v.minLength(2, message('validation_search_min')),
-    v.maxLength(120),
+    v.maxLength(120)
   ),
   limit: v.optional(
     v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(50)),
-    10,
+    10
   ),
 });

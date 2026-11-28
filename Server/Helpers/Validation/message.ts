@@ -5,4 +5,8 @@ import { translate, type Key, type Values } from 'server/Helpers/translate.js';
  * built. Schemas are built once, as their module loads, and the text can
  * change in the database after that.
  */
-export const message = (key: Key<'api'>, values?: Values) => (): string => translate('api', key, values);
+export const message = (key: Key<'api'>, values?: Values) => {
+  return (): string => {
+    return translate('api', key, values);
+  };
+};

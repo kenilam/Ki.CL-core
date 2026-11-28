@@ -35,7 +35,10 @@ type ReadPreference = 'nearest' | 'primary';
 
 function toLean(doc: RawTreeOfLifeNode): LeanTreeOfLifeNode {
   return {
-    ...(doc as Omit<LeanTreeOfLifeNode, 'assetId' | 'visualScore' | 'ancestorNodeId'>),
+    ...(doc as Omit<
+      LeanTreeOfLifeNode,
+      'assetId' | 'visualScore' | 'ancestorNodeId'
+    >),
     ancestorNodeId:
       typeof doc.ancestorNodeId === 'string' ? doc.ancestorNodeId : null,
     assetId: doc.assetId ? String(doc.assetId) : null,
@@ -46,11 +49,13 @@ function toLean(doc: RawTreeOfLifeNode): LeanTreeOfLifeNode {
 
 async function batchNodesByOttId(
   ottIds: readonly number[],
-  read: ReadPreference,
+  read: ReadPreference
 ): Promise<Array<LeanTreeOfLifeNode | null>> {
   const docs = await TreeOfLifeNodes.find({
     ottId: { $in: [...ottIds] },
-  }).read(read).lean();
+  })
+    .read(read)
+    .lean();
 
   const byOttId = new Map<number, LeanTreeOfLifeNode>();
   for (const doc of docs) {
@@ -59,23 +64,29 @@ async function batchNodesByOttId(
     }
   }
 
-  return ottIds.map((ottId) => byOttId.get(ottId) ?? null);
+  return ottIds.map((ottId) => {
+    return byOttId.get(ottId) ?? null;
+  });
 }
 
 async function batchNodesByNodeId(
   nodeIds: readonly string[],
-  read: ReadPreference,
+  read: ReadPreference
 ): Promise<Array<LeanTreeOfLifeNode | null>> {
   const docs = await TreeOfLifeNodes.find({
     nodeId: { $in: [...nodeIds] },
-  }).read(read).lean();
+  })
+    .read(read)
+    .lean();
 
   const byNodeId = new Map<string, LeanTreeOfLifeNode>();
   for (const doc of docs) {
     byNodeId.set(doc.nodeId, toLean(doc));
   }
 
-  return nodeIds.map((nodeId) => byNodeId.get(nodeId) ?? null);
+  return nodeIds.map((nodeId) => {
+    return byNodeId.get(nodeId) ?? null;
+  });
 }
 
 /**
@@ -85,11 +96,13 @@ async function batchNodesByNodeId(
  */
 async function batchChildrenByAncestorNodeId(
   ancestorNodeIds: readonly string[],
-  read: ReadPreference,
+  read: ReadPreference
 ): Promise<LeanTreeOfLifeNode[][]> {
   const docs = await TreeOfLifeNodes.find({
     ancestorNodeId: { $in: [...ancestorNodeIds] },
-  }).read(read).lean();
+  })
+    .read(read)
+    .lean();
 
   const byAncestor = new Map<string, LeanTreeOfLifeNode[]>();
   for (const doc of docs) {
@@ -103,7 +116,9 @@ async function batchChildrenByAncestorNodeId(
     }
   }
 
-  return ancestorNodeIds.map((id) => byAncestor.get(id) ?? []);
+  return ancestorNodeIds.map((id) => {
+    return byAncestor.get(id) ?? [];
+  });
 }
 
 export type TreeOfLifeLoaders = {
@@ -114,15 +129,27 @@ export type TreeOfLifeLoaders = {
 
 function buildTreeOfLifeLoaders(read: ReadPreference): TreeOfLifeLoaders {
   return {
-    nodeByOttId: new DataLoader((ids) => batchNodesByOttId(ids, read), {
-      cache: true,
-    }),
-    nodeByNodeId: new DataLoader((ids) => batchNodesByNodeId(ids, read), {
-      cache: true,
-    }),
+    nodeByOttId: new DataLoader(
+      (ids) => {
+        return batchNodesByOttId(ids, read);
+      },
+      {
+        cache: true,
+      }
+    ),
+    nodeByNodeId: new DataLoader(
+      (ids) => {
+        return batchNodesByNodeId(ids, read);
+      },
+      {
+        cache: true,
+      }
+    ),
     childrenByAncestorNodeId: new DataLoader(
-      (ids) => batchChildrenByAncestorNodeId(ids, read),
-      { cache: true },
+      (ids) => {
+        return batchChildrenByAncestorNodeId(ids, read);
+      },
+      { cache: true }
     ),
   };
 }

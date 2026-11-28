@@ -14,7 +14,7 @@ export default {
 
       const user = await Users.findOne(
         { email: input.email },
-        'email password userGUID active',
+        'email password userGUID active'
       );
 
       if (!user) {
@@ -25,7 +25,10 @@ export default {
         throw Forbidden(translate('api', 'error_account_inactive'));
       }
 
-      const isValidPassword = await bcrypt.compare(input.password, user.password);
+      const isValidPassword = await bcrypt.compare(
+        input.password,
+        user.password
+      );
       if (!isValidPassword) {
         throw BadUserInput(translate('api', 'error_credentials'));
       }

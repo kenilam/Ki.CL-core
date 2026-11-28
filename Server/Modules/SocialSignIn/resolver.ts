@@ -17,20 +17,29 @@ interface SocialUserInfo {
   avatar?: string | null;
 }
 
-async function getProviderUserInfo(provider: string, token: string): Promise<SocialUserInfo> {
+async function getProviderUserInfo(
+  provider: string,
+  token: string
+): Promise<SocialUserInfo> {
   switch (provider) {
     case 'google':
       return verifyGoogleToken(token);
     case 'apple':
       return verifyAppleToken(token);
     default:
-      throw BadUserInput(translate('api', 'error_provider_unsupported', { provider }));
+      throw BadUserInput(
+        translate('api', 'error_provider_unsupported', { provider })
+      );
   }
 }
 
 export default {
   Mutation: {
-    socialSignIn: async (_: unknown, args: { socialSignIn: unknown }, context: Context) => {
+    socialSignIn: async (
+      _: unknown,
+      args: { socialSignIn: unknown },
+      context: Context
+    ) => {
       const input = validate(SocialSignInSchema, args.socialSignIn);
 
       const userInfo = await getProviderUserInfo(input.provider, input.token);
@@ -54,19 +63,22 @@ export default {
           ],
         });
       } else {
-        const hasProvider = user.socialProviders?.some(
-          (sp) => sp.provider === input.provider,
-        );
+        const hasProvider = user.socialProviders?.some((sp) => {
+          return sp.provider === input.provider;
+        });
 
         if (!hasProvider) {
           await Users.updateOne(
             { _id: user._id },
             {
               $push: {
-                socialProviders: { provider: input.provider, providerId: userInfo.email },
+                socialProviders: {
+                  provider: input.provider,
+                  providerId: userInfo.email,
+                },
               },
               $set: { active: true },
-            },
+            }
           );
         }
       }

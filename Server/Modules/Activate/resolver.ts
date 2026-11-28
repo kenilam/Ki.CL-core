@@ -10,7 +10,11 @@ import { translate } from 'server/Helpers/translate.js';
 
 export default {
   Mutation: {
-    activate: async (_: unknown, args: { activate: unknown }, context: Context) => {
+    activate: async (
+      _: unknown,
+      args: { activate: unknown },
+      context: Context
+    ) => {
       const input = validate(ActivateSchema, args.activate);
 
       const registration = await Registrations.findOne({
@@ -22,7 +26,10 @@ export default {
         throw NotFound(translate('api', 'error_registration_not_found'));
       }
 
-      const isValidSecret = await bcrypt.compare(input.secret, registration.secret);
+      const isValidSecret = await bcrypt.compare(
+        input.secret,
+        registration.secret
+      );
       if (!isValidSecret) {
         throw BadUserInput(translate('api', 'error_activation_secret'));
       }
@@ -36,12 +43,11 @@ export default {
         throw BadUserInput(translate('api', 'error_account_active'));
       }
 
-      await Users.updateOne(
-        { userGUID: input.userGUID },
-        { active: true },
-      );
+      await Users.updateOne({ userGUID: input.userGUID }, { active: true });
 
-      await Registrations.deleteOne({ registrationGUID: input.registrationGUID });
+      await Registrations.deleteOne({
+        registrationGUID: input.registrationGUID,
+      });
 
       context.authorization = await session.start(input.userGUID, 'user');
 

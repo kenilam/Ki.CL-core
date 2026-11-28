@@ -8,7 +8,10 @@ import type {
   ImageAgentStyle,
   ImageAgentThreadStatus,
 } from 'server/Types/graphql.js';
-import { ImageAgentScoreSchema, type ImageAgentJobScore } from 'server/DataSources/MongoDB/imageAgentScore.js';
+import {
+  ImageAgentScoreSchema,
+  type ImageAgentJobScore,
+} from 'server/DataSources/MongoDB/imageAgentScore.js';
 
 export type ImageAgentThreadMessage = {
   id: string;
@@ -69,7 +72,7 @@ const MessageSchema = new Schema<ImageAgentThreadMessage>(
     removedAt: { type: Date, default: null },
     at: { type: Date, required: true },
   },
-  { _id: false },
+  { _id: false }
 );
 
 const ImageAgentThreadSchema = new Schema<IImageAgentThread>(
@@ -85,7 +88,7 @@ const ImageAgentThreadSchema = new Schema<IImageAgentThread>(
   {
     timestamps: true,
     collection: 'image_agent_threads',
-  },
+  }
 );
 
 ImageAgentThreadSchema.index({ ownerGUID: 1, updatedAt: -1 });
@@ -93,5 +96,8 @@ ImageAgentThreadSchema.index({ ownerGUID: 1, updatedAt: -1 });
 ImageAgentThreadSchema.index({ updatedAt: -1 });
 
 export const ImageAgentThreads =
-  (mongoose.models.ImageAgentThreads as mongoose.Model<IImageAgentThread>)
-  || mongoose.model<IImageAgentThread>('ImageAgentThreads', ImageAgentThreadSchema);
+  (mongoose.models.ImageAgentThreads as mongoose.Model<IImageAgentThread>) ||
+  mongoose.model<IImageAgentThread>(
+    'ImageAgentThreads',
+    ImageAgentThreadSchema
+  );

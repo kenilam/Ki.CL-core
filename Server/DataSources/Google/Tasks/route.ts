@@ -5,7 +5,9 @@ import { withAcceptLanguages } from 'server/Helpers/acceptLanguage.js';
 
 import type { Run, RunPayload } from './queue.js';
 
-export type RunHandlers = Partial<Record<Run, (payload: RunPayload) => Promise<void>>>;
+export type RunHandlers = Partial<
+  Record<Run, (payload: RunPayload) => Promise<void>>
+>;
 
 const verifier = new OAuth2Client();
 
@@ -20,7 +22,10 @@ async function fromQueue(req: Request): Promise<boolean> {
   }
 
   try {
-    const ticket = await verifier.verifyIdToken({ idToken: token, audience: url });
+    const ticket = await verifier.verifyIdToken({
+      idToken: token,
+      audience: url,
+    });
     const payload = ticket.getPayload();
 
     return payload?.email === email && payload.email_verified === true;
@@ -37,30 +42,38 @@ async function fromQueue(req: Request): Promise<boolean> {
 export function runsRoute(handlers: RunHandlers): Router {
   const router = express.Router();
 
-  router.post('/:run', express.json({ limit: '1mb' }), async (req: Request, res: Response) => {
-    if (!(await fromQueue(req))) {
-      res.status(403).end();
-      return;
+  router.post(
+    '/:run',
+    express.json({ limit: '1mb' }),
+    async (req: Request, res: Response) => {
+      if (!(await fromQueue(req))) {
+        res.status(403).end();
+        return;
+      }
+
+      const run = req.params.run as Run;
+      const handler = handlers[run];
+
+      if (!handler) {
+        res.status(404).end();
+        return;
+      }
+
+      const { acceptLanguages, ...payload } = req.body as RunPayload & {
+        acceptLanguages?: string[];
+      };
+
+      try {
+        await withAcceptLanguages(acceptLanguages ?? [], () => {
+          return handler(payload);
+        });
+      } catch (error) {
+        console.error(`[Runs] ${run} failed: ${(error as Error).message}`);
+      }
+
+      res.status(204).end();
     }
-
-    const run = req.params.run as Run;
-    const handler = handlers[run];
-
-    if (!handler) {
-      res.status(404).end();
-      return;
-    }
-
-    const { acceptLanguages, ...payload } = req.body as RunPayload & { acceptLanguages?: string[] };
-
-    try {
-      await withAcceptLanguages(acceptLanguages ?? [], () => handler(payload));
-    } catch (error) {
-      console.error(`[Runs] ${run} failed: ${(error as Error).message}`);
-    }
-
-    res.status(204).end();
-  });
+  );
 
   return router;
 }

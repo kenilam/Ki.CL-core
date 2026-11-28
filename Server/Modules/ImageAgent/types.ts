@@ -2,10 +2,16 @@ import type {
   IImageAgentThread,
   ImageAgentThreadMessage,
 } from 'server/DataSources/MongoDB/ImageAgentThreads/Model.js';
-import type { ImageAgentMessage, ImageAgentThread } from 'server/Types/graphql.js';
+import type {
+  ImageAgentMessage,
+  ImageAgentThread,
+} from 'server/Types/graphql.js';
 
 /** `asset` is resolved from `assetId`. Dates are Mongo's, not the branded scalar. */
-export type ImageAgentMessageResult = Omit<ImageAgentMessage, '__typename' | 'asset' | 'at'> & {
+export type ImageAgentMessageResult = Omit<
+  ImageAgentMessage,
+  '__typename' | 'asset' | 'at'
+> & {
   at: Date;
 };
 
@@ -52,8 +58,12 @@ function toMessage(message: ImageAgentThreadMessage): ImageAgentMessageResult {
 }
 
 /** The messages still in the conversation, without those gone back over. */
-export function visible<T extends Pick<ImageAgentThreadMessage, 'removedAt'>>(messages: T[]): T[] {
-  return messages.filter((message) => !message.removedAt);
+export function visible<T extends Pick<ImageAgentThreadMessage, 'removedAt'>>(
+  messages: T[]
+): T[] {
+  return messages.filter((message) => {
+    return !message.removedAt;
+  });
 }
 
 export function toResult(doc: LeanImageAgentThread): ImageAgentThreadResult {

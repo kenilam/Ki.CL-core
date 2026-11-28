@@ -45,7 +45,9 @@ export function isModerationConfigured(): boolean {
  *
  * Returns null when it is not configured. The caller decides what that means.
  */
-export async function moderatePrompt(prompt: string): Promise<ModerationVerdict | null> {
+export async function moderatePrompt(
+  prompt: string
+): Promise<ModerationVerdict | null> {
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) {
     return null;
@@ -63,9 +65,10 @@ export async function moderatePrompt(prompt: string): Promise<ModerationVerdict 
   const payload = (await response.json()) as OpenAIModerationResponse;
 
   if (!response.ok) {
-    const message = payload.error?.message
-      ?? payload.error?.code
-      ?? `OpenAI moderation HTTP ${response.status}`;
+    const message =
+      payload.error?.message ??
+      payload.error?.code ??
+      `OpenAI moderation HTTP ${response.status}`;
     throwIfProviderLimitError(message, PROVIDER);
     throw new Error(message);
   }
@@ -76,15 +79,21 @@ export async function moderatePrompt(prompt: string): Promise<ModerationVerdict 
   }
 
   const tripped = Object.entries(result.categories ?? {})
-    .filter(([, on]) => on)
-    .map(([category]) => category);
+    .filter(([, on]) => {
+      return on;
+    })
+    .map(([category]) => {
+      return category;
+    });
 
   if (!result.flagged || tripped.length === 0) {
     return { flagged: false, rejection: null, category: null };
   }
 
   for (const [pattern, rejection] of CATEGORY_REJECTION) {
-    const category = tripped.find((name) => pattern.test(name));
+    const category = tripped.find((name) => {
+      return pattern.test(name);
+    });
     if (category) {
       return { flagged: true, rejection, category };
     }

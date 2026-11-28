@@ -37,7 +37,9 @@ const LOG = '[ImageAgent]';
 
 type Draft = Omit<ImageAgentThreadMessage, 'id' | 'at'>;
 
-function message(draft: Partial<Draft> & Pick<Draft, 'role' | 'kind'>): ImageAgentThreadMessage {
+function message(
+  draft: Partial<Draft> & Pick<Draft, 'role' | 'kind'>
+): ImageAgentThreadMessage {
   return {
     id: new Types.ObjectId().toString(),
     text: null,
@@ -52,7 +54,9 @@ function message(draft: Partial<Draft> & Pick<Draft, 'role' | 'kind'>): ImageAge
 }
 
 async function publish(threadId: string): Promise<void> {
-  const doc = await ImageAgentThreads.findById(threadId).lean<LeanImageAgentThread | null>();
+  const doc = await ImageAgentThreads.findById(
+    threadId
+  ).lean<LeanImageAgentThread | null>();
   if (doc) {
     publishImageAgentThreadUpdated(toResult(doc));
     await notifyThread(toResult(doc));
@@ -63,19 +67,22 @@ async function publish(threadId: string): Promise<void> {
 async function doing(threadId: string, activity: string): Promise<void> {
   await ImageAgentThreads.updateOne(
     { _id: threadId, status: ImageAgentThreadStatus.Thinking },
-    { $set: { activity } },
+    { $set: { activity } }
   );
   await publish(threadId);
 }
 
 /** Append a reply and hand the turn back to the person. */
-async function reply(threadId: string, draft: ImageAgentThreadMessage): Promise<void> {
+async function reply(
+  threadId: string,
+  draft: ImageAgentThreadMessage
+): Promise<void> {
   await ImageAgentThreads.updateOne(
     { _id: threadId },
     {
       $push: { messages: draft },
       $set: { status: ImageAgentThreadStatus.Idle, activity: null },
-    },
+    }
   );
   await publish(threadId);
 }
@@ -86,9 +93,15 @@ async function reply(threadId: string, draft: ImageAgentThreadMessage): Promise<
  * against the person's limits.
  */
 async function withdraw(threadId: string): Promise<void> {
-  const thread = await ImageAgentThreads.findById(threadId).lean<LeanImageAgentThread | null>();
+  const thread = await ImageAgentThreads.findById(
+    threadId
+  ).lean<LeanImageAgentThread | null>();
   const said = thread
-    ? visible(thread.messages).reverse().find((entry) => entry.role === ImageAgentRole.User)
+    ? visible(thread.messages)
+        .reverse()
+        .find((entry) => {
+          return entry.role === ImageAgentRole.User;
+        })
     : undefined;
   if (!said) {
     return;
@@ -96,19 +109,24 @@ async function withdraw(threadId: string): Promise<void> {
   await ImageAgentThreads.updateOne(
     { _id: threadId },
     { $set: { 'messages.$[said].removedAt': new Date() } },
-    { arrayFilters: [{ 'said.id': said.id }] },
+    { arrayFilters: [{ 'said.id': said.id }] }
   );
 }
 
 /** The conversation as lines a model can read: what was said, by whom. */
 function transcript(messages: ImageAgentThreadMessage[]): string {
   return messages
-    .filter((entry) => entry.text && (
-      entry.role === ImageAgentRole.User
-      || entry.kind === ImageAgentMessageKind.Question
-      || entry.kind === ImageAgentMessageKind.Text
-    ))
-    .map((entry) => `${entry.role === ImageAgentRole.User ? 'Person' : 'Agent'}: ${entry.text}`)
+    .filter((entry) => {
+      return (
+        entry.text &&
+        (entry.role === ImageAgentRole.User ||
+          entry.kind === ImageAgentMessageKind.Question ||
+          entry.kind === ImageAgentMessageKind.Text)
+      );
+    })
+    .map((entry) => {
+      return `${entry.role === ImageAgentRole.User ? 'Person' : 'Agent'}: ${entry.text}`;
+    })
     .join('\n');
 }
 
@@ -116,39 +134,59 @@ function exhaustionKind(error: unknown): ImageAgentExhaustion | null {
   if (!(error instanceof ProviderLimitError)) {
     return null;
   }
-  return error.needsBilling ? ImageAgentExhaustion.Billing : ImageAgentExhaustion.Refills;
+  return error.needsBilling
+    ? ImageAgentExhaustion.Billing
+    : ImageAgentExhaustion.Refills;
 }
 
-async function failure(threadId: string, jobId: string | null, error: unknown): Promise<void> {
+async function failure(
+  threadId: string,
+  jobId: string | null,
+  error: unknown
+): Promise<void> {
   const detail = error instanceof Error ? error.message : String(error);
   const exhaustion = exhaustionKind(error);
-  console.warn(`${LOG} failed thread=${threadId} job=${jobId ?? '-'}: ${detail}`);
+  console.warn(
+    `${LOG} failed thread=${threadId} job=${jobId ?? '-'}: ${detail}`
+  );
 
   if (jobId) {
     await ImageAgentJobs.updateOne(
       { _id: jobId },
       {
         $set: {
-          status: exhaustion ? ImageAgentJobStatus.Exhausted : ImageAgentJobStatus.Error,
+          status: exhaustion
+            ? ImageAgentJobStatus.Exhausted
+            : ImageAgentJobStatus.Error,
           error: detail,
         },
-        $push: { steps: { kind: ImageAgentStepKind.Fail, detail, at: new Date() } },
-      },
+        $push: {
+          steps: { kind: ImageAgentStepKind.Fail, detail, at: new Date() },
+        },
+      }
     );
   }
 
-  await reply(threadId, message({
-    role: ImageAgentRole.Agent,
-    kind: ImageAgentMessageKind.Failure,
-    // Without a context this is the plain failure line.
-    text: translate('api', 'image_agent_failure', { context: exhaustion?.toLowerCase() }),
-    exhaustion,
-    jobId: jobId ? new Types.ObjectId(jobId) : null,
-  }));
+  await reply(
+    threadId,
+    message({
+      role: ImageAgentRole.Agent,
+      kind: ImageAgentMessageKind.Failure,
+      // Without a context this is the plain failure line.
+      text: translate('api', 'image_agent_failure', {
+        context: exhaustion?.toLowerCase(),
+      }),
+      exhaustion,
+      jobId: jobId ? new Types.ObjectId(jobId) : null,
+    })
+  );
 }
 
 /** Ends a turn that couldn't start, with the failure line. */
-export async function failTurn(threadId: string, error: unknown): Promise<void> {
+export async function failTurn(
+  threadId: string,
+  error: unknown
+): Promise<void> {
   await failure(threadId, null, error);
 }
 
@@ -156,7 +194,10 @@ function deliveryLine(score: ImageAgentJobScore | null): string {
   if (!score) {
     return translate('api', 'image_agent_drawn_unreviewed');
   }
-  return translate('api', score.pass ? 'image_agent_drawn' : 'image_agent_drawn_below_bar');
+  return translate(
+    'api',
+    score.pass ? 'image_agent_drawn' : 'image_agent_drawn_below_bar'
+  );
 }
 
 /** Draw the brief, narrating each step into one PROGRESS message. */
@@ -164,7 +205,7 @@ async function draw(
   threadId: string,
   ownerGUID: string,
   brief: string,
-  style: ImageAgentStyle,
+  style: ImageAgentStyle
 ): Promise<void> {
   const job = await ImageAgentJobs.create({
     ownerGUID,
@@ -172,7 +213,9 @@ async function draw(
     prompt: brief,
     style,
     status: ImageAgentJobStatus.Running,
-    steps: [{ kind: ImageAgentStepKind.Govern, detail: 'passed', at: new Date() }],
+    steps: [
+      { kind: ImageAgentStepKind.Govern, detail: 'passed', at: new Date() },
+    ],
   });
   const jobId = String(job._id);
 
@@ -188,25 +231,34 @@ async function draw(
     {
       $push: { messages: progress },
       // Questions are counted per picture, so the next one may be refined too.
-      $set: { status: ImageAgentThreadStatus.Drawing, brief, style, asked: 0, activity: null },
-    },
+      $set: {
+        status: ImageAgentThreadStatus.Drawing,
+        brief,
+        style,
+        asked: 0,
+        activity: null,
+      },
+    }
   );
   await publish(threadId);
 
   const record = async (kind: ImageAgentStepKind, detail: string) => {
     await ImageAgentJobs.updateOne(
       { _id: jobId },
-      { $push: { steps: { kind, detail, at: new Date() } } },
+      { $push: { steps: { kind, detail, at: new Date() } } }
     );
     await ImageAgentThreads.updateOne(
       { _id: threadId, 'messages.id': progress.id },
-      { $set: { 'messages.$.text': progressAfter(kind, brief, style) } },
+      { $set: { 'messages.$.text': progressAfter(kind, brief, style) } }
     );
     await publish(threadId);
   };
 
   try {
-    const outcome = await runImageAgent({ jobId, prompt: brief, style }, record);
+    const outcome = await runImageAgent(
+      { jobId, prompt: brief, style },
+      record
+    );
 
     await ImageAgentJobs.updateOne(
       { _id: jobId },
@@ -218,7 +270,7 @@ async function draw(
           score: outcome.score,
           attempts: outcome.attempts,
         },
-      },
+      }
     );
 
     /*
@@ -236,28 +288,31 @@ async function draw(
           'messages.$.at': new Date(),
           status: ImageAgentThreadStatus.Idle,
         },
-      },
+      }
     );
     await publish(threadId);
   } catch (error) {
     // The turn failed, so drop its progress message.
     await ImageAgentThreads.updateOne(
       { _id: threadId },
-      { $pull: { messages: { id: progress.id } } },
+      { $pull: { messages: { id: progress.id } } }
     );
 
     if (error instanceof ContentRejectedError) {
       await ImageAgentJobs.updateOne(
         { _id: jobId },
-        { $set: { status: ImageAgentJobStatus.Rejected, error: error.message } },
+        { $set: { status: ImageAgentJobStatus.Rejected, error: error.message } }
       );
-      await reply(threadId, message({
-        role: ImageAgentRole.Agent,
-        kind: ImageAgentMessageKind.Refusal,
-        text: translate('api', 'image_agent_refusal_provider'),
-        rejection: ImageAgentRejection.UnsafeOther,
-        jobId: job._id,
-      }));
+      await reply(
+        threadId,
+        message({
+          role: ImageAgentRole.Agent,
+          kind: ImageAgentMessageKind.Refusal,
+          text: translate('api', 'image_agent_refusal_provider'),
+          rejection: ImageAgentRejection.UnsafeOther,
+          jobId: job._id,
+        })
+      );
       return;
     }
 
@@ -275,25 +330,32 @@ async function draw(
 export async function respond(
   threadId: string,
   ownerGUID: string,
-  text: string,
+  text: string
 ): Promise<void> {
   try {
     await doing(threadId, translate('api', 'image_agent_activity_reading'));
 
     const local = checkRules(text);
     if (local) {
-      console.log(`${LOG} rejected thread=${threadId} rejection=${local.rejection} (local rules)`);
+      console.log(
+        `${LOG} rejected thread=${threadId} rejection=${local.rejection} (local rules)`
+      );
       await withdraw(threadId);
-      await reply(threadId, message({
-        role: ImageAgentRole.Agent,
-        kind: ImageAgentMessageKind.Refusal,
-        text: local.reason,
-        rejection: local.rejection,
-      }));
+      await reply(
+        threadId,
+        message({
+          role: ImageAgentRole.Agent,
+          kind: ImageAgentMessageKind.Refusal,
+          text: local.reason,
+          rejection: local.rejection,
+        })
+      );
       return;
     }
 
-    const thread = await ImageAgentThreads.findById(threadId).lean<LeanImageAgentThread | null>();
+    const thread = await ImageAgentThreads.findById(
+      threadId
+    ).lean<LeanImageAgentThread | null>();
     if (!thread) {
       return;
     }
@@ -308,16 +370,19 @@ export async function respond(
 
     const asked = messages.at(-2);
     if (
-      asked?.kind === ImageAgentMessageKind.Question
-      && asked.choices?.includes(otherChoice())
-      && text.trim().toLowerCase() === otherChoice().toLowerCase()
+      asked?.kind === ImageAgentMessageKind.Question &&
+      asked.choices?.includes(otherChoice()) &&
+      text.trim().toLowerCase() === otherChoice().toLowerCase()
     ) {
-      await reply(threadId, message({
-        role: ImageAgentRole.Agent,
-        kind: ImageAgentMessageKind.Question,
-        text: otherFollowUp(),
-        choices: [skipChoice()],
-      }));
+      await reply(
+        threadId,
+        message({
+          role: ImageAgentRole.Agent,
+          kind: ImageAgentMessageKind.Question,
+          text: otherFollowUp(),
+          choices: [skipChoice()],
+        })
+      );
       return;
     }
 
@@ -327,14 +392,19 @@ export async function respond(
     await doing(threadId, translate('api', 'image_agent_activity_checking'));
     const verdict = await governPrompt(text, earlier || null);
     if (verdict.rejection) {
-      console.log(`${LOG} rejected thread=${threadId} rejection=${verdict.rejection}`);
+      console.log(
+        `${LOG} rejected thread=${threadId} rejection=${verdict.rejection}`
+      );
       await withdraw(threadId);
-      await reply(threadId, message({
-        role: ImageAgentRole.Agent,
-        kind: ImageAgentMessageKind.Refusal,
-        text: verdict.reason,
-        rejection: verdict.rejection,
-      }));
+      await reply(
+        threadId,
+        message({
+          role: ImageAgentRole.Agent,
+          kind: ImageAgentMessageKind.Refusal,
+          text: verdict.reason,
+          rejection: verdict.rejection,
+        })
+      );
       return;
     }
 
@@ -347,13 +417,19 @@ export async function respond(
     });
 
     if (decision.action === 'ask') {
-      await ImageAgentThreads.updateOne({ _id: threadId }, { $inc: { asked: 1 } });
-      await reply(threadId, message({
-        role: ImageAgentRole.Agent,
-        kind: ImageAgentMessageKind.Question,
-        text: decision.question,
-        choices: decision.choices,
-      }));
+      await ImageAgentThreads.updateOne(
+        { _id: threadId },
+        { $inc: { asked: 1 } }
+      );
+      await reply(
+        threadId,
+        message({
+          role: ImageAgentRole.Agent,
+          kind: ImageAgentMessageKind.Question,
+          text: decision.question,
+          choices: decision.choices,
+        })
+      );
       return;
     }
 

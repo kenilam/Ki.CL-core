@@ -15,14 +15,21 @@ export async function runSwatchTask({ id }: RunPayload): Promise<void> {
     return;
   }
 
-  const swatch = await Swatches.findOne({ _id: id, status: SwatchStatus.Making }).select('stage hex').lean();
+  const swatch = await Swatches.findOne({
+    _id: id,
+    status: SwatchStatus.Making,
+  })
+    .select('stage hex')
+    .lean();
 
   if (!swatch) {
     return;
   }
 
   if (swatch.stage === SwatchStage.Naming) {
-    const named = swatch.hex ? await nameSwatch(swatch._id, { hex: swatch.hex }) : false;
+    const named = swatch.hex
+      ? await nameSwatch(swatch._id, { hex: swatch.hex })
+      : false;
 
     if (!named) {
       return;

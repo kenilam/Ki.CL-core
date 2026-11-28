@@ -16,10 +16,7 @@ const config: CodegenConfig = {
   generates: {
     // Server-side resolver types
     '../Server/Types/graphql.ts': {
-      plugins: [
-        'typescript',
-        'typescript-resolvers',
-      ],
+      plugins: ['typescript', 'typescript-resolvers'],
       config: {
         useIndexSignature: true,
         contextType: 'server/Context/index.js#Context',

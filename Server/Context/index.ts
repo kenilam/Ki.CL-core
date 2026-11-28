@@ -30,16 +30,20 @@ function createLoaders() {
 }
 
 async function resolveUser(
-  tokenPayload: Context['tokenPayload'],
+  tokenPayload: Context['tokenPayload']
 ): Promise<AuthenticatedUser | null> {
-  if (!tokenPayload) return null;
+  if (!tokenPayload) {
+    return null;
+  }
 
   const userRecord = await Users.findOne(
     { userGUID: tokenPayload.userGUID, active: true },
-    'userGUID email active',
+    'userGUID email active'
   );
 
-  if (!userRecord) return null;
+  if (!userRecord) {
+    return null;
+  }
 
   return {
     userGUID: userRecord.userGUID,
@@ -54,7 +58,10 @@ function visitor(accessToken: string | undefined): Context['tokenPayload'] {
   return userGUID ? { userGUID } : null;
 }
 
-export async function createContext({ req, res }: ExpressContextFunctionArgument): Promise<Context> {
+export async function createContext({
+  req,
+  res,
+}: ExpressContextFunctionArgument): Promise<Context> {
   const tokenPayload = visitor(req.cookies?.access_token);
 
   return {

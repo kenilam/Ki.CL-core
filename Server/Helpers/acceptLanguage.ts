@@ -4,7 +4,10 @@ import { availableAcceptLanguages } from 'server/DataSources/MongoDB/translation
 
 const storage = new AsyncLocalStorage<string[]>();
 
-export function matchAcceptLanguage(tag: string, languages: string[]): string | undefined {
+export function matchAcceptLanguage(
+  tag: string,
+  languages: string[]
+): string | undefined {
   let asked: Intl.Locale;
 
   try {
@@ -16,7 +19,11 @@ export function matchAcceptLanguage(tag: string, languages: string[]): string | 
   const sameRegion = languages.find((language) => {
     const locale = new Intl.Locale(language).maximize();
 
-    return locale.language === asked.language && locale.script === asked.script && locale.region === asked.region;
+    return (
+      locale.language === asked.language &&
+      locale.script === asked.script &&
+      locale.region === asked.region
+    );
   });
 
   if (sameRegion) {

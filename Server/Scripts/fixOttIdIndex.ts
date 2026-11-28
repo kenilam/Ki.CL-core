@@ -13,22 +13,25 @@ async function main() {
   const col = mongoose.connection.db!.collection('tree_of_life');
 
   const indexes = await col.indexes();
-  console.log('Before:', indexes.map((idx) => ({
-    name: idx.name,
-    unique: idx.unique,
-    key: idx.key,
-    partial: idx.partialFilterExpression,
-  })));
+  console.log(
+    'Before:',
+    indexes.map((idx) => {
+      return {
+        name: idx.name,
+        unique: idx.unique,
+        key: idx.key,
+        partial: idx.partialFilterExpression,
+      };
+    })
+  );
 
   for (const idx of indexes) {
     const isLegacyOtt =
-      idx.name === 'ottId_1'
-      || (
-        idx.key?.ottId === 1
-        && idx.unique
-        && !idx.partialFilterExpression
-        && idx.name !== 'ottId_unique_when_set'
-      );
+      idx.name === 'ottId_1' ||
+      (idx.key?.ottId === 1 &&
+        idx.unique &&
+        !idx.partialFilterExpression &&
+        idx.name !== 'ottId_unique_when_set');
     if (isLegacyOtt && idx.name) {
       await col.dropIndex(idx.name);
       console.log('Dropped', idx.name);
@@ -44,11 +47,15 @@ async function main() {
             $cond: [{ $eq: ['$ottId', null] }, '$$REMOVE', '$ottId'],
           },
           ancestorOttId: {
-            $cond: [{ $eq: ['$ancestorOttId', null] }, '$$REMOVE', '$ancestorOttId'],
+            $cond: [
+              { $eq: ['$ancestorOttId', null] },
+              '$$REMOVE',
+              '$ancestorOttId',
+            ],
           },
         },
       },
-    ],
+    ]
   );
   console.log('Unset null ott/ancestor fields:', unset.modifiedCount);
 
@@ -59,22 +66,27 @@ async function main() {
         name: 'ottId_unique_when_set',
         unique: true,
         partialFilterExpression: { ottId: { $type: 'number' } },
-      },
+      }
     );
     console.log('Created ottId_unique_when_set');
   } catch (error) {
     console.log(
       'Index create:',
-      error instanceof Error ? error.message : error,
+      error instanceof Error ? error.message : error
     );
   }
 
-  console.log('After:', (await col.indexes()).map((idx) => ({
-    name: idx.name,
-    unique: idx.unique,
-    key: idx.key,
-    partial: idx.partialFilterExpression,
-  })));
+  console.log(
+    'After:',
+    (await col.indexes()).map((idx) => {
+      return {
+        name: idx.name,
+        unique: idx.unique,
+        key: idx.key,
+        partial: idx.partialFilterExpression,
+      };
+    })
+  );
 
   await mongoose.disconnect();
   console.log('Done!');

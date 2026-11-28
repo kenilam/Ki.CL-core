@@ -1,8 +1,14 @@
 import { createHash } from 'node:crypto';
 
 import { Storage } from 'server/DataSources/Google/index.js';
-import { imageContentType, imageExtension } from 'server/Helpers/imageFormat.js';
-import { Assets, type CreatedAsset } from 'server/DataSources/MongoDB/Assets/Model.js';
+import {
+  imageContentType,
+  imageExtension,
+} from 'server/Helpers/imageFormat.js';
+import {
+  Assets,
+  type CreatedAsset,
+} from 'server/DataSources/MongoDB/Assets/Model.js';
 import { adaptImagePromptForFlux, type ResolvedSpecimen } from './prompt.js';
 import { runProviderFailover } from 'server/DataSources/AI/failover.js';
 import {
@@ -55,17 +61,20 @@ type TaxonImageOptions = Pick<BuildImageProviderOptions, 'openaiOnly'> & {
 
 export async function generateTaxonImageBuffer(
   prompt: string,
-  { openaiOnly, specimen }: TaxonImageOptions = {},
+  { openaiOnly, specimen }: TaxonImageOptions = {}
 ): Promise<GeneratedImage> {
   return runProviderFailover(
-    buildImageProviders(prompt, { openaiOnly, fluxPrompt: adaptImagePromptForFlux(prompt, specimen) }),
-    'image',
+    buildImageProviders(prompt, {
+      openaiOnly,
+      fluxPrompt: adaptImagePromptForFlux(prompt, specimen),
+    }),
+    'image'
   );
 }
 
 export async function persistTaxonImage(
   ottId: number,
-  image: GeneratedImage,
+  image: GeneratedImage
 ): Promise<CreatedAsset> {
   const objectName = taxonVisualObjectName(ottId, image.buffer);
 
@@ -86,10 +95,17 @@ export async function persistTaxonImage(
    * every regeneration would leave its predecessor behind, referenced by
    * nothing and paid for indefinitely.
    */
-  const stale = (await Storage.listObjects(taxonVisualObjectPrefix(ottId)))
-    .filter((name) => name !== objectName);
+  const stale = (
+    await Storage.listObjects(taxonVisualObjectPrefix(ottId))
+  ).filter((name) => {
+    return name !== objectName;
+  });
 
-  await Promise.all(stale.map((name) => Storage.deleteObject(name)));
+  await Promise.all(
+    stale.map((name) => {
+      return Storage.deleteObject(name);
+    })
+  );
 
   return {
     assetId: String(asset._id),
@@ -101,7 +117,7 @@ export async function persistTaxonImage(
 export async function generateTaxonImage(
   ottId: number,
   prompt: string,
-  options: TaxonImageOptions = {},
+  options: TaxonImageOptions = {}
 ): Promise<CreatedAsset> {
   const image = await generateTaxonImageBuffer(prompt, options);
   return persistTaxonImage(ottId, image);

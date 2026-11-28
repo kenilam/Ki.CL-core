@@ -1,6 +1,9 @@
 import { throwIfProviderLimitError } from 'server/DataSources/AI/providerLimitError.js';
 import { parseModelList } from 'server/DataSources/AI/modelList.js';
-import type { GeminiResponse, TextChatOptions } from 'server/DataSources/AI/types.js';
+import type {
+  GeminiResponse,
+  TextChatOptions,
+} from 'server/DataSources/AI/types.js';
 
 /**
  * Quality → capacity within Google (last org in the text pipeline).
@@ -26,7 +29,9 @@ export function resolveGeminiTextModels(): string[] {
 
   return [
     preferred,
-    ...DEFAULT_GEMINI_TEXT_MODELS.filter((model) => model !== preferred),
+    ...DEFAULT_GEMINI_TEXT_MODELS.filter((model) => {
+      return model !== preferred;
+    }),
   ];
 }
 
@@ -35,7 +40,7 @@ export function isGeminiTextConfigured(): boolean {
 }
 
 export async function chatGemini(
-  options: TextChatOptions & { model: string },
+  options: TextChatOptions & { model: string }
 ): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
@@ -45,8 +50,8 @@ export async function chatGemini(
   const { model } = options;
   const provider = `gemini:${model}`;
   const url =
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
-    + `?key=${encodeURIComponent(apiKey)}`;
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent` +
+    `?key=${encodeURIComponent(apiKey)}`;
 
   const response = await fetch(url, {
     method: 'POST',
@@ -66,15 +71,18 @@ export async function chatGemini(
   const payload = (await response.json()) as GeminiResponse;
 
   if (!response.ok) {
-    const message = payload.error?.message
-      ?? payload.error?.status
-      ?? `Gemini HTTP ${response.status}`;
+    const message =
+      payload.error?.message ??
+      payload.error?.status ??
+      `Gemini HTTP ${response.status}`;
     throwIfProviderLimitError(message, provider);
     throw new Error(message);
   }
 
   const text = payload.candidates?.[0]?.content?.parts
-    ?.map((part) => part.text ?? '')
+    ?.map((part) => {
+      return part.text ?? '';
+    })
     .join('')
     .trim();
 
@@ -87,7 +95,7 @@ export async function chatGemini(
 
 export async function generateDescriptionGemini(
   prompt: string,
-  model: string,
+  model: string
 ): Promise<string> {
   return chatGemini({
     model,

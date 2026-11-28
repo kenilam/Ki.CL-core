@@ -18,19 +18,29 @@ export function isCanonical(tag: string): boolean {
 
 const LocaleSchema = new Schema<ILocale>(
   {
-    _id: { type: String, default: () => randomUUID() },
+    _id: {
+      type: String,
+      default: () => {
+        return randomUUID();
+      },
+    },
     tag: {
       type: String,
       required: true,
       unique: true,
-      validate: { validator: isCanonical, message: '{VALUE} is not a canonical BCP 47 language tag.' },
+      validate: {
+        validator: isCanonical,
+        message: '{VALUE} is not a canonical BCP 47 language tag.',
+      },
     },
     prompt: { type: String },
   },
   {
     collection: 'locales',
     timestamps: true,
-  },
+  }
 );
 
-export const Locales = mongoose.models.Locales as mongoose.Model<ILocale> || mongoose.model<ILocale>('Locales', LocaleSchema);
+export const Locales =
+  (mongoose.models.Locales as mongoose.Model<ILocale>) ||
+  mongoose.model<ILocale>('Locales', LocaleSchema);

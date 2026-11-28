@@ -22,9 +22,14 @@ const TranslationSchema = new Schema<ITranslation>(
   {
     collection: 'translations',
     timestamps: true,
-  },
+  }
 );
 
-TranslationSchema.index({ 'accept-language': 1, namespace: 1, field: 1 }, { unique: true });
+TranslationSchema.index(
+  { 'accept-language': 1, namespace: 1, field: 1 },
+  { unique: true }
+);
 
-export const Translations = mongoose.models.Translations as mongoose.Model<ITranslation> || mongoose.model<ITranslation>('Translations', TranslationSchema);
+export const Translations =
+  (mongoose.models.Translations as mongoose.Model<ITranslation>) ||
+  mongoose.model<ITranslation>('Translations', TranslationSchema);

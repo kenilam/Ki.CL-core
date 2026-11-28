@@ -11,6 +11,8 @@ export const contactReceived = () => {
     subject,
     html: render('contactReceived', { subject }),
     // For clients that don't show HTML.
-    text: [t('contact_received_thanks'), t('contact_received_unread')].join(' '),
+    text: [t('contact_received_thanks'), t('contact_received_unread')].join(
+      ' '
+    ),
   };
 };

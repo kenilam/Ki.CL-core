@@ -14,7 +14,7 @@ export function isOpenAiVisionConfigured(): boolean {
 }
 
 export async function chatOpenAiVision(
-  options: VisionChatOptions,
+  options: VisionChatOptions
 ): Promise<string> {
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) {
@@ -24,9 +24,13 @@ export async function chatOpenAiVision(
   const model = resolveOpenAiVisionModel();
   const provider = `openai:${model}`;
   const dataUrl = `data:${options.mime};base64,${options.image.toString('base64')}`;
-  const attachment = options.mime === 'application/pdf'
-    ? { type: 'file', file: { filename: 'attachment.pdf', file_data: dataUrl } }
-    : { type: 'image_url', image_url: { url: dataUrl } };
+  const attachment =
+    options.mime === 'application/pdf'
+      ? {
+          type: 'file',
+          file: { filename: 'attachment.pdf', file_data: dataUrl },
+        }
+      : { type: 'image_url', image_url: { url: dataUrl } };
 
   const response = await fetch(OPENAI_CHAT_URL, {
     method: 'POST',
@@ -42,10 +46,7 @@ export async function chatOpenAiVision(
         { role: 'system', content: options.system },
         {
           role: 'user',
-          content: [
-            { type: 'text', text: options.user },
-            attachment,
-          ],
+          content: [{ type: 'text', text: options.user }, attachment],
         },
       ],
     }),
@@ -54,9 +55,10 @@ export async function chatOpenAiVision(
   const payload = (await response.json()) as OpenAIChatResponse;
 
   if (!response.ok) {
-    const message = payload.error?.message
-      ?? payload.error?.code
-      ?? `OpenAI vision HTTP ${response.status}`;
+    const message =
+      payload.error?.message ??
+      payload.error?.code ??
+      `OpenAI vision HTTP ${response.status}`;
     throwIfProviderLimitError(message, provider);
     throw new Error(message);
   }

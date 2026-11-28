@@ -11,15 +11,22 @@ function parseScore(raw: string): ImageAgentJobScore | null {
   if (!parsed) {
     return null;
   }
-  const num = (key: string) => (typeof parsed[key] === 'number' ? parsed[key] as number : 0);
+  const num = (key: string) => {
+    return typeof parsed[key] === 'number' ? (parsed[key] as number) : 0;
+  };
   const suggestions = Array.isArray(parsed.suggestions)
-    ? parsed.suggestions.filter((s): s is string => typeof s === 'string').slice(0, 3)
+    ? parsed.suggestions
+        .filter((s): s is string => {
+          return typeof s === 'string';
+        })
+        .slice(0, 3)
     : [];
   const relevance = num('relevance');
   const overall = num('overall');
-  const pass = typeof parsed.pass === 'boolean'
-    ? parsed.pass
-    : overall >= 7 && relevance >= 6;
+  const pass =
+    typeof parsed.pass === 'boolean'
+      ? parsed.pass
+      : overall >= 7 && relevance >= 6;
 
   return {
     relevance,
@@ -41,7 +48,7 @@ export async function scoreImage(
   buffer: Buffer,
   request: string,
   imagePrompt: string,
-  style: ImageAgentStyle,
+  style: ImageAgentStyle
 ): Promise<ImageAgentJobScore> {
   const text = await runProviderFailover(
     buildVisionProviders({
@@ -53,7 +60,7 @@ export async function scoreImage(
       maxTokens: 2048,
       temperature: 0.1,
     }),
-    'vision',
+    'vision'
   );
 
   const score = parseScore(text);

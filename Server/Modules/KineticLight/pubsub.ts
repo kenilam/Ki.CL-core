@@ -1,6 +1,9 @@
 import { PubSub } from 'graphql-subscriptions';
 
-import { onChange, watchingChanges } from 'server/DataSources/MongoDB/changes.js';
+import {
+  onChange,
+  watchingChanges,
+} from 'server/DataSources/MongoDB/changes.js';
 import { KineticLightReadings } from 'server/DataSources/MongoDB/KineticLightReadings/Model.js';
 import { toResult, type LeanReading, type ReadingResult } from './result.js';
 
@@ -8,7 +11,8 @@ export const kineticLightPubSub = new PubSub<{
   KINETIC_LIGHT_READING_UPDATED: { kineticLightReadingUpdated: ReadingResult };
 }>();
 
-export const KINETIC_LIGHT_READING_UPDATED = 'KINETIC_LIGHT_READING_UPDATED' as const;
+export const KINETIC_LIGHT_READING_UPDATED =
+  'KINETIC_LIGHT_READING_UPDATED' as const;
 
 function publish(reading: ReadingResult): void {
   void kineticLightPubSub.publish(KINETIC_LIGHT_READING_UPDATED, {

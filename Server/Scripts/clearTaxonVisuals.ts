@@ -28,7 +28,7 @@ async function clear() {
       await file.delete({ ignoreNotFound: true });
       deletedFiles += 1;
       console.log(`  🗑  GCS ${file.name}`);
-    }),
+    })
   );
   console.log(`✅ GCS objects deleted: ${deletedFiles}`);
 
@@ -51,19 +51,18 @@ async function clear() {
           error: null,
         },
         $unset: { imageUrl: 1 },
-      },
+      }
     );
     console.log(
-      `✅ tree-of-life visual fields cleared on ${cleared.modifiedCount} docs `
-      + `(topology kept; use --wipe-tree to delete nodes)`,
+      `✅ tree-of-life visual fields cleared on ${cleared.modifiedCount} docs ` +
+        `(topology kept; use --wipe-tree to delete nodes)`
     );
   }
 
   // Drop legacy collections if they still exist.
   for (const name of ['taxonvisuals', 'TreeOfLifeNodes']) {
-    const collections = await mongoose.connection.db
-      ?.listCollections({ name })
-      .toArray() ?? [];
+    const collections =
+      (await mongoose.connection.db?.listCollections({ name }).toArray()) ?? [];
     if (collections.length) {
       await mongoose.connection.db!.dropCollection(name);
       console.log(`✅ Dropped legacy ${name} collection`);

@@ -8,12 +8,17 @@ const TEMPERATURE = 0.7;
 
 export async function refinePrompt(
   request: string,
-  style: ImageAgentStyle,
+  style: ImageAgentStyle
 ): Promise<string> {
   const { system, user } = buildRefinePrompt(request, style);
   return runProviderFailover(
-    buildTextChatProviders({ system, user, maxTokens: MAX_TOKENS, temperature: TEMPERATURE }),
-    'description',
+    buildTextChatProviders({
+      system,
+      user,
+      maxTokens: MAX_TOKENS,
+      temperature: TEMPERATURE,
+    }),
+    'description'
   );
 }
 
@@ -21,11 +26,21 @@ export async function retryPrompt(
   request: string,
   style: ImageAgentStyle,
   previous: string,
-  suggestions: string[],
+  suggestions: string[]
 ): Promise<string> {
-  const { system, user } = buildRetryPrompt(request, style, previous, suggestions);
+  const { system, user } = buildRetryPrompt(
+    request,
+    style,
+    previous,
+    suggestions
+  );
   return runProviderFailover(
-    buildTextChatProviders({ system, user, maxTokens: MAX_TOKENS, temperature: TEMPERATURE }),
-    'description',
+    buildTextChatProviders({
+      system,
+      user,
+      maxTokens: MAX_TOKENS,
+      temperature: TEMPERATURE,
+    }),
+    'description'
   );
 }

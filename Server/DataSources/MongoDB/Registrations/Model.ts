@@ -30,7 +30,7 @@ const RegistrationSchema = new Schema<IRegistration>(
   {
     timestamps: { createdAt: true, updatedAt: false },
     collection: 'registrations',
-  },
+  }
 );
 
 RegistrationSchema.pre('validate', async function () {
@@ -40,4 +40,6 @@ RegistrationSchema.pre('validate', async function () {
   }
 });
 
-export const Registrations = mongoose.models.Registrations as mongoose.Model<IRegistration> || mongoose.model<IRegistration>('Registrations', RegistrationSchema);
+export const Registrations =
+  (mongoose.models.Registrations as mongoose.Model<IRegistration>) ||
+  mongoose.model<IRegistration>('Registrations', RegistrationSchema);

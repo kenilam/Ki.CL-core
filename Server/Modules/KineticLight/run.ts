@@ -12,12 +12,18 @@ import { publishReadingUpdated } from './pubsub.js';
 import { readChords, type Chords } from './read.js';
 import { toResult } from './result.js';
 
-function settled<T>(result: PromiseSettledResult<T>, reader: string, name: string): T | null {
+function settled<T>(
+  result: PromiseSettledResult<T>,
+  reader: string,
+  name: string
+): T | null {
   if (result.status === 'fulfilled') {
     return result.value;
   }
 
-  console.error(`[KineticLight] ${reader} could not read "${name}": ${(result.reason as Error).message}`);
+  console.error(
+    `[KineticLight] ${reader} could not read "${name}": ${(result.reason as Error).message}`
+  );
 
   return null;
 }
@@ -28,14 +34,22 @@ function finish(
   sheet: PromiseSettledResult<Sheet | null>,
   model: PromiseSettledResult<Chords>,
   notes: Sheet | null,
-  chords: Chords | null,
+  chords: Chords | null
 ): UpdateQuery<IKineticLightReading> {
   if (sheet.status === 'rejected' && model.status === 'rejected') {
-    return { ...CLEARED, status: KineticLightStatus.Failed, failure: KineticLightFailure.Unavailable };
+    return {
+      ...CLEARED,
+      status: KineticLightStatus.Failed,
+      failure: KineticLightFailure.Unavailable,
+    };
   }
 
   if (!notes && !chords?.chords.length) {
-    return { ...CLEARED, status: KineticLightStatus.Failed, failure: KineticLightFailure.NoMusic };
+    return {
+      ...CLEARED,
+      status: KineticLightStatus.Failed,
+      failure: KineticLightFailure.NoMusic,
+    };
   }
 
   return {
@@ -49,16 +63,23 @@ function finish(
   };
 }
 
-export async function runReading(id: Types.ObjectId, name: string, bytes: Buffer, mime: string): Promise<void> {
+export async function runReading(
+  id: Types.ObjectId,
+  name: string,
+  bytes: Buffer,
+  mime: string
+): Promise<void> {
   let saving = Promise.resolve();
   let shown = '';
 
   const save = (update: UpdateQuery<IKineticLightReading>) => {
     saving = saving
       .then(async () => {
-        const reading = await KineticLightReadings
-          .findOneAndUpdate({ _id: id, status: KineticLightStatus.Reading }, update, { new: true })
-          .lean();
+        const reading = await KineticLightReadings.findOneAndUpdate(
+          { _id: id, status: KineticLightStatus.Reading },
+          update,
+          { new: true }
+        ).lean();
 
         if (reading) {
           publishReadingUpdated(toResult(reading));
@@ -66,7 +87,9 @@ export async function runReading(id: Types.ObjectId, name: string, bytes: Buffer
         }
       })
       .catch((error: Error) => {
-        console.error(`[KineticLight] "${name}" could not be saved: ${error.message}`);
+        console.error(
+          `[KineticLight] "${name}" could not be saved: ${error.message}`
+        );
       });
 
     return saving;
@@ -92,27 +115,39 @@ export async function runReading(id: Types.ObjectId, name: string, bytes: Buffer
 
   void save({
     stage: KineticLightStage.Chords,
-    bars: notes?.lines.reduce((sum, count) => sum + count, 0) ?? null,
+    bars:
+      notes?.lines.reduce((sum, count) => {
+        return sum + count;
+      }, 0) ?? null,
     notes: notes?.notes ?? null,
   });
 
-  const [model] = await Promise.allSettled([readChords(name, bytes, mime, notes?.lines, progress)]);
+  const [model] = await Promise.allSettled([
+    readChords(name, bytes, mime, notes?.lines, progress),
+  ]);
   const chords = settled(model, 'The chord model', name);
 
   await save(finish(sheet, model, notes, chords));
 }
 
 /** Ends a read that couldn't start. */
-export async function failReading(id: Types.ObjectId, error: unknown): Promise<void> {
-  console.error(`[KineticLight] ${String(id)} was not started: ${error instanceof Error ? error.message : String(error)}`);
+export async function failReading(
+  id: Types.ObjectId,
+  error: unknown
+): Promise<void> {
+  console.error(
+    `[KineticLight] ${String(id)} was not started: ${error instanceof Error ? error.message : String(error)}`
+  );
 
-  const reading = await KineticLightReadings
-    .findOneAndUpdate(
-      { _id: id, status: KineticLightStatus.Reading },
-      { ...CLEARED, status: KineticLightStatus.Failed, failure: KineticLightFailure.Unavailable },
-      { new: true },
-    )
-    .lean();
+  const reading = await KineticLightReadings.findOneAndUpdate(
+    { _id: id, status: KineticLightStatus.Reading },
+    {
+      ...CLEARED,
+      status: KineticLightStatus.Failed,
+      failure: KineticLightFailure.Unavailable,
+    },
+    { new: true }
+  ).lean();
 
   if (reading) {
     publishReadingUpdated(toResult(reading));

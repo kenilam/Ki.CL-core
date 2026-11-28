@@ -6,7 +6,7 @@ export const RegisterSchema = v.object({
   password: v.pipe(
     v.string(),
     v.minLength(8, message('validation_password_min')),
-    v.maxLength(128, message('validation_password_max')),
+    v.maxLength(128, message('validation_password_max'))
   ),
   firstName: v.optional(v.pipe(v.string(), v.maxLength(100))),
   lastName: v.optional(v.pipe(v.string(), v.maxLength(100))),

@@ -9,10 +9,12 @@
  */
 export function startingWith<T>(
   subscribed: AsyncIterator<T> | Promise<AsyncIterator<T>>,
-  current: () => Promise<T[]>,
+  current: () => Promise<T[]>
 ): AsyncIterableIterator<T> {
   const events = Promise.resolve(subscribed);
-  let first: Promise<IteratorResult<T>> | null = events.then((live) => live.next());
+  let first: Promise<IteratorResult<T>> | null = events.then((live) => {
+    return live.next();
+  });
   const reading = current().catch((error: Error) => {
     console.error(`[Subscriptions] current state not read: ${error.message}`);
     return [] as T[];
@@ -44,7 +46,9 @@ export function startingWith<T>(
 
       caught = [];
 
-      return live.return ? live.return(value) : { value: value as T, done: true };
+      return live.return
+        ? live.return(value)
+        : { value: value as T, done: true };
     },
     async throw(error?: unknown) {
       const live = await events;

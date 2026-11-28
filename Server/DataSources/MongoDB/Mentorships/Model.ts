@@ -34,8 +34,14 @@ const MentorshipSchema = new Schema<IMentorship>(
     quotes: {
       type: [
         new Schema(
-          { text: String, rating: Number, writtenAt: Date, title: String, organisation: String },
-          { _id: false },
+          {
+            text: String,
+            rating: Number,
+            writtenAt: Date,
+            title: String,
+            organisation: String,
+          },
+          { _id: false }
         ),
       ],
       default: [],
@@ -50,8 +56,9 @@ const MentorshipSchema = new Schema<IMentorship>(
   {
     collection: 'mentorships',
     timestamps: true,
-  },
+  }
 );
 
-export const Mentorships = mongoose.models.Mentorships as mongoose.Model<IMentorship>
-  || mongoose.model<IMentorship>('Mentorships', MentorshipSchema);
+export const Mentorships =
+  (mongoose.models.Mentorships as mongoose.Model<IMentorship>) ||
+  mongoose.model<IMentorship>('Mentorships', MentorshipSchema);

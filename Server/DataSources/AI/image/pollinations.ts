@@ -4,11 +4,14 @@ import { throwIfProviderLimitError } from 'server/DataSources/AI/providerLimitEr
 const MAX_PROMPT = 900;
 
 function clip(prompt: string): string {
-  return prompt.length > MAX_PROMPT ? `${prompt.slice(0, MAX_PROMPT)}…` : prompt;
+  return prompt.length > MAX_PROMPT
+    ? `${prompt.slice(0, MAX_PROMPT)}…`
+    : prompt;
 }
 
 /** Legacy OpenAI-compatible path (can mis-bill Flux when pollen is 0). */
-const POLLINATIONS_OPENAI_URL = 'https://gen.pollinations.ai/v1/images/generations';
+const POLLINATIONS_OPENAI_URL =
+  'https://gen.pollinations.ai/v1/images/generations';
 /** Documented free Flux path - always 0 Pollen. */
 const POLLINATIONS_FREE_BASE = 'https://image.pollinations.ai/prompt';
 const MODEL = 'flux';
@@ -43,14 +46,14 @@ function authHeaders(): Record<string, string> {
 function isPollenBalanceError(message: string): boolean {
   const lower = message.toLowerCase();
   return (
-    lower.includes('insufficient balance')
-    || lower.includes('pollen')
-    || lower.includes('available balance is 0')
+    lower.includes('insufficient balance') ||
+    lower.includes('pollen') ||
+    lower.includes('available balance is 0')
   );
 }
 
 async function bufferFromImage(
-  image: NonNullable<PollinationsImageResponse['data']>[number],
+  image: NonNullable<PollinationsImageResponse['data']>[number]
 ): Promise<Buffer> {
   if (image.b64_json) {
     return Buffer.from(image.b64_json, 'base64');
@@ -59,7 +62,9 @@ async function bufferFromImage(
   if (image.url) {
     const imageResponse = await fetch(image.url);
     if (!imageResponse.ok) {
-      throw new Error(`Failed to download Pollinations image (${imageResponse.status})`);
+      throw new Error(
+        `Failed to download Pollinations image (${imageResponse.status})`
+      );
     }
     return Buffer.from(await imageResponse.arrayBuffer());
   }
@@ -68,12 +73,10 @@ async function bufferFromImage(
 }
 
 /** Free GET endpoint - Flux does not consume Pollen. */
-async function generateViaFreeGet(
-  prompt: string,
-): Promise<Buffer> {
+async function generateViaFreeGet(prompt: string): Promise<Buffer> {
   const adapted = clip(prompt);
   const url = new URL(
-    `${POLLINATIONS_FREE_BASE}/${encodeURIComponent(adapted)}`,
+    `${POLLINATIONS_FREE_BASE}/${encodeURIComponent(adapted)}`
   );
   url.searchParams.set('model', MODEL);
   url.searchParams.set('width', String(SIZE));
@@ -96,10 +99,11 @@ async function generateViaFreeGet(
     const payload = (await response.json()) as PollinationsImageResponse & {
       error?: string | { message?: string };
     };
-    const message = typeof payload.error === 'string'
-      ? payload.error
-      : payload.error?.message
-        ?? 'Pollinations free GET returned JSON error';
+    const message =
+      typeof payload.error === 'string'
+        ? payload.error
+        : (payload.error?.message ??
+          'Pollinations free GET returned JSON error');
     throwIfProviderLimitError(message, PROVIDER);
     throw new Error(message);
   }
@@ -108,9 +112,7 @@ async function generateViaFreeGet(
 }
 
 /** OpenAI-compatible POST - used when a key is present; may require Pollen. */
-async function generateViaOpenAiCompat(
-  prompt: string,
-): Promise<Buffer> {
+async function generateViaOpenAiCompat(prompt: string): Promise<Buffer> {
   const response = await fetch(POLLINATIONS_OPENAI_URL, {
     method: 'POST',
     headers: {
@@ -135,9 +137,10 @@ async function generateViaOpenAiCompat(
   }
 
   if (!response.ok) {
-    const message = payload.error?.message
-      ?? payload.error?.code
-      ?? `Pollinations HTTP ${response.status}`;
+    const message =
+      payload.error?.message ??
+      payload.error?.code ??
+      `Pollinations HTTP ${response.status}`;
     throwIfProviderLimitError(message, PROVIDER);
     throw new Error(message);
   }
@@ -151,7 +154,7 @@ async function generateViaOpenAiCompat(
 }
 
 export async function generateImagePollinations(
-  prompt: string,
+  prompt: string
 ): Promise<Buffer> {
   // Flux is always free on the GET path. The OpenAI-compatible endpoint
   // can reject with "Insufficient balance" even for Flux when pollen is 0.
@@ -160,11 +163,14 @@ export async function generateImagePollinations(
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     // Rate/budget limits: do not burn a second path that needs pollen.
-    if (isPollenBalanceError(message) || /rate|quota|limit|429/i.test(message)) {
+    if (
+      isPollenBalanceError(message) ||
+      /rate|quota|limit|429/i.test(message)
+    ) {
       throw error;
     }
     console.warn(
-      `[AI] pollinations free GET failed (${message}); trying OpenAI-compat`,
+      `[AI] pollinations free GET failed (${message}); trying OpenAI-compat`
     );
   }
 

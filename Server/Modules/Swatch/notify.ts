@@ -1,4 +1,8 @@
-import { notify, notifyWatchers, text } from 'server/DataSources/Notifications/notify.js';
+import {
+  notify,
+  notifyWatchers,
+  text,
+} from 'server/DataSources/Notifications/notify.js';
 import { Swatches } from 'server/DataSources/MongoDB/Swatches/Model.js';
 import { SwatchStage, SwatchStatus } from 'server/Types/graphql.js';
 import { nameFor } from './name.js';
@@ -15,13 +19,17 @@ function messageOf({ failure, stage, status }: SwatchResult) {
     return text('swatch', { context: 'ready' });
   }
 
-  return text('swatch', { context: (stage ?? SwatchStage.Naming).toLowerCase() });
+  return text('swatch', {
+    context: (stage ?? SwatchStage.Naming).toLowerCase(),
+  });
 }
 
 function titleOf(swatch: SwatchResult) {
   const name = nameFor(swatch);
 
-  return name ? text('notification_title', { title: name }) : text('experiment', { context: 'swatch' });
+  return name
+    ? text('notification_title', { title: name })
+    : text('experiment', { context: 'swatch' });
 }
 
 // A shared colour picked while it's being made has several visitors waiting; the notifications service knows who.
@@ -36,6 +44,12 @@ export async function notifySwatch(swatch: SwatchResult): Promise<void> {
   }
 }
 
-export async function joinSwatch(ownerGUID: string, swatch: SwatchResult): Promise<void> {
-  await notify(ownerGUID, SWATCHES, swatch.id, { title: titleOf(swatch), message: messageOf(swatch) });
+export async function joinSwatch(
+  ownerGUID: string,
+  swatch: SwatchResult
+): Promise<void> {
+  await notify(ownerGUID, SWATCHES, swatch.id, {
+    title: titleOf(swatch),
+    message: messageOf(swatch),
+  });
 }

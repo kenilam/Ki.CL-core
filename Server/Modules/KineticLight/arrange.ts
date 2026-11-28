@@ -1,7 +1,10 @@
 import * as v from 'valibot';
 
 import type { KineticLightReadingChord } from 'server/DataSources/MongoDB/KineticLightReadings/Model.js';
-import { runProviderFailover, UnusableReplyError } from 'server/DataSources/AI/failover.js';
+import {
+  runProviderFailover,
+  UnusableReplyError,
+} from 'server/DataSources/AI/failover.js';
 import { buildTextChatProviders } from 'server/DataSources/AI/text/index.js';
 import { parseModelJson } from 'server/Helpers/parseModelJson.js';
 import {
@@ -62,7 +65,7 @@ const SYSTEM = [
   'hue turns the colours, from 0 to 1. There is a ball for each staff and each note of its chords, and',
   'they are coloured from the top staff down around red, orange, yellow, green and blue. hue picks the',
   'colour of the first ball: 0 red, 0.2 orange, 0.4 yellow, 0.6 green, 0.8 blue. Choose it for the',
-  'piece\'s mood.',
+  "piece's mood.",
   `glow is how much the balls and their trails glow, from ${GLOW.min} to ${GLOW.max}. Around 1 is calm, more is brighter`,
   'and more dramatic.',
   'sections split the bars into runs that share a drum pattern, from bar 1 to the last bar with no',
@@ -72,8 +75,8 @@ const SYSTEM = [
   'move with the piece. A pattern is one bar. Each of its strings has one character for each step of',
   'the bar: "X" an accented hit, "x" a hit, "." nothing. Put a kick under the bass notes and accent',
   'where the music accents. A jazz piece wants the ride cymbal rather than the hi-hat. On the drum',
-  'machine, snare plays a clap. fill replaces the pattern on the section\'s last bar, for a fill into',
-  'the next section, or is null. crash puts a crash cymbal on the section\'s first beat.',
+  "machine, snare plays a clap. fill replaces the pattern on the section's last bar, for a fill into",
+  "the next section, or is null. crash puts a crash cymbal on the section's first beat.",
 ].join(' ');
 
 const Drum = v.optional(v.string(), '');
@@ -90,7 +93,14 @@ const PatternSchema = v.object({
 
 const ReplySchema = v.object({
   voice: v.picklist(['grand', 'sixteen', 'upright', 'wurlitzer', 'synth']),
-  beat: v.picklist(['none', 'kit', 'lofi', 'percussion', 'linndrum', 'machine']),
+  beat: v.picklist([
+    'none',
+    'kit',
+    'lofi',
+    'percussion',
+    'linndrum',
+    'machine',
+  ]),
   zoom: v.number(),
   hue: v.number(),
   glow: v.number(),
@@ -101,19 +111,27 @@ const ReplySchema = v.object({
       pattern: v.nullish(PatternSchema),
       fill: v.nullish(PatternSchema),
       crash: v.optional(v.boolean(), false),
-    }),
+    })
   ),
 });
 
 type Reply = v.InferOutput<typeof ReplySchema>;
 
-const clamp = (value: number, { min, max }: { min: number; max: number }) => Math.min(max, Math.max(min, value));
+const clamp = (value: number, { min, max }: { min: number; max: number }) => {
+  return Math.min(max, Math.max(min, value));
+};
 
 function toSteps(text: string, length: number): string {
-  return text.replace(/[^Xx.]/g, '.').slice(0, length).padEnd(length, '.');
+  return text
+    .replace(/[^Xx.]/g, '.')
+    .slice(0, length)
+    .padEnd(length, '.');
 }
 
-function toPattern(pattern: Reply['sections'][number]['pattern'], length: number): KineticLightPattern | null {
+function toPattern(
+  pattern: Reply['sections'][number]['pattern'],
+  length: number
+): KineticLightPattern | null {
   if (!pattern) {
     return null;
   }
@@ -133,22 +151,30 @@ function toArrangement(raw: string, outline: Outline): KineticLightArrangement {
   const parsed = v.safeParse(ReplySchema, parseModelJson(raw));
 
   if (!parsed.success) {
-    throw new UnusableReplyError(`The model's arrangement is not valid: ${parsed.issues[0]?.message}`);
+    throw new UnusableReplyError(
+      `The model's arrangement is not valid: ${parsed.issues[0]?.message}`
+    );
   }
 
   const reply = parsed.output;
   const bars = outline.bars.length;
   const length = outline.steps * outline.beatsPerBar;
   const sections = reply.sections
-    .map((section) => ({
-      from: clamp(Math.round(section.from), { min: 1, max: bars }),
-      to: clamp(Math.round(section.to), { min: 1, max: bars }),
-      pattern: toPattern(section.pattern, length),
-      fill: toPattern(section.fill, length),
-      crash: section.crash,
-    }))
-    .filter(({ from, to }) => from <= to)
-    .sort((a, b) => a.from - b.from);
+    .map((section) => {
+      return {
+        from: clamp(Math.round(section.from), { min: 1, max: bars }),
+        to: clamp(Math.round(section.to), { min: 1, max: bars }),
+        pattern: toPattern(section.pattern, length),
+        fill: toPattern(section.fill, length),
+        crash: section.crash,
+      };
+    })
+    .filter(({ from, to }) => {
+      return from <= to;
+    })
+    .sort((a, b) => {
+      return a.from - b.from;
+    });
 
   return {
     voice: VOICES[reply.voice],
@@ -161,10 +187,19 @@ function toArrangement(raw: string, outline: Outline): KineticLightArrangement {
   };
 }
 
-function describe(outline: Outline, chords: KineticLightReadingChord[]): string {
+function describe(
+  outline: Outline,
+  chords: KineticLightReadingChord[]
+): string {
   const length = outline.steps * outline.beatsPerBar;
   const lines = outline.bars.map((bar, index) => {
-    const symbols = chords.filter((chord) => chord.bar === index + 1).map(({ symbol }) => symbol);
+    const symbols = chords
+      .filter((chord) => {
+        return chord.bar === index + 1;
+      })
+      .map(({ symbol }) => {
+        return symbol;
+      });
 
     return [index + 1, bar, ...symbols].join(' ');
   });
@@ -183,7 +218,7 @@ function describe(outline: Outline, chords: KineticLightReadingChord[]): string 
 
 export async function arrange(
   outline: Outline,
-  chords: KineticLightReadingChord[],
+  chords: KineticLightReadingChord[]
 ): Promise<KineticLightArrangement> {
   const providers = buildTextChatProviders({
     system: SYSTEM,
@@ -193,10 +228,14 @@ export async function arrange(
   });
 
   return runProviderFailover(
-    providers.map((provider) => ({
-      ...provider,
-      run: async () => toArrangement(await provider.run(), outline),
-    })),
-    'arrangement',
+    providers.map((provider) => {
+      return {
+        ...provider,
+        run: async () => {
+          return toArrangement(await provider.run(), outline);
+        },
+      };
+    }),
+    'arrangement'
   );
 }

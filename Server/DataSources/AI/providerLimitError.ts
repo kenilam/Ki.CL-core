@@ -15,7 +15,7 @@ export class ProviderLimitError extends Error {
     rawMessage: string,
     retryable: boolean,
     provider = 'unknown',
-    needsBilling = isCreditExhaustedError(rawMessage),
+    needsBilling = isCreditExhaustedError(rawMessage)
   ) {
     super(rawMessage);
     this.name = 'ProviderLimitError';
@@ -33,19 +33,21 @@ export const OpenAiLimitError = ProviderLimitError;
  * free_tier metric, so it has to be told apart from one first.
  */
 function isPerMinuteLimit(message: string): boolean {
-  return /per[\s_-]?min/i.test(message)
-    && !/per[\s_-]?day/i.test(message)
-    && !/limit:\s*0\b/.test(message);
+  return (
+    /per[\s_-]?min/i.test(message) &&
+    !/per[\s_-]?day/i.test(message) &&
+    !/limit:\s*0\b/.test(message)
+  );
 }
 
 export function isBudgetOrRateLimitError(message: string): boolean {
   const lower = message.toLowerCase();
   return (
-    isBudgetError(message)
-    || isPerMinuteLimit(message)
-    || lower.includes('rate limit')
-    || lower.includes('rate_limit')
-    || lower.includes('too many requests')
+    isBudgetError(message) ||
+    isPerMinuteLimit(message) ||
+    lower.includes('rate limit') ||
+    lower.includes('rate_limit') ||
+    lower.includes('too many requests')
   );
 }
 
@@ -61,13 +63,13 @@ export function isBudgetOrRateLimitError(message: string): boolean {
 export function isCreditExhaustedError(message: string): boolean {
   const lower = message.toLowerCase();
   return (
-    lower.includes('insufficient_quota')
-    || lower.includes('insufficient balance')
-    || lower.includes('no credits remaining')
-    || lower.includes('credit_balance_exhausted')
-    || lower.includes('billing hard limit')
-    || lower.includes('billing_hard_limit')
-    || (lower.includes('pollen') && lower.includes('insufficient'))
+    lower.includes('insufficient_quota') ||
+    lower.includes('insufficient balance') ||
+    lower.includes('no credits remaining') ||
+    lower.includes('credit_balance_exhausted') ||
+    lower.includes('billing hard limit') ||
+    lower.includes('billing_hard_limit') ||
+    (lower.includes('pollen') && lower.includes('insufficient'))
   );
 }
 
@@ -85,36 +87,34 @@ export function isBudgetError(message: string): boolean {
      * - so no limit error was raised at all, and every call spent three full
      * retries against an empty account before failing over.
      */
-    isCreditExhaustedError(message)
-    || lower.includes('billing hard limit')
-    || lower.includes('billing_hard_limit')
-    || lower.includes('insufficient_quota')
-    || lower.includes('insufficient balance')
-    || lower.includes('exceeded your current quota')
-    || lower.includes('quota exceeded')
-    || lower.includes('resource_exhausted')
-    || /per[\s_-]?day/.test(lower)
-    || lower.includes('free_tier')
+    isCreditExhaustedError(message) ||
+    lower.includes('billing hard limit') ||
+    lower.includes('billing_hard_limit') ||
+    lower.includes('insufficient_quota') ||
+    lower.includes('insufficient balance') ||
+    lower.includes('exceeded your current quota') ||
+    lower.includes('quota exceeded') ||
+    lower.includes('resource_exhausted') ||
+    /per[\s_-]?day/.test(lower) ||
+    lower.includes('free_tier') ||
     // Gemini/AI Studio: model not on free tier (limit: 0), not a soft RPM.
-    || /limit:\s*0\b/.test(lower)
-    || lower.includes('daily free allocation')
-    || lower.includes('used up your daily')
-    || (lower.includes('neurons') && (
-      lower.includes('limit')
-      || lower.includes('used up')
-      || lower.includes('allocation')
-    ))
-    || (lower.includes('pollen') && (
-      lower.includes('balance')
-      || lower.includes('insufficient')
-      || lower.includes('0.0000')
-    ))
+    /limit:\s*0\b/.test(lower) ||
+    lower.includes('daily free allocation') ||
+    lower.includes('used up your daily') ||
+    (lower.includes('neurons') &&
+      (lower.includes('limit') ||
+        lower.includes('used up') ||
+        lower.includes('allocation'))) ||
+    (lower.includes('pollen') &&
+      (lower.includes('balance') ||
+        lower.includes('insufficient') ||
+        lower.includes('0.0000')))
   );
 }
 
 export function throwIfProviderLimitError(
   rawMessage: string,
-  provider: string,
+  provider: string
 ): void {
   if (!isBudgetOrRateLimitError(rawMessage)) {
     return;
@@ -123,6 +123,6 @@ export function throwIfProviderLimitError(
   throw new ProviderLimitError(
     rawMessage,
     !isBudgetError(rawMessage),
-    provider,
+    provider
   );
 }

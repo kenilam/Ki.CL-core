@@ -3,7 +3,11 @@ import { PasswordChanges } from 'server/DataSources/MongoDB/PasswordChanges/Mode
 
 const CHANGES = PasswordChanges.collection.collectionName;
 
-export async function notifyChange(userGUID: string, id: string, context: 'done' | 'failed' | 'waiting'): Promise<void> {
+export async function notifyChange(
+  userGUID: string,
+  id: string,
+  context: 'done' | 'failed' | 'waiting'
+): Promise<void> {
   await notify(userGUID, CHANGES, id, {
     title: text('change_password'),
     message: text('password_change', { context }),

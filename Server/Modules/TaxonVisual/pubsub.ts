@@ -1,7 +1,13 @@
 import { PubSub } from 'graphql-subscriptions';
 
-import { onChange, watchingChanges } from 'server/DataSources/MongoDB/changes.js';
-import { TreeOfLifeNodes, type ITreeOfLifeNode } from 'server/DataSources/MongoDB/TreeOfLife/Model.js';
+import {
+  onChange,
+  watchingChanges,
+} from 'server/DataSources/MongoDB/changes.js';
+import {
+  TreeOfLifeNodes,
+  type ITreeOfLifeNode,
+} from 'server/DataSources/MongoDB/TreeOfLife/Model.js';
 import { toResult } from './result.js';
 import type { TaxonVisualResult } from './types.js';
 
@@ -23,16 +29,18 @@ onChange(TreeOfLifeNodes.collection.collectionName, (document) => {
   const node = document as ITreeOfLifeNode;
 
   if (node.visualStatus && typeof node.ottId === 'number') {
-    sendTaxonVisualUpdated(toResult({
-      ottId: node.ottId,
-      nodeId: node.nodeId,
-      description: node.description,
-      assetId: node.assetId,
-      visualScore: node.visualScore,
-      visualExhaustion: node.visualExhaustion,
-      error: node.error,
-      status: node.visualStatus,
-    }));
+    sendTaxonVisualUpdated(
+      toResult({
+        ottId: node.ottId,
+        nodeId: node.nodeId,
+        description: node.description,
+        assetId: node.assetId,
+        visualScore: node.visualScore,
+        visualExhaustion: node.visualExhaustion,
+        error: node.error,
+        status: node.visualStatus,
+      })
+    );
   }
 });
 

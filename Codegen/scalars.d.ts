@@ -3,23 +3,23 @@
  * These prevent accidentally mixing UUID/JWT/EmailAddress at compile time.
  */
 export type UUID = string & {
-    readonly __brand: 'UUID';
+  readonly __brand: 'UUID';
 };
 export type JWT = string & {
-    readonly __brand: 'JWT';
+  readonly __brand: 'JWT';
 };
 export type EmailAddress = string & {
-    readonly __brand: 'EmailAddress';
+  readonly __brand: 'EmailAddress';
 };
 export type URL = string & {
-    readonly __brand: 'URL';
+  readonly __brand: 'URL';
 };
 export type NonEmptyString = string & {
-    readonly __brand: 'NonEmptyString';
+  readonly __brand: 'NonEmptyString';
 };
 export type DateTime = Date & {
-    readonly __brand: 'DateTime';
+  readonly __brand: 'DateTime';
 };
 export type DateTimeString = string & {
-    readonly __brand: 'DateTime';
+  readonly __brand: 'DateTime';
 };

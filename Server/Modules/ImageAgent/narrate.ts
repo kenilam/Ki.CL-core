@@ -7,8 +7,28 @@ const MAX_SUBJECT = 60;
 
 /** Words that cannot end a phrase. */
 const DANGLING = new Set([
-  'a', 'an', 'and', 'at', 'beneath', 'by', 'for', 'from', 'her', 'his', 'in',
-  'into', 'its', 'of', 'on', 'or', 'over', 'the', 'their', 'to', 'under', 'with',
+  'a',
+  'an',
+  'and',
+  'at',
+  'beneath',
+  'by',
+  'for',
+  'from',
+  'her',
+  'his',
+  'in',
+  'into',
+  'its',
+  'of',
+  'on',
+  'or',
+  'over',
+  'the',
+  'their',
+  'to',
+  'under',
+  'with',
 ]);
 
 /**
@@ -24,7 +44,9 @@ const STYLE_PREFIX =
  * "A minimal illustration of a playful cat on a rug. Soft light." -> "a playful cat on a rug"
  */
 export function subjectOf(brief: string): string {
-  const first = (brief.split(/(?<=[.!?])\s/)[0] ?? brief).trim().replace(/[.!?]+$/, '');
+  const first = (brief.split(/(?<=[.!?])\s/)[0] ?? brief)
+    .trim()
+    .replace(/[.!?]+$/, '');
   const bare = first.replace(STYLE_PREFIX, '') || first;
   // The main clause: "a girl in a field, her hair blown by the wind" -> "a girl in a field".
   const clause = bare.split(/[,;:]/)[0]?.trim() || bare;
@@ -41,7 +63,10 @@ export function subjectOf(brief: string): string {
     lastSmall -= 1;
   }
   const kept = lastSmall > 0 ? words.slice(0, lastSmall) : words;
-  while (kept.length > 1 && DANGLING.has(kept[kept.length - 1]!.toLowerCase())) {
+  while (
+    kept.length > 1 &&
+    DANGLING.has(kept[kept.length - 1]!.toLowerCase())
+  ) {
     kept.pop();
   }
   return kept.join(' ');
@@ -54,7 +79,7 @@ export function subjectOf(brief: string): string {
 export function progressAfter(
   kind: ImageAgentStepKind,
   brief: string,
-  style: ImageAgentStyle,
+  style: ImageAgentStyle
 ): string {
   // Drawing names the style, so that step has a sentence for each one.
   const step = kind === 'REFINE' ? `${kind}_${style}` : kind;
@@ -69,6 +94,8 @@ export function progressAfter(
 /** The thinking step before a decision: about the earlier picture, when there is one. */
 export function planning(brief: string | null): string {
   return brief
-    ? translate('api', 'image_agent_planning_change', { subject: subjectOf(brief) })
+    ? translate('api', 'image_agent_planning_change', {
+        subject: subjectOf(brief),
+      })
     : translate('api', 'image_agent_planning');
 }

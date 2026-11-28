@@ -23,11 +23,15 @@ const UserTokenSchema = new Schema<IUserToken>(
     },
     createdAt: {
       type: Date,
-      default: () => new Date(),
+      default: () => {
+        return new Date();
+      },
     },
     lastSignedInAt: {
       type: Date,
-      default: () => new Date(),
+      default: () => {
+        return new Date();
+      },
     },
     lastSignedOutAt: {
       type: Date,
@@ -37,7 +41,9 @@ const UserTokenSchema = new Schema<IUserToken>(
   {
     timestamps: false,
     collection: 'user_tokens',
-  },
+  }
 );
 
-export const UserTokens = mongoose.models.UserTokens as mongoose.Model<IUserToken> || mongoose.model<IUserToken>('UserTokens', UserTokenSchema);
+export const UserTokens =
+  (mongoose.models.UserTokens as mongoose.Model<IUserToken>) ||
+  mongoose.model<IUserToken>('UserTokens', UserTokenSchema);

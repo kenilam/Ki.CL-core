@@ -21,8 +21,9 @@ const SessionSchema = new Schema<ISession>(
   {
     timestamps: { createdAt: true, updatedAt: false },
     collection: 'sessions',
-  },
+  }
 );
 
 export const Sessions =
-  (mongoose.models.Sessions as mongoose.Model<ISession>) || mongoose.model<ISession>('Sessions', SessionSchema);
+  (mongoose.models.Sessions as mongoose.Model<ISession>) ||
+  mongoose.model<ISession>('Sessions', SessionSchema);

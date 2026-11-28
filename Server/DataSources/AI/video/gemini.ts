@@ -9,7 +9,12 @@ export const DEFAULT_GEMINI_VIDEO_MODEL = 'gemini-omni-1.2-flash';
 const FILE_READY_ATTEMPTS = 24;
 const FILE_READY_WAIT_MS = 5_000;
 
-type Content = { type?: string; mime_type?: string; data?: string; uri?: string };
+type Content = {
+  type?: string;
+  mime_type?: string;
+  data?: string;
+  uri?: string;
+};
 
 interface Interaction {
   steps?: Array<{ type?: string; content?: Content[] }>;
@@ -38,21 +43,31 @@ function headers(): Record<string, string> {
 
 function videoOf(interaction: Interaction): Content | undefined {
   return interaction.steps
-    ?.filter((step) => step.type === 'model_output')
-    .flatMap((step) => step.content ?? [])
-    .find((content) => content.type === 'video');
+    ?.filter((step) => {
+      return step.type === 'model_output';
+    })
+    .flatMap((step) => {
+      return step.content ?? [];
+    })
+    .find((content) => {
+      return content.type === 'video';
+    });
 }
 
 // A file delivered by URI can still be processing when the reply comes.
 async function waitForFile(uri: string): Promise<void> {
-  const name = new URL(uri).pathname.replace(/^\/v1beta\//, '').replace(/:download$/, '');
+  const name = new URL(uri).pathname
+    .replace(/^\/v1beta\//, '')
+    .replace(/:download$/, '');
 
   for (let attempt = 0; attempt < FILE_READY_ATTEMPTS; attempt += 1) {
     const response = await fetch(`${API}/${name}`, { headers: headers() });
     const file = (await response.json()) as GeminiFile;
 
     if (file.state === 'FAILED') {
-      throw new Error(file.error?.message ?? 'Gemini could not process the video file');
+      throw new Error(
+        file.error?.message ?? 'Gemini could not process the video file'
+      );
     }
 
     if (!response.ok || file.state === undefined || file.state === 'ACTIVE') {
@@ -78,7 +93,10 @@ async function download(video: Content): Promise<Buffer> {
 
   await waitForFile(video.uri);
 
-  const response = await fetch(video.uri, { headers: headers(), redirect: 'follow' });
+  const response = await fetch(video.uri, {
+    headers: headers(),
+    redirect: 'follow',
+  });
 
   if (!response.ok) {
     throw new Error(`Gemini video download failed (${response.status})`);
@@ -89,10 +107,14 @@ async function download(video: Content): Promise<Buffer> {
 
 export async function generateLoopGemini(
   { frame, mime, prompt, resolution, seconds }: LoopOptions,
-  model: string,
+  model: string
 ): Promise<Buffer> {
   const provider = `gemini:${model}`;
-  const image = { type: 'image', data: frame.toString('base64'), mime_type: mime };
+  const image = {
+    type: 'image',
+    data: frame.toString('base64'),
+    mime_type: mime,
+  };
 
   const response = await fetch(`${API}/interactions`, {
     method: 'POST',
@@ -113,9 +135,10 @@ export async function generateLoopGemini(
   const payload = (await response.json()) as Interaction;
 
   if (!response.ok) {
-    const message = payload.error?.message
-      ?? payload.error?.status
-      ?? `Gemini HTTP ${response.status}`;
+    const message =
+      payload.error?.message ??
+      payload.error?.status ??
+      `Gemini HTTP ${response.status}`;
     throwIfProviderLimitError(message, provider);
     throw new Error(message);
   }

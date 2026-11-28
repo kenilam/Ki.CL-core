@@ -25,7 +25,9 @@ const EXAMPLE_YEARS = 99;
 
 async function migrate(database: string): Promise<void> {
   const readings = KineticLightReadings.collection;
-  const outdated = readings.find({ $or: [{ name: { $exists: true } }, { expiresAt: { $exists: false } }] });
+  const outdated = readings.find({
+    $or: [{ name: { $exists: true } }, { expiresAt: { $exists: false } }],
+  });
   let count = 0;
 
   for await (const reading of outdated) {
@@ -36,28 +38,35 @@ async function migrate(database: string): Promise<void> {
       {
         $set: {
           title: reading.title ?? (name.replace(EXTENSION, '') || name),
-          expiresAt: reading.expiresAt ?? new Date(reading.createdAt.getTime() + KEEP_MS),
+          expiresAt:
+            reading.expiresAt ??
+            new Date(reading.createdAt.getTime() + KEEP_MS),
           example: reading.example ?? false,
         },
         $unset: { name: '' },
-      },
+      }
     );
     count += 1;
   }
 
   const { modifiedCount: zoomed } = await readings.updateMany(
     { 'arrangement.speed': { $exists: true } },
-    { $rename: { 'arrangement.speed': 'arrangement.zoom' } },
+    { $rename: { 'arrangement.speed': 'arrangement.zoom' } }
   );
   const dropped = await KineticLightReadings.syncIndexes();
 
   console.log(
-    `Moved ${count} song(s) and renamed ${zoomed} arrangement speed(s) to zoom in ${database}. Dropped indexes: ${dropped.join(', ') || 'none'}.`,
+    `Moved ${count} song(s) and renamed ${zoomed} arrangement speed(s) to zoom in ${database}. Dropped indexes: ${dropped.join(', ') || 'none'}.`
   );
 }
 
 async function examples(database: string, ids: string[]): Promise<void> {
-  if (!ids.length || !ids.every((id) => Types.ObjectId.isValid(id))) {
+  if (
+    !ids.length ||
+    !ids.every((id) => {
+      return Types.ObjectId.isValid(id);
+    })
+  ) {
     throw new Error(USAGE);
   }
 
@@ -66,7 +75,14 @@ async function examples(database: string, ids: string[]): Promise<void> {
   until.setFullYear(until.getFullYear() + EXAMPLE_YEARS);
 
   const { modifiedCount } = await KineticLightReadings.collection.updateMany(
-    { _id: { $in: ids.map((id) => new Types.ObjectId(id)) }, status: KineticLightStatus.Ready },
+    {
+      _id: {
+        $in: ids.map((id) => {
+          return new Types.ObjectId(id);
+        }),
+      },
+      status: KineticLightStatus.Ready,
+    },
     [
       {
         $set: {
@@ -75,10 +91,12 @@ async function examples(database: string, ids: string[]): Promise<void> {
           expiresAt: until,
         },
       },
-    ],
+    ]
   );
 
-  console.log(`${modifiedCount} of ${ids.length} song(s) are examples in ${database}, kept until ${until.toISOString()}.`);
+  console.log(
+    `${modifiedCount} of ${ids.length} song(s) are examples in ${database}, kept until ${until.toISOString()}.`
+  );
 }
 
 async function run(): Promise<void> {
@@ -104,4 +122,6 @@ run()
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   })
-  .finally(() => mongoose.disconnect());
+  .finally(() => {
+    return mongoose.disconnect();
+  });

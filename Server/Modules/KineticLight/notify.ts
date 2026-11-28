@@ -5,11 +5,24 @@ import type { ReadingResult } from './result.js';
 
 const READINGS = KineticLightReadings.collection.collectionName;
 
-type Reading = Pick<ReadingResult, 'bars' | 'chords' | 'failure' | 'id' | 'notes' | 'ownerGUID' | 'stage' | 'status' | 'title'>;
+type Reading = Pick<
+  ReadingResult,
+  | 'bars'
+  | 'chords'
+  | 'failure'
+  | 'id'
+  | 'notes'
+  | 'ownerGUID'
+  | 'stage'
+  | 'status'
+  | 'title'
+>;
 
 function messageOf({ bars, chords, failure, notes, stage, status }: Reading) {
   if (status === KineticLightStatus.Failed) {
-    return text('api:kinetic_light_error', { context: failure ?? 'unavailable' });
+    return text('api:kinetic_light_error', {
+      context: failure ?? 'unavailable',
+    });
   }
 
   if (status === KineticLightStatus.Ready) {
@@ -24,7 +37,9 @@ function messageOf({ bars, chords, failure, notes, stage, status }: Reading) {
     return text('found', { bars, context: 'notes', count: notes });
   }
 
-  return text('progress', { context: stage === KineticLightStage.Chords ? 'chords' : 'notes' });
+  return text('progress', {
+    context: stage === KineticLightStage.Chords ? 'chords' : 'notes',
+  });
 }
 
 export async function notifyReading(reading: Reading): Promise<void> {

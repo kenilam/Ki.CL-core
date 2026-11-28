@@ -5,4 +5,6 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export const typeDefs = mergeTypeDefs(loadFilesSync(path.join(__dirname, 'Modules/**/*.graphql')));
+export const typeDefs = mergeTypeDefs(
+  loadFilesSync(path.join(__dirname, 'Modules/**/*.graphql'))
+);

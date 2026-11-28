@@ -1,6 +1,4 @@
-import {
-  ImageAgentStepKind,
-} from 'server/DataSources/MongoDB/ImageAgentJobs/Model.js';
+import { ImageAgentStepKind } from 'server/DataSources/MongoDB/ImageAgentJobs/Model.js';
 import type { ImageAgentJobScore } from 'server/DataSources/MongoDB/imageAgentScore.js';
 import { runProviderFailover } from 'server/DataSources/AI/failover.js';
 import { buildImageProviders } from 'server/DataSources/AI/image/index.js';
@@ -44,7 +42,10 @@ export type AgentOutcome = CreatedAsset & {
   attempts: number;
 };
 
-export type RecordStep = (kind: ImageAgentStepKind, detail: string) => Promise<void>;
+export type RecordStep = (
+  kind: ImageAgentStepKind,
+  detail: string
+) => Promise<void>;
 
 type Candidate = {
   image: GeneratedImage;
@@ -71,7 +72,7 @@ function isContentRejection(error: unknown): boolean {
  */
 export async function runImageAgent(
   input: AgentInput,
-  record: RecordStep,
+  record: RecordStep
 ): Promise<AgentOutcome> {
   const { jobId, prompt, style } = input;
   const limit = maxAttempts();
@@ -97,18 +98,21 @@ export async function runImageAgent(
     const generateStartedAt = Date.now();
     let image: GeneratedImage;
     try {
-      image = await runProviderFailover(buildImageProviders(imagePrompt), 'image');
+      image = await runProviderFailover(
+        buildImageProviders(imagePrompt),
+        'image'
+      );
     } catch (error) {
       if (isContentRejection(error)) {
         throw new ContentRejectedError(
-          'The image provider declined to draw this request.',
+          'The image provider declined to draw this request.'
         );
       }
       throw error;
     }
     await record(
       ImageAgentStepKind.Generate,
-      `${image.generator} · ${image.buffer.length} bytes · ${Date.now() - generateStartedAt}ms`,
+      `${image.generator} · ${image.buffer.length} bytes · ${Date.now() - generateStartedAt}ms`
     );
 
     let score: ImageAgentJobScore | null;
@@ -116,18 +120,23 @@ export async function runImageAgent(
       score = await scoreImage(image.buffer, prompt, imagePrompt, style);
       await record(
         ImageAgentStepKind.Score,
-        `overall ${score.overall} · relevance ${score.relevance} · ${score.pass ? 'pass' : 'fail'}`
-        + (score.suggestions.length ? ` · ${score.suggestions.join('; ')}` : ''),
+        `overall ${score.overall} · relevance ${score.relevance} · ${score.pass ? 'pass' : 'fail'}` +
+          (score.suggestions.length ? ` · ${score.suggestions.join('; ')}` : '')
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      console.warn(`${LOG} score unavailable job=${jobId} attempt=${attempts}: ${message}`);
+      console.warn(
+        `${LOG} score unavailable job=${jobId} attempt=${attempts}: ${message}`
+      );
       /*
        * Recorded as unreviewed. Sending an unreviewed picture is fine.
        * Attaching a made-up score to it isn't.
        */
       score = null;
-      await record(ImageAgentStepKind.Score, 'no reviewer available; delivered unreviewed');
+      await record(
+        ImageAgentStepKind.Score,
+        'no reviewer available; delivered unreviewed'
+      );
     }
 
     const candidate: Candidate = { image, imagePrompt, score };
@@ -143,7 +152,7 @@ export async function runImageAgent(
     if (attempt + 1 < limit) {
       await record(
         ImageAgentStepKind.Retry,
-        `scored ${score.overall}; drawing again with the reviewer's notes`,
+        `scored ${score.overall}; drawing again with the reviewer's notes`
       );
     }
   }
@@ -156,8 +165,8 @@ export async function runImageAgent(
   await record(ImageAgentStepKind.Persist, persisted.url);
 
   console.log(
-    `${LOG} done job=${jobId} attempts=${attempts} generator=${persisted.generator} `
-    + `overall=${best.score?.overall ?? 'n/a'} ms=${Date.now() - startedAt}`,
+    `${LOG} done job=${jobId} attempts=${attempts} generator=${persisted.generator} ` +
+      `overall=${best.score?.overall ?? 'n/a'} ms=${Date.now() - startedAt}`
   );
 
   return {

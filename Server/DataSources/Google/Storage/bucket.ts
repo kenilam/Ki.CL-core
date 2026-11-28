@@ -70,8 +70,10 @@ const BUCKET_SEGMENTS: Record<string, string | undefined> = {
 export function getBucketSegments(): Record<string, string> {
   return Object.fromEntries(
     Object.entries(BUCKET_SEGMENTS).filter(
-      (entry): entry is [string, string] => Boolean(entry[1]),
-    ),
+      (entry): entry is [string, string] => {
+        return Boolean(entry[1]);
+      }
+    )
   );
 }
 
@@ -101,7 +103,7 @@ export function getBucket(): Bucket {
 
   if (!bucket) {
     throw new Error(
-      'Google Storage is not configured (GOOGLE_STORAGE_BUCKET_ID)',
+      'Google Storage is not configured (GOOGLE_STORAGE_BUCKET_ID)'
     );
   }
 

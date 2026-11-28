@@ -22,11 +22,14 @@ let transport: Transporter | null = null;
  * email that was never sent.
  */
 export async function send(mail: Mail): Promise<void> {
-  const { MAILER_FROM, MAILER_PASSWORD, MAILER_SERVICE, MAILER_USER } = process.env;
+  const { MAILER_FROM, MAILER_PASSWORD, MAILER_SERVICE, MAILER_USER } =
+    process.env;
 
   if (!MAILER_SERVICE || !MAILER_USER || !MAILER_PASSWORD) {
     if (process.env.NODE_ENV === 'development') {
-      console.info(`[mailer] To: ${mail.to}${mail.replyTo ? `\nReply-To: ${mail.replyTo}` : ''}\nSubject: ${mail.subject}\n\n${mail.text}`);
+      console.info(
+        `[mailer] To: ${mail.to}${mail.replyTo ? `\nReply-To: ${mail.replyTo}` : ''}\nSubject: ${mail.subject}\n\n${mail.text}`
+      );
       return;
     }
 

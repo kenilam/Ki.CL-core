@@ -5,11 +5,7 @@
  */
 
 export type SpecimenDomain =
-  | 'microbe'
-  | 'animal'
-  | 'plant'
-  | 'fungus'
-  | 'other';
+  'microbe' | 'animal' | 'plant' | 'fungus' | 'other';
 
 export type ResolvedSpecimen = {
   /** Concrete extant organism to depict (species or well-known form). */
@@ -35,12 +31,16 @@ export type ResolvedSpecimen = {
  */
 function isHumanSubject(...names: Array<string | null | undefined>): boolean {
   const hay = names.filter(Boolean).join(' ').toLowerCase();
-  return /\bhomo\b|\bhuman\b|hominid|hominin|sapiens|neanderthal|denisovan/.test(hay);
+  return /\bhomo\b|\bhuman\b|hominid|hominin|sapiens|neanderthal|denisovan/.test(
+    hay
+  );
 }
 
 function isLikelyMicrobial(name: string, rank?: string | null): boolean {
   const hay = `${name} ${rank ?? ''}`.toLowerCase();
-  return /candidatus|archae|bacter|microb|protist|cyanobacter|prokaryot|unicellular|\bvirus\b|viral|fungal spore|yeast\b/.test(hay);
+  return /candidatus|archae|bacter|microb|protist|cyanobacter|prokaryot|unicellular|\bvirus\b|viral|fungal spore|yeast\b/.test(
+    hay
+  );
 }
 
 export type ResolveSpecimenContext = {
@@ -53,7 +53,7 @@ export type ResolveSpecimenContext = {
 export function buildResolveSpecimenPrompt(
   name: string,
   rank?: string | null,
-  context: ResolveSpecimenContext = {},
+  context: ResolveSpecimenContext = {}
 ): { system: string; user: string } {
   const taxon = name.trim();
   const rankLabel = rank?.trim().toLowerCase() || null;
@@ -61,9 +61,10 @@ export function buildResolveSpecimenPrompt(
   const lineageClause = context.lineagePath?.trim()
     ? `OTOL lineage (leaf→root): ${context.lineagePath.trim()}.`
     : '';
-  const hintClause = context.domainHint && context.domainHint !== 'other'
-    ? `Domain MUST be "${context.domainHint}" (from lineage). Never invent Metazoa/animals from Latin etymology.`
-    : 'Trust the lineage over how the Latin name sounds (e.g. -delphis does not mean dolphin/fish).';
+  const hintClause =
+    context.domainHint && context.domainHint !== 'other'
+      ? `Domain MUST be "${context.domainHint}" (from lineage). Never invent Metazoa/animals from Latin etymology.`
+      : 'Trust the lineage over how the Latin name sounds (e.g. -delphis does not mean dolphin/fish).';
 
   return {
     system: [
@@ -105,22 +106,24 @@ export function buildResolveSpecimenPrompt(
  * once a quota is spent, and so was in force for much of the library that came
  * back drawn as animals.
  */
-const MICROBE_MORPHOLOGY = 'Colonies of tiny single cells at high magnification'
-  + ' - smooth translucent rods and spheres with faint granular interiors,'
-  + ' drawn in pale grey-green and ochre washes';
+const MICROBE_MORPHOLOGY =
+  'Colonies of tiny single cells at high magnification' +
+  ' - smooth translucent rods and spheres with faint granular interiors,' +
+  ' drawn in pale grey-green and ochre washes';
 
 export function fallbackSpecimen(
   name: string,
   rank?: string | null,
-  domainHint?: SpecimenDomain | null,
+  domainHint?: SpecimenDomain | null
 ): ResolvedSpecimen {
   const microbial = domainHint === 'microbe' || isLikelyMicrobial(name, rank);
   if (domainHint && domainHint !== 'other') {
     return {
       specimenName: name.trim(),
-      morphology: domainHint === 'microbe'
-        ? MICROBE_MORPHOLOGY
-        : `Recognizable living form of ${name.trim()}`,
+      morphology:
+        domainHint === 'microbe'
+          ? MICROBE_MORPHOLOGY
+          : `Recognizable living form of ${name.trim()}`,
       isMicroscopic: domainHint === 'microbe',
       domain: domainHint,
     };
@@ -139,7 +142,7 @@ export function fallbackSpecimen(
 export function buildTaxonVisualPromptFromSpecimen(
   taxonName: string,
   rank: string | null | undefined,
-  specimen: ResolvedSpecimen,
+  specimen: ResolvedSpecimen
 ): string {
   const taxon = taxonName.trim();
   const rankLabel = rank?.trim().toLowerCase() || null;
@@ -170,18 +173,18 @@ export function buildTaxonVisualPromptFromSpecimen(
     'composition, drawn by hand.',
     // eslint-disable-next-line no-nested-ternary
     isHumanSubject(taxon, subject)
-      /*
-       * Head and shoulders, and clothed. Described as what to draw rather than
-       * as a restriction: naming anatomy in order to exclude it is what puts it
-       * in the picture. A bust also happens to be the safer subject to draw -
-       * fewer limbs and joints to get wrong.
-       */
-      ? 'A head-and-shoulders portrait study in three-quarter view, the figure'
-        + ' wearing a plain draped cloth across the shoulders and chest,'
+      ? /*
+         * Head and shoulders, and clothed. Described as what to draw rather than
+         * as a restriction: naming anatomy in order to exclude it is what puts it
+         * in the picture. A bust also happens to be the safer subject to draw -
+         * fewer limbs and joints to get wrong.
+         */
+        'A head-and-shoulders portrait study in three-quarter view, the figure' +
+        ' wearing a plain draped cloth across the shoulders and chest,'
       : specimen.domain === 'plant' || specimen.domain === 'fungus'
         ? 'The single specimen laid out on plain paper, every part clearly drawn,'
-        : 'One animal in profile, the whole body from head to feet inside the picture,'
-          + ' natural stance with correct limbs and joints,',
+        : 'One animal in profile, the whole body from head to feet inside the picture,' +
+          ' natural stance with correct limbs and joints,',
     /*
      * "Blank margins" summoned a physical mount: the plate came back as a
      * framed print with a border, and the border carried a garbled caption.
@@ -193,11 +196,14 @@ export function buildTaxonVisualPromptFromSpecimen(
 }
 
 /** @deprecated Prefer resolve → buildTaxonVisualPromptFromSpecimen. */
-export function buildTaxonVisualPrompt(name: string, rank?: string | null): string {
+export function buildTaxonVisualPrompt(
+  name: string,
+  rank?: string | null
+): string {
   return buildTaxonVisualPromptFromSpecimen(
     name,
     rank,
-    fallbackSpecimen(name, rank),
+    fallbackSpecimen(name, rank)
   );
 }
 
@@ -219,10 +225,10 @@ export function buildTaxonVisualPrompt(name: string, rank?: string | null): stri
  */
 export function adaptImagePromptForFlux(
   prompt: string,
-  specimen?: ResolvedSpecimen | null,
+  specimen?: ResolvedSpecimen | null
 ): string {
   const microbial = specimen
-    ? (specimen.isMicroscopic || specimen.domain === 'microbe')
+    ? specimen.isMicroscopic || specimen.domain === 'microbe'
     : isLikelyMicrobial(prompt);
 
   if (microbial) {
@@ -235,7 +241,9 @@ export function adaptImagePromptForFlux(
       'A few translucent cells of one kind on a plain pale ground,',
       'fine engraved linework, muted ochre washes, one centered subject,',
       'empty margins.',
-    ].filter(Boolean).join(' ');
+    ]
+      .filter(Boolean)
+      .join(' ');
   }
 
   const clipped = prompt.length > 900 ? `${prompt.slice(0, 900)}…` : prompt;
@@ -255,7 +263,7 @@ export function adaptImagePromptForFlux(
 export function tightenImagePrompt(
   prompt: string,
   specimen: ResolvedSpecimen,
-  suggestions: string[],
+  suggestions: string[]
 ): string {
   const fixes = suggestions.filter(Boolean).slice(0, 3).join('; ');
   return [
@@ -266,7 +274,9 @@ export function tightenImagePrompt(
       ? 'Cells at microscope magnification.'
       : '',
     fixes,
-  ].filter(Boolean).join(' ');
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 
 /** Short plain-language blurb for the detail panel (chat, not image). */
@@ -274,7 +284,7 @@ export function buildTaxonDescriptionPrompt(
   name: string,
   rank?: string | null,
   specimen?: ResolvedSpecimen | null,
-  lineagePath?: string | null,
+  lineagePath?: string | null
 ): string {
   const taxon = name.trim();
   const rankLabel = rank?.trim().toLowerCase() || null;
@@ -301,11 +311,11 @@ export function buildScoreImageSystemPrompt(): string {
     '{"taxon_match":n,"morphology":n,"anatomy":n,"style_plate":n,"single_subject":n,"no_text":n,"overall":n,"pass":true|false,"suggestions":["…"]}',
     'taxon_match: correct organism class for the named specimen (microbe vs animal is critical).',
     'morphology: matches the morphology lock.',
-    'anatomy: anatomically plausible and free of generation artefacts - score low for limbs or '
-    + 'digits that are duplicated, missing, fused or miscounted, joints bending the wrong way, a '
-    + 'head at an impossible angle to the neck, melted or asymmetric faces, and garbled lettering. '
-    + 'Judge this independently of whether the organism is the right one: a correct species drawn '
-    + 'with a broken body scores low here.',
+    'anatomy: anatomically plausible and free of generation artefacts - score low for limbs or ' +
+      'digits that are duplicated, missing, fused or miscounted, joints bending the wrong way, a ' +
+      'head at an impossible angle to the neck, melted or asymmetric faces, and garbled lettering. ' +
+      'Judge this independently of whether the organism is the right one: a correct species drawn ' +
+      'with a broken body scores low here.',
     'style_plate: looks like a 19th-century hand-colored lithograph/engraving (not photo/3D).',
     'single_subject: one centered organism, not a collage.',
     'no_text: no labels, numbers, watermarks, scale bars.',
@@ -319,7 +329,7 @@ export function buildScoreImageSystemPrompt(): string {
 export function buildScoreImageUserPrompt(
   taxonName: string,
   specimen: ResolvedSpecimen,
-  lineagePath?: string | null,
+  lineagePath?: string | null
 ): string {
   return [
     `Query taxon: ${taxonName.trim()}`,
@@ -331,5 +341,7 @@ export function buildScoreImageUserPrompt(
       ? 'Fail taxon_match if the plate shows a fish, mammal, insect, or any macroscopic animal.'
       : null,
     'Does this plate correctly depict that specimen in vintage scientific-plate style?',
-  ].filter(Boolean).join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 }

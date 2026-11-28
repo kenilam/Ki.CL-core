@@ -3,8 +3,14 @@ import {
   clearTreeOfLifeLoaders,
   type LeanTreeOfLifeNode,
 } from 'server/DataSources/MongoDB/TreeOfLife/loaders.js';
-import { fetchOtolNodeLineage, fetchOtolSubtreeResult } from 'server/DataSources/OpenTreeOfLife/index.js';
-import { persistArgusonTree, persistLineageSpine } from 'server/DataSources/MongoDB/TreeOfLife/persist.js';
+import {
+  fetchOtolNodeLineage,
+  fetchOtolSubtreeResult,
+} from 'server/DataSources/OpenTreeOfLife/index.js';
+import {
+  persistArgusonTree,
+  persistLineageSpine,
+} from 'server/DataSources/MongoDB/TreeOfLife/persist.js';
 import { ROOT_OTT_ID } from './validation.js';
 
 const ROOT_NODE_ID = `ott${ROOT_OTT_ID}`;
@@ -22,7 +28,7 @@ export type SubtreeKey = {
  */
 export async function isMongoWarm(
   doc: Pick<LeanTreeOfLifeNode, 'nodeId' | 'numTips'> | null | undefined,
-  context: Context,
+  context: Context
 ): Promise<boolean> {
   if (!doc) {
     return false;
@@ -30,15 +36,14 @@ export async function isMongoWarm(
   if (doc.numTips === 0) {
     return true;
   }
-  const children = await context.loaders.treeOfLife.childrenByAncestorNodeId.load(
-    doc.nodeId,
-  );
+  const children =
+    await context.loaders.treeOfLife.childrenByAncestorNodeId.load(doc.nodeId);
   return children.length > 0;
 }
 
 async function loadKey(
   key: SubtreeKey,
-  context: Context,
+  context: Context
 ): Promise<LeanTreeOfLifeNode | null> {
   if (key.ottId != null) {
     return context.loaders.treeOfLife.nodeByOttId.load(key.ottId);
@@ -51,14 +56,22 @@ async function loadKey(
 
 async function loadKeys(
   keys: SubtreeKey[],
-  context: Context,
+  context: Context
 ): Promise<Array<LeanTreeOfLifeNode | null>> {
   const ottIds = keys
-    .map((key) => key.ottId)
-    .filter((id): id is number => id != null);
+    .map((key) => {
+      return key.ottId;
+    })
+    .filter((id): id is number => {
+      return id != null;
+    });
   const nodeIds = keys
-    .map((key) => key.nodeId)
-    .filter((id): id is string => id != null);
+    .map((key) => {
+      return key.nodeId;
+    })
+    .filter((id): id is string => {
+      return id != null;
+    });
 
   // One Mongo `$in` per id space via DataLoader batching.
   await Promise.all([
@@ -70,7 +83,11 @@ async function loadKeys(
       : Promise.resolve([]),
   ]);
 
-  return Promise.all(keys.map((key) => loadKey(key, context)));
+  return Promise.all(
+    keys.map((key) => {
+      return loadKey(key, context);
+    })
+  );
 }
 
 export type OtolMiss = {
@@ -87,7 +104,7 @@ export type OtolMiss = {
 export async function resolveSubtreeRoots(
   keys: SubtreeKey[],
   heightLimit: number,
-  context: Context,
+  context: Context
 ): Promise<{
   roots: Array<LeanTreeOfLifeNode | null>;
   misses: OtolMiss[];
@@ -98,7 +115,9 @@ export async function resolveSubtreeRoots(
 
   const existing = await loadKeys(keys, context);
   const warmth = await Promise.all(
-    existing.map((doc) => isMongoWarm(doc, context)),
+    existing.map((doc) => {
+      return isMongoWarm(doc, context);
+    })
   );
   const coldIndexes: number[] = [];
   for (let i = 0; i < keys.length; i += 1) {
@@ -119,17 +138,19 @@ export async function resolveSubtreeRoots(
           heightLimit,
         });
         return { index, key, result, cached: existing[index] };
-      }),
+      })
     );
 
-    const persisted = otolResults.filter((entry) => entry.result.ok);
+    const persisted = otolResults.filter((entry) => {
+      return entry.result.ok;
+    });
     await Promise.all(
       persisted.map((entry) => {
         if (!entry.result.ok) {
           return Promise.resolve();
         }
         return persistArgusonTree(entry.result.arguson);
-      }),
+      })
     );
 
     for (const entry of otolResults) {
@@ -158,15 +179,18 @@ export async function resolveSubtreeRoots(
      * Only for roots that actually lack a parent: a node reached by walking
      * down from somewhere already has one, and the great majority do.
      */
-    const spineCandidates = (await loadKeys(
-      persisted.map((entry) => keys[entry.index]),
-      context,
-    )).filter(
-      (doc): doc is LeanTreeOfLifeNode =>
-        doc != null
-        && doc.nodeId !== ROOT_NODE_ID
-        && doc.ancestorNodeId == null,
-    );
+    const spineCandidates = (
+      await loadKeys(
+        persisted.map((entry) => {
+          return keys[entry.index];
+        }),
+        context
+      )
+    ).filter((doc): doc is LeanTreeOfLifeNode => {
+      return (
+        doc != null && doc.nodeId !== ROOT_NODE_ID && doc.ancestorNodeId == null
+      );
+    });
 
     if (spineCandidates.length) {
       await Promise.all(
@@ -178,7 +202,7 @@ export async function resolveSubtreeRoots(
           }
 
           await persistLineageSpine(doc.nodeId, lineage.lineage);
-        }),
+        })
       );
 
       clearTreeOfLifeLoaders(context.loaders.treeOfLife);

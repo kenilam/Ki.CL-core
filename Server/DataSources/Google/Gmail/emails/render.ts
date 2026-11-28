@@ -15,7 +15,9 @@ const directionOf = (language: string): string => {
 };
 
 /** A string of the `email` namespace. The templates call it as `t`. */
-export const t = (key: Key<'email'>, values?: Values): string => translate('email', key, values);
+export const t = (key: Key<'email'>, values?: Values): string => {
+  return translate('email', key, values);
+};
 
 /**
  * Renders `<name>.pug` from this folder. A template is compiled once, on first

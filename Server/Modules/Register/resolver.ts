@@ -11,7 +11,11 @@ import { translate } from 'server/Helpers/translate.js';
 
 export default {
   Mutation: {
-    register: async (_: unknown, args: { register: unknown }, context: Context) => {
+    register: async (
+      _: unknown,
+      args: { register: unknown },
+      context: Context
+    ) => {
       const input = validate(RegisterSchema, args.register);
 
       const existingUser = await Users.findOne({ email: input.email });

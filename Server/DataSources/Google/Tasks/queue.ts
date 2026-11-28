@@ -16,7 +16,9 @@ function queueConfig() {
   const url = process.env.API_RUNS_URL;
   const serviceAccountEmail = process.env.API_RUNS_SERVICE_ACCOUNT;
 
-  return queue && url && serviceAccountEmail ? { queue, url, serviceAccountEmail } : null;
+  return queue && url && serviceAccountEmail
+    ? { queue, url, serviceAccountEmail }
+    : null;
 }
 
 export function runsQueued(): boolean {
@@ -33,7 +35,7 @@ export function runsQueued(): boolean {
 export async function runLater(
   run: Run,
   payload: RunPayload,
-  here: () => Promise<void>,
+  here: () => Promise<void>
 ): Promise<void> {
   const config = queueConfig();
 
@@ -57,7 +59,10 @@ export async function runLater(
         url: `${config.url}/internal/runs/${run}`,
         headers: { 'Content-Type': 'application/json' },
         body: Buffer.from(JSON.stringify(body)).toString('base64'),
-        oidcToken: { serviceAccountEmail: config.serviceAccountEmail, audience: config.url },
+        oidcToken: {
+          serviceAccountEmail: config.serviceAccountEmail,
+          audience: config.url,
+        },
       },
     },
   });

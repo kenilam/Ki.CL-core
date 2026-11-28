@@ -1,6 +1,10 @@
 import type { Types, UpdateQuery } from 'mongoose';
 
-import { SwatchFailure, Swatches, type ISwatch } from 'server/DataSources/MongoDB/Swatches/Model.js';
+import {
+  SwatchFailure,
+  Swatches,
+  type ISwatch,
+} from 'server/DataSources/MongoDB/Swatches/Model.js';
 import { SwatchStage, SwatchStatus } from 'server/Types/graphql.js';
 import { describePick, describeUpload, type Description } from './describe.js';
 import { drawStill } from './draw.js';
@@ -17,13 +21,20 @@ const REJECTED = /content.?policy|safety|blocked|prohibited/i;
 export type SwatchInput = { hex: string } | { image: Buffer; mime: string };
 
 function describe(input: SwatchInput): Promise<Description> {
-  return 'hex' in input ? describePick(input.hex) : describeUpload(input.image, input.mime);
+  return 'hex' in input
+    ? describePick(input.hex)
+    : describeUpload(input.image, input.mime);
 }
 
-async function save(id: Types.ObjectId, update: UpdateQuery<ISwatch>): Promise<void> {
-  const swatch = await Swatches
-    .findOneAndUpdate({ _id: id, status: SwatchStatus.Making }, update, { returnDocument: 'after' })
-    .lean();
+async function save(
+  id: Types.ObjectId,
+  update: UpdateQuery<ISwatch>
+): Promise<void> {
+  const swatch = await Swatches.findOneAndUpdate(
+    { _id: id, status: SwatchStatus.Making },
+    update,
+    { returnDocument: 'after' }
+  ).lean();
 
   if (swatch) {
     publishSwatchUpdated(toResult(swatch));
@@ -31,7 +42,10 @@ async function save(id: Types.ObjectId, update: UpdateQuery<ISwatch>): Promise<v
   }
 }
 
-export async function failSwatch(id: Types.ObjectId, error: unknown): Promise<void> {
+export async function failSwatch(
+  id: Types.ObjectId,
+  error: unknown
+): Promise<void> {
   const message = error instanceof Error ? error.message : String(error);
 
   console.error(`${LOG} ${id} was not made: ${message}`);
@@ -39,12 +53,21 @@ export async function failSwatch(id: Types.ObjectId, error: unknown): Promise<vo
   await save(id, {
     status: SwatchStatus.Failed,
     stage: null,
-    failure: REJECTED.test(message) ? SwatchFailure.Rejected : SwatchFailure.Unavailable,
+    failure: REJECTED.test(message)
+      ? SwatchFailure.Rejected
+      : SwatchFailure.Unavailable,
   });
 }
 
 // What the model said about the colour, read back from the record.
-function descriptionOf({ hex, name, scene, motion, sound, tone }: ISwatch): Description | null {
+function descriptionOf({
+  hex,
+  name,
+  scene,
+  motion,
+  sound,
+  tone,
+}: ISwatch): Description | null {
   return hex && name && scene && motion && tone
     ? { hex, name, scene, motion, sound: sound ?? undefined, tone }
     : null;
@@ -55,11 +78,22 @@ function descriptionOf({ hex, name, scene, motion, sound, tone }: ISwatch): Desc
  * only the record. An upload's picture is read here and let go. Returns
  * whether the swatch can go on.
  */
-export async function nameSwatch(id: Types.ObjectId, input: SwatchInput): Promise<boolean> {
+export async function nameSwatch(
+  id: Types.ObjectId,
+  input: SwatchInput
+): Promise<boolean> {
   try {
     const { hex, motion, name, scene, sound, tone } = await describe(input);
 
-    await save(id, { stage: SwatchStage.Drawing, hex, motion, name, scene, sound, tone });
+    await save(id, {
+      stage: SwatchStage.Drawing,
+      hex,
+      motion,
+      name,
+      scene,
+      sound,
+      tone,
+    });
 
     return true;
   } catch (error) {
@@ -71,7 +105,10 @@ export async function nameSwatch(id: Types.ObjectId, input: SwatchInput): Promis
 
 /** Draws the still and makes the film, from the description on the record. */
 export async function makeSwatch(id: Types.ObjectId): Promise<void> {
-  const swatch = await Swatches.findOne({ _id: id, status: SwatchStatus.Making }).lean();
+  const swatch = await Swatches.findOne({
+    _id: id,
+    status: SwatchStatus.Making,
+  }).lean();
   const description = swatch ? descriptionOf(swatch) : null;
 
   if (!swatch || !description) {
@@ -82,21 +119,42 @@ export async function makeSwatch(id: Types.ObjectId): Promise<void> {
     const [still] = await Promise.all([
       drawStill(description.hex, description),
       translateNames(description.name)
-        .then((names) => save(id, { names }))
+        .then((names) => {
+          return save(id, { names });
+        })
         .catch((error: Error) => {
-          console.warn(`${LOG} ${id} "${description.name}" was not translated: ${error.message}`);
+          console.warn(
+            `${LOG} ${id} "${description.name}" was not translated: ${error.message}`
+          );
         }),
     ]);
 
-    await save(id, { stage: SwatchStage.Animating, still: await persistStill(String(id), still.buffer) });
+    await save(id, {
+      stage: SwatchStage.Animating,
+      still: await persistStill(String(id), still.buffer),
+    });
 
-    const { audio, original, video } = await makeFilm(String(id), still.buffer, description);
+    const { audio, original, video } = await makeFilm(
+      String(id),
+      still.buffer,
+      description
+    );
 
-    await save(id, { status: SwatchStatus.Ready, stage: null, audio, original, video });
+    await save(id, {
+      status: SwatchStatus.Ready,
+      stage: null,
+      audio,
+      original,
+      video,
+    });
 
-    const seconds = Math.round((Date.now() - swatch.startedAt.getTime()) / 1000);
+    const seconds = Math.round(
+      (Date.now() - swatch.startedAt.getTime()) / 1000
+    );
 
-    console.log(`${LOG} ${id} "${description.name}" ${description.hex} ready in ${seconds}s`);
+    console.log(
+      `${LOG} ${id} "${description.name}" ${description.hex} ready in ${seconds}s`
+    );
   } catch (error) {
     await failSwatch(id, error);
   }

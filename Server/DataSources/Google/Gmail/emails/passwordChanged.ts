@@ -12,6 +12,8 @@ export const passwordChanged = () => {
     text: [
       t('password_changed_notice'),
       contact ? t('password_changed_contact', { contact }) : '',
-    ].join(' ').trim(),
+    ]
+      .join(' ')
+      .trim(),
   };
 };

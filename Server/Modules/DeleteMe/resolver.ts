@@ -15,7 +15,11 @@ import { translate } from 'server/Helpers/translate.js';
 
 export default {
   Mutation: {
-    deleteMe: async (_: unknown, args: { deleteMe: unknown }, context: Context) => {
+    deleteMe: async (
+      _: unknown,
+      args: { deleteMe: unknown },
+      context: Context
+    ) => {
       if (!context.user) {
         throw Unauthenticated();
       }
@@ -44,7 +48,9 @@ export default {
       await PortfolioAccess.deleteMany({ userGUID });
       await Registrations.deleteMany({ userGUID });
       // Messages sent from the contact form, signed in or under this address.
-      await ContactMessages.deleteMany({ $or: [{ userGUID }, { email: email.toLowerCase() }] });
+      await ContactMessages.deleteMany({
+        $or: [{ userGUID }, { email: email.toLowerCase() }],
+      });
       // What they said to the image agent, and the pictures it drew for them.
       await forgetOwner(userGUID);
       await Users.deleteOne({ userGUID });

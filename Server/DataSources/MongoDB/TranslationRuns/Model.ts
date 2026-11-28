@@ -13,7 +13,9 @@ const TranslationRunSchema = new Schema<ITranslationRun>(
   {
     collection: 'translation_runs',
     timestamps: true,
-  },
+  }
 );
 
-export const TranslationRuns = mongoose.models.TranslationRuns as mongoose.Model<ITranslationRun> || mongoose.model<ITranslationRun>('TranslationRuns', TranslationRunSchema);
+export const TranslationRuns =
+  (mongoose.models.TranslationRuns as mongoose.Model<ITranslationRun>) ||
+  mongoose.model<ITranslationRun>('TranslationRuns', TranslationRunSchema);

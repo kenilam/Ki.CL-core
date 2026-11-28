@@ -4,7 +4,10 @@ import type { Context } from 'server/Context/index.js';
 import { anyProviderAvailable } from 'server/DataSources/AI/failover.js';
 import { buildImageProviders } from 'server/DataSources/AI/image/index.js';
 import { waitForPlate } from 'server/DataSources/MongoDB/TreeOfLife/plates.js';
-import { claimPlate, plateClaimed } from 'server/DataSources/MongoDB/TreeOfLife/claim.js';
+import {
+  claimPlate,
+  plateClaimed,
+} from 'server/DataSources/MongoDB/TreeOfLife/claim.js';
 import { TreeOfLifeNodes } from 'server/DataSources/MongoDB/TreeOfLife/Model.js';
 import { ensureTreeOfLifeNodeByOttId } from 'server/DataSources/MongoDB/TreeOfLife/persist.js';
 import { validate } from 'server/Helpers/Validation/validate.js';
@@ -58,7 +61,7 @@ async function resolveNode(ottId: number, name: string, rank: string | null) {
           numTips: null,
         },
       },
-      { upsert: true },
+      { upsert: true }
     );
     existing = await TreeOfLifeNodes.findOne({ ottId }).lean();
   }
@@ -71,7 +74,7 @@ export default {
     taxonVisual: async (
       _: unknown,
       args: { ottId: number; name: string; rank?: string | null },
-      context: Context,
+      context: Context
     ): Promise<TaxonVisualResult> => {
       const input = validate(TaxonVisualSchema, args);
       const ottId = input.ottId;
@@ -89,7 +92,11 @@ export default {
       const resolvedRank = existing.rank?.trim() || rank;
 
       const owner = context.tokenPayload?.userGUID;
-      const wait = () => (owner ? waitForPlate(owner, nodeId, resolvedName) : Promise.resolve());
+      const wait = () => {
+        return owner
+          ? waitForPlate(owner, nodeId, resolvedName)
+          : Promise.resolve();
+      };
 
       // A plate whose run died lets go of its claim, and is drawn again below.
       if (status === TaxonVisualStatus.Pending && plateClaimed(existing)) {
@@ -119,7 +126,7 @@ export default {
           const spent = (existing.visualAttempts ?? 0) >= MAX_VISUAL_ATTEMPTS;
 
           if (settled || spent) {
-            if (!existing.description?.trim() && await claimPlate(ottId)) {
+            if (!existing.description?.trim() && (await claimPlate(ottId))) {
               await startPlate({
                 step: 'describe',
                 ottId,
@@ -203,7 +210,13 @@ export default {
 
       // Another request took the plate a moment ago, and its run will tell this visitor too.
       if (claimed) {
-        await startPlate({ step: 'generate', ottId, nodeId, name: resolvedName, rank: resolvedRank });
+        await startPlate({
+          step: 'generate',
+          ottId,
+          nodeId,
+          name: resolvedName,
+          rank: resolvedRank,
+        });
       }
 
       return {
@@ -221,23 +234,45 @@ export default {
 
   Subscription: {
     taxonVisualUpdated: {
-      subscribe: (_parent: unknown, args: { ottId: number }, context?: Context) => startingWith(
-        withFilter(
-          () => taxonVisualPubSub.asyncIterableIterator(TAXON_VISUAL_UPDATED),
-          (
-            payload: { taxonVisualUpdated?: TaxonVisualResult } | undefined,
-            variables: { ottId?: number } | undefined,
-          ) => payload?.taxonVisualUpdated?.ottId === variables?.ottId,
-        )(undefined, args, context),
-        async () => {
-          const doc = await TreeOfLifeNodes.findOne({ ottId: args.ottId }).lean();
-          const status = doc?.visualStatus;
+      subscribe: (
+        _parent: unknown,
+        args: { ottId: number },
+        context?: Context
+      ) => {
+        return startingWith(
+          withFilter(
+            () => {
+              return taxonVisualPubSub.asyncIterableIterator(
+                TAXON_VISUAL_UPDATED
+              );
+            },
+            (
+              payload: { taxonVisualUpdated?: TaxonVisualResult } | undefined,
+              variables: { ottId?: number } | undefined
+            ) => {
+              return payload?.taxonVisualUpdated?.ottId === variables?.ottId;
+            }
+          )(undefined, args, context),
+          async () => {
+            const doc = await TreeOfLifeNodes.findOne({
+              ottId: args.ottId,
+            }).lean();
+            const status = doc?.visualStatus;
 
-          return doc && status && SETTLED.includes(status)
-            ? [{ taxonVisualUpdated: toResult({ ...doc, ottId: args.ottId, status }) }]
-            : [];
-        },
-      ),
+            return doc && status && SETTLED.includes(status)
+              ? [
+                  {
+                    taxonVisualUpdated: toResult({
+                      ...doc,
+                      ottId: args.ottId,
+                      status,
+                    }),
+                  },
+                ]
+              : [];
+          }
+        );
+      },
     },
   },
 };

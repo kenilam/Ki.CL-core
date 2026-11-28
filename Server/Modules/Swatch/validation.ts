@@ -9,11 +9,19 @@ export const UploadSchema = v.object({
     data: v.pipe(
       v.string(),
       v.minLength(1, message('swatch_error_empty')),
-      v.maxLength(Math.ceil(MAX_FILE_BYTES / 3) * 4, message('swatch_error_too_large', { size: MAX_FILE_SIZE })),
+      v.maxLength(
+        Math.ceil(MAX_FILE_BYTES / 3) * 4,
+        message('swatch_error_too_large', { size: MAX_FILE_SIZE })
+      )
     ),
   }),
 });
 
 export const PickSchema = v.object({
-  hex: v.pipe(v.string(), v.trim(), v.regex(/^#[0-9a-f]{6}$/i, message('swatch_error_colour')), v.toUpperCase()),
+  hex: v.pipe(
+    v.string(),
+    v.trim(),
+    v.regex(/^#[0-9a-f]{6}$/i, message('swatch_error_colour')),
+    v.toUpperCase()
+  ),
 });

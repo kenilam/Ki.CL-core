@@ -2,7 +2,8 @@ import * as v from 'valibot';
 
 const DEFAULT_URL = 'http://localhost:3400';
 const TIMEOUT_MS = 180_000;
-const IDENTITY_URL = 'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity';
+const IDENTITY_URL =
+  'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity';
 
 const SheetSchema = v.object({
   lines: v.array(v.pipe(v.number(), v.integer(), v.minValue(1))),
@@ -21,9 +22,12 @@ async function authorization(url: string): Promise<Record<string, string>> {
     return {};
   }
 
-  const response = await fetch(`${IDENTITY_URL}?audience=${encodeURIComponent(url)}`, {
-    headers: { 'Metadata-Flavor': 'Google' },
-  });
+  const response = await fetch(
+    `${IDENTITY_URL}?audience=${encodeURIComponent(url)}`,
+    {
+      headers: { 'Metadata-Flavor': 'Google' },
+    }
+  );
 
   if (!response.ok) {
     throw new Error(`No ID token for the sheet reader: ${response.status}`);
@@ -32,7 +36,10 @@ async function authorization(url: string): Promise<Record<string, string>> {
   return { Authorization: `Bearer ${await response.text()}` };
 }
 
-export async function readNotes(bytes: Buffer, mime: string): Promise<Sheet | null> {
+export async function readNotes(
+  bytes: Buffer,
+  mime: string
+): Promise<Sheet | null> {
   const url = omrUrl();
   const response = await fetch(`${url}/read`, {
     method: 'POST',

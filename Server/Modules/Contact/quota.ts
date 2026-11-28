@@ -22,7 +22,10 @@ export function retentionMs(): number {
  * must not be a way to send someone more of those. One message for every
  * limit, so it does not say which one was reached.
  */
-export async function assertWithinQuota(input: { userGUID: string; email: string }): Promise<void> {
+export async function assertWithinQuota(input: {
+  userGUID: string;
+  email: string;
+}): Promise<void> {
   const createdAt = { $gte: new Date(Date.now() - DAY_MS) };
 
   const [fromSession, toAddress, overall] = await Promise.all([

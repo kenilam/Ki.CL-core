@@ -1,5 +1,11 @@
 import { createPrivateKey, createPublicKey, type KeyObject } from 'node:crypto';
-import { calculateJwkThumbprint, decodeJwt, exportJWK, SignJWT, type JWK } from 'jose';
+import {
+  calculateJwkThumbprint,
+  decodeJwt,
+  exportJWK,
+  SignJWT,
+  type JWK,
+} from 'jose';
 
 const ALGORITHM = 'EdDSA';
 const TYPE = 'at+jwt';
@@ -15,7 +21,12 @@ function load(): Promise<Keys> {
   keys ??= (async () => {
     const privateKey = createPrivateKey(process.env.JWT_SIGNING_KEY!);
     const publicJwk = await exportJWK(createPublicKey(privateKey));
-    const jwk = { ...publicJwk, kid: await calculateJwkThumbprint(publicJwk), alg: ALGORITHM, use: 'sig' };
+    const jwk = {
+      ...publicJwk,
+      kid: await calculateJwkThumbprint(publicJwk),
+      alg: ALGORITHM,
+      use: 'sig',
+    };
 
     return { privateKey, jwk };
   })();
@@ -29,7 +40,10 @@ export async function jwks(): Promise<{ keys: JWK[] }> {
   return { keys: [jwk] };
 }
 
-export async function sign(payload: { sub: string }, expiresAt: Date): Promise<string> {
+export async function sign(
+  payload: { sub: string },
+  expiresAt: Date
+): Promise<string> {
   const { privateKey, jwk } = await load();
 
   return new SignJWT(payload)

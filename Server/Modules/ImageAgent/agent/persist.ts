@@ -2,7 +2,10 @@ import { createHash } from 'node:crypto';
 
 import { Storage } from 'server/DataSources/Google/index.js';
 import { Assets } from 'server/DataSources/MongoDB/Assets/Model.js';
-import { imageContentType, imageExtension } from 'server/Helpers/imageFormat.js';
+import {
+  imageContentType,
+  imageExtension,
+} from 'server/Helpers/imageFormat.js';
 import type { CreatedAsset } from 'server/DataSources/MongoDB/Assets/Model.js';
 import type { GeneratedImage } from 'server/DataSources/AI/image/types.js';
 
@@ -20,7 +23,7 @@ function objectName(jobId: string, buffer: Buffer): string {
 
 export async function persistImage(
   jobId: string,
-  image: GeneratedImage,
+  image: GeneratedImage
 ): Promise<CreatedAsset> {
   const { path } = await Storage.uploadBuffer({
     buffer: image.buffer,

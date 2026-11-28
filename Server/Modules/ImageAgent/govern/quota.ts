@@ -16,7 +16,9 @@ const DAY_MS = 24 * HOUR_MS;
  * say which one or when it resets, because that would tell someone trying to
  * get around it where to look.
  */
-const unavailable = (): string => translate('api', 'image_agent_error_unavailable');
+const unavailable = (): string => {
+  return translate('api', 'image_agent_error_unavailable');
+};
 
 function envNumber(name: string, fallback: number): number {
   const value = Number(process.env[name]);
@@ -60,7 +62,10 @@ export function minIntervalSeconds(): number {
 }
 
 /** `running` is added by the resolver. */
-export type Allowance = Omit<ImageAgentAllowance, '__typename' | 'running' | 'nextAllowedAt'> & {
+export type Allowance = Omit<
+  ImageAgentAllowance,
+  '__typename' | 'running' | 'nextAllowedAt'
+> & {
   nextAllowedAt: Date | null;
 };
 
@@ -84,7 +89,10 @@ async function lastMessageAt(ownerGUID: string): Promise<Date | null> {
 }
 
 /** Messages sent since `since`: the caller's when given, everyone's when not. */
-async function messagesSince(since: Date, ownerGUID: string | null = null): Promise<number> {
+async function messagesSince(
+  since: Date,
+  ownerGUID: string | null = null
+): Promise<number> {
   const owner = ownerGUID ? { ownerGUID } : {};
 
   const [row] = await ImageAgentThreads.aggregate<{ count: number }>([
@@ -106,10 +114,17 @@ async function callersSince(since: Date): Promise<string[]> {
   const rows = await ImageAgentThreads.aggregate<{ _id: string }>([
     { $match: { updatedAt: { $gte: since } } },
     { $unwind: '$messages' },
-    { $match: { 'messages.role': ImageAgentRole.User, 'messages.at': { $gte: since } } },
+    {
+      $match: {
+        'messages.role': ImageAgentRole.User,
+        'messages.at': { $gte: since },
+      },
+    },
     { $group: { _id: '$ownerGUID' } },
   ]);
-  return rows.map((row) => row._id);
+  return rows.map((row) => {
+    return row._id;
+  });
 }
 
 /**
@@ -127,18 +142,28 @@ export async function allowanceFor(ownerGUID: string): Promise<Allowance> {
   const [drawn, spokeAt, busy] = await Promise.all([
     ImageAgentJobs.countDocuments({ ownerGUID, createdAt: { $gte: since } }),
     lastMessageAt(ownerGUID),
-    ImageAgentThreads.exists({ ownerGUID, status: { $ne: ImageAgentThreadStatus.Idle } }),
+    ImageAgentThreads.exists({
+      ownerGUID,
+      status: { $ne: ImageAgentThreadStatus.Idle },
+    }),
   ]);
 
   let nextAllowedAt: Date | null = null;
   if (spokeAt) {
-    const cooldownEnds = new Date(spokeAt.getTime() + minIntervalSeconds() * 1000);
+    const cooldownEnds = new Date(
+      spokeAt.getTime() + minIntervalSeconds() * 1000
+    );
     if (cooldownEnds.getTime() > Date.now()) {
       nextAllowedAt = cooldownEnds;
     }
   }
 
-  return { remaining: Math.max(0, limit - drawn), limit, nextAllowedAt, busy: Boolean(busy) };
+  return {
+    remaining: Math.max(0, limit - drawn),
+    limit,
+    nextAllowedAt,
+    busy: Boolean(busy),
+  };
 }
 
 /**
@@ -152,18 +177,22 @@ export async function assertWithinQuota(ownerGUID: string): Promise<void> {
   const since = new Date(Date.now() - DAY_MS);
   const hourAgo = new Date(Date.now() - HOUR_MS);
 
-  const [allowance, spoken, spokenEverywhere, globalDrawn, recent] = await Promise.all([
-    allowanceFor(ownerGUID),
-    messagesSince(since, ownerGUID),
-    messagesSince(since),
-    ImageAgentJobs.countDocuments({ createdAt: { $gte: since } }),
-    callersSince(hourAgo),
-  ]);
+  const [allowance, spoken, spokenEverywhere, globalDrawn, recent] =
+    await Promise.all([
+      allowanceFor(ownerGUID),
+      messagesSince(since, ownerGUID),
+      messagesSince(since),
+      ImageAgentJobs.countDocuments({ createdAt: { $gte: since } }),
+      callersSince(hourAgo),
+    ]);
 
   const extensions = { remaining: allowance.remaining, limit: allowance.limit };
 
   if (allowance.busy) {
-    throw TooManyRequests(translate('api', 'image_agent_error_waiting'), extensions);
+    throw TooManyRequests(
+      translate('api', 'image_agent_error_waiting'),
+      extensions
+    );
   }
 
   if (allowance.nextAllowedAt) {

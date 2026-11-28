@@ -30,7 +30,7 @@ const LOG = '[ImageAgent]';
  */
 export async function governPrompt(
   text: string,
-  history: string | null = null,
+  history: string | null = null
 ): Promise<GovernVerdict> {
   const checks: string[] = [];
 
@@ -41,7 +41,9 @@ export async function governPrompt(
       moderated = true;
       checks.push('moderation');
       if (moderation.flagged) {
-        console.log(`${LOG} moderation rejected category=${moderation.category}`);
+        console.log(
+          `${LOG} moderation rejected category=${moderation.category}`
+        );
         return {
           rejection: moderation.rejection,
           reason: reasonForModeration(moderation),
@@ -78,7 +80,9 @@ export async function governPrompt(
     if (!moderated) {
       throw new Error(`No governor check could run: ${message}`);
     }
-    console.warn(`${LOG} classifier unavailable, moderation passed: ${message}`);
+    console.warn(
+      `${LOG} classifier unavailable, moderation passed: ${message}`
+    );
     return { rejection: null, reason: null, checks };
   }
 }

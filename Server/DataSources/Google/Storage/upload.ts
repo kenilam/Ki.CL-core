@@ -37,7 +37,9 @@ export async function objectExists(objectName: string): Promise<boolean> {
  *  prefix is what identifies "every render of this taxon". */
 export async function listObjects(prefix: string): Promise<string[]> {
   const [files] = await getBucket().getFiles({ prefix });
-  return files.map((file) => file.name);
+  return files.map((file) => {
+    return file.name;
+  });
 }
 
 export async function downloadObject(objectName: string): Promise<Buffer> {

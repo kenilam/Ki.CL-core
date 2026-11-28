@@ -23,7 +23,9 @@ const SecretSchema = new Schema<ISecret>(
   {
     timestamps: true,
     collection: 'secrets',
-  },
+  }
 );
 
-export const Secrets = mongoose.models.Secrets as mongoose.Model<ISecret> || mongoose.model<ISecret>('Secrets', SecretSchema);
+export const Secrets =
+  (mongoose.models.Secrets as mongoose.Model<ISecret>) ||
+  mongoose.model<ISecret>('Secrets', SecretSchema);

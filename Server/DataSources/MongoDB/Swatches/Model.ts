@@ -51,7 +51,13 @@ const SwatchSchema = new Schema<ISwatch>(
     stage: { type: String, default: null },
     hex: { type: String, default: null },
     name: { type: String, default: null },
-    names: { type: Map, of: String, default: () => new Map() },
+    names: {
+      type: Map,
+      of: String,
+      default: () => {
+        return new Map();
+      },
+    },
     scene: { type: String, default: null },
     motion: { type: String, default: null },
     sound: { type: String, default: null },
@@ -64,13 +70,25 @@ const SwatchSchema = new Schema<ISwatch>(
     audio: { type: Boolean, default: false },
     failure: { type: String, default: null },
     example: { type: Boolean, default: false },
-    startedAt: { type: Date, required: true, default: () => new Date() },
-    expiresAt: { type: Date, required: true, default: () => new Date(Date.now() + FOR_GOOD_MS) },
+    startedAt: {
+      type: Date,
+      required: true,
+      default: () => {
+        return new Date();
+      },
+    },
+    expiresAt: {
+      type: Date,
+      required: true,
+      default: () => {
+        return new Date(Date.now() + FOR_GOOD_MS);
+      },
+    },
   },
   {
     timestamps: true,
     collection: 'swatches',
-  },
+  }
 );
 
 SwatchSchema.index({ startedBy: 1, startedAt: -1 });
@@ -78,18 +96,24 @@ SwatchSchema.index({ ownerGUID: 1, createdAt: -1 });
 SwatchSchema.index({ status: 1, startedAt: -1 });
 SwatchSchema.index(
   { startedBy: 1 },
-  { unique: true, partialFilterExpression: { status: SwatchStatus.Making, startedBy: { $type: 'string' } } },
+  {
+    unique: true,
+    partialFilterExpression: {
+      status: SwatchStatus.Making,
+      startedBy: { $type: 'string' },
+    },
+  }
 );
 SwatchSchema.index(
   { hex: 1 },
-  { unique: true, partialFilterExpression: { source: SwatchSource.Pick } },
+  { unique: true, partialFilterExpression: { source: SwatchSource.Pick } }
 );
 SwatchSchema.index(
   { example: 1, createdAt: 1 },
-  { partialFilterExpression: { example: true } },
+  { partialFilterExpression: { example: true } }
 );
 SwatchSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export const Swatches =
-  (mongoose.models.Swatches as mongoose.Model<ISwatch>)
-  || mongoose.model<ISwatch>('Swatches', SwatchSchema);
+  (mongoose.models.Swatches as mongoose.Model<ISwatch>) ||
+  mongoose.model<ISwatch>('Swatches', SwatchSchema);

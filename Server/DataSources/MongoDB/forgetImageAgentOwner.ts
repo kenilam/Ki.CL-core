@@ -29,11 +29,14 @@ export async function forgetOwner(ownerGUID: string): Promise<void> {
       const name = OBJECT.exec(url)?.[1];
 
       if (name) {
-        await Storage.deleteObject(name).catch((error) =>
-          console.error(`ImageAgent: ${name} was not removed from the bucket`, error),
-        );
+        await Storage.deleteObject(name).catch((error) => {
+          return console.error(
+            `ImageAgent: ${name} was not removed from the bucket`,
+            error
+          );
+        });
       }
-    }),
+    })
   );
 
   await Assets.deleteMany({ _id: { $in: assetIds } });

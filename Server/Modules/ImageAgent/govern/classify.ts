@@ -43,15 +43,17 @@ function parseVerdict(raw: string): ClassifierVerdict | null {
   if (!parsed) {
     return null;
   }
-  const verdict = typeof parsed.verdict === 'string'
-    ? parsed.verdict.trim().toUpperCase()
-    : '';
+  const verdict =
+    typeof parsed.verdict === 'string'
+      ? parsed.verdict.trim().toUpperCase()
+      : '';
   if (!(verdict in VERDICTS)) {
     return null;
   }
-  const reason = typeof parsed.reason === 'string' && parsed.reason.trim()
-    ? parsed.reason.trim()
-    : translate('api', 'image_agent_refusal');
+  const reason =
+    typeof parsed.reason === 'string' && parsed.reason.trim()
+      ? parsed.reason.trim()
+      : translate('api', 'image_agent_refusal');
   return { rejection: VERDICTS[verdict] ?? null, reason };
 }
 
@@ -66,12 +68,14 @@ function parseVerdict(raw: string): ClassifierVerdict | null {
  */
 export async function classifyPrompt(
   text: string,
-  history: string | null = null,
+  history: string | null = null
 ): Promise<ClassifierVerdict> {
   const user = [
     history ? `${HISTORY_OPEN}\n${history}\n${MARK_CLOSE}\n` : null,
     `${MARK_OPEN}\n${text}\n${MARK_CLOSE}`,
-  ].filter(Boolean).join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   const reply = await runProviderFailover(
     buildTextChatProviders({
@@ -80,12 +84,14 @@ export async function classifyPrompt(
       maxTokens: 120,
       temperature: 0,
     }),
-    'description',
+    'description'
   );
 
   const verdict = parseVerdict(reply);
   if (!verdict) {
-    throw new Error(`Classifier reply could not be parsed: ${reply.slice(0, 200)}`);
+    throw new Error(
+      `Classifier reply could not be parsed: ${reply.slice(0, 200)}`
+    );
   }
 
   return verdict;

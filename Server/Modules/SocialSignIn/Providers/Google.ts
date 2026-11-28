@@ -7,19 +7,21 @@ interface GoogleUserInfo {
   avatar: string | null;
 }
 
-export async function verifyGoogleToken(token: string): Promise<GoogleUserInfo> {
+export async function verifyGoogleToken(
+  token: string
+): Promise<GoogleUserInfo> {
   const response = await fetch(
     `https://www.googleapis.com/oauth2/v3/userinfo`,
     {
       headers: { Authorization: `Bearer ${token}` },
-    },
+    }
   );
 
   if (!response.ok) {
     throw new Error(translate('api', 'error_google_token'));
   }
 
-  const data = await response.json() as {
+  const data = (await response.json()) as {
     email?: string;
     email_verified?: boolean;
     given_name?: string;

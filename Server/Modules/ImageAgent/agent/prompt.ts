@@ -30,7 +30,7 @@ export function styleLabel(style: ImageAgentStyle): string {
  */
 export function buildRefinePrompt(
   request: string,
-  style: ImageAgentStyle,
+  style: ImageAgentStyle
 ): { system: string; user: string } {
   return {
     system: [
@@ -56,7 +56,7 @@ export function buildRetryPrompt(
   request: string,
   style: ImageAgentStyle,
   previous: string,
-  suggestions: string[],
+  suggestions: string[]
 ): { system: string; user: string } {
   const base = buildRefinePrompt(request, style);
   const notes = suggestions.filter(Boolean).slice(0, 3).join('; ');
@@ -94,7 +94,7 @@ export function buildScoreSystemPrompt(): string {
 export function buildScoreUserPrompt(
   request: string,
   imagePrompt: string,
-  style: ImageAgentStyle,
+  style: ImageAgentStyle
 ): string {
   return [
     `Request: ${request}`,

@@ -24,10 +24,12 @@ import { visible, type LeanImageAgentThread } from './types.js';
  */
 export async function rewindTo(
   thread: LeanImageAgentThread,
-  messageId: string,
+  messageId: string
 ): Promise<string | null> {
   const shown = visible(thread.messages);
-  const at = shown.findIndex((entry) => entry.id === messageId);
+  const at = shown.findIndex((entry) => {
+    return entry.id === messageId;
+  });
   const target = shown[at];
   if (!target || target.role !== ImageAgentRole.User || !target.text) {
     return null;
@@ -35,23 +37,37 @@ export async function rewindTo(
 
   const kept = shown.slice(0, at);
   const now = new Date();
-  const gone = new Set(shown.slice(at).map((entry) => entry.id));
-
-  const lastPicture = [...kept].reverse().find(
-    (entry) => entry.kind === ImageAgentMessageKind.Image && entry.jobId,
+  const gone = new Set(
+    shown.slice(at).map((entry) => {
+      return entry.id;
+    })
   );
+
+  const lastPicture = [...kept].reverse().find((entry) => {
+    return entry.kind === ImageAgentMessageKind.Image && entry.jobId;
+  });
   const job = lastPicture
     ? await ImageAgentJobs.findById(lastPicture.jobId).lean()
     : null;
   const asked = kept
     .slice(lastPicture ? kept.indexOf(lastPicture) + 1 : 0)
-    .filter((entry) => entry.kind === ImageAgentMessageKind.Question
-      && entry.text !== otherFollowUp())
-    .length;
+    .filter((entry) => {
+      return (
+        entry.kind === ImageAgentMessageKind.Question &&
+        entry.text !== otherFollowUp()
+      );
+    }).length;
 
   const messages = [
-    ...thread.messages.map((entry) => (gone.has(entry.id) ? { ...entry, removedAt: now } : entry)),
-    { ...target, id: new Types.ObjectId().toString(), at: now, removedAt: null },
+    ...thread.messages.map((entry) => {
+      return gone.has(entry.id) ? { ...entry, removedAt: now } : entry;
+    }),
+    {
+      ...target,
+      id: new Types.ObjectId().toString(),
+      at: now,
+      removedAt: null,
+    },
   ];
 
   // Guarded on the thread being as it was read, so two clicks go back once.
@@ -70,7 +86,7 @@ export async function rewindTo(
         asked,
         activity: null,
       },
-    },
+    }
   );
 
   return updated.matchedCount ? target.text : null;

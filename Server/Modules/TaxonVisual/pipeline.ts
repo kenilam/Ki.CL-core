@@ -4,9 +4,7 @@ import {
   generateTaxonImageBuffer,
   persistTaxonImage,
 } from 'server/Modules/TaxonVisual/generateImage.js';
-import {
-  inferDomainFromLineage,
-} from 'server/Modules/TaxonVisual/lineageDomain.js';
+import { inferDomainFromLineage } from 'server/Modules/TaxonVisual/lineageDomain.js';
 import {
   buildTaxonDescriptionPrompt,
   buildTaxonVisualPromptFromSpecimen,
@@ -53,7 +51,9 @@ function formatScore(score: ImageScore): string {
     `no_text=${score.no_text}`,
     `pass=${score.pass}`,
     score.scored ? null : 'scored=false',
-  ].filter(Boolean).join(' ');
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 
 /**
@@ -64,12 +64,12 @@ export async function runTaxonVisualPipeline(
   ottId: number,
   name: string,
   rank: string | null,
-  options: TaxonVisualPipelineOptions = {},
+  options: TaxonVisualPipelineOptions = {}
 ): Promise<TaxonVisualPipelineResult> {
   const startedAt = Date.now();
   const mode = options.openaiOnly ? 'openai-only' : 'pipeline';
   console.log(
-    `${LOG} pipeline start ottId=${ottId} name="${name}" rank=${rank ?? '-'} mode=${mode}`,
+    `${LOG} pipeline start ottId=${ottId} name="${name}" rank=${rank ?? '-'} mode=${mode}`
   );
 
   const taxonInfo = await fetchOtolTaxonInfo(ottId);
@@ -80,13 +80,15 @@ export async function runTaxonVisualPipeline(
 
   if (lineagePath) {
     console.log(
-      `${LOG} lineage ottId=${ottId} path="${lineagePath}"`
-      + (domainHintFull
-        ? ` hint=${domainHintFull.domain}/${domainHintFull.strength} via=${domainHintFull.matchedBy}`
-        : ' hint=-'),
+      `${LOG} lineage ottId=${ottId} path="${lineagePath}"` +
+        (domainHintFull
+          ? ` hint=${domainHintFull.domain}/${domainHintFull.strength} via=${domainHintFull.matchedBy}`
+          : ' hint=-')
     );
   } else {
-    console.warn(`${LOG} lineage ottId=${ottId} unavailable; resolve without OTOL ground truth`);
+    console.warn(
+      `${LOG} lineage ottId=${ottId} unavailable; resolve without OTOL ground truth`
+    );
   }
 
   const specimen = await resolveSpecimen(name, rank, {
@@ -95,28 +97,30 @@ export async function runTaxonVisualPipeline(
     domainHintFull,
   });
   console.log(
-    `${LOG} specimen ottId=${ottId} `
-    + `specimen="${specimen.specimenName}" domain=${specimen.domain} `
-    + `microscopic=${specimen.isMicroscopic} morph="${specimen.morphology}"`,
+    `${LOG} specimen ottId=${ottId} ` +
+      `specimen="${specimen.specimenName}" domain=${specimen.domain} ` +
+      `microscopic=${specimen.isMicroscopic} morph="${specimen.morphology}"`
   );
 
   let prompt = buildTaxonVisualPromptFromSpecimen(name, rank, specimen);
   console.log(
-    `${LOG} prompt ottId=${ottId} chars=${prompt.length} preview="${prompt.slice(0, 120)}…"`,
+    `${LOG} prompt ottId=${ottId} chars=${prompt.length} preview="${prompt.slice(0, 120)}…"`
   );
 
   const descriptionPromise = generateTaxonDescription(
-    buildTaxonDescriptionPrompt(name, rank, specimen, lineagePath),
-  ).then((description) => {
-    console.log(
-      `${LOG} description ottId=${ottId} chars=${description.length}`,
-    );
-    return description;
-  }).catch((error: unknown) => {
-    const message = error instanceof Error ? error.message : String(error);
-    console.warn(`${LOG} description failed ottId=${ottId}: ${message}`);
-    return null;
-  });
+    buildTaxonDescriptionPrompt(name, rank, specimen, lineagePath)
+  )
+    .then((description) => {
+      console.log(
+        `${LOG} description ottId=${ottId} chars=${description.length}`
+      );
+      return description;
+    })
+    .catch((error: unknown) => {
+      const message = error instanceof Error ? error.message : String(error);
+      console.warn(`${LOG} description failed ottId=${ottId}: ${message}`);
+      return null;
+    });
 
   type Candidate = {
     buffer: Buffer;
@@ -132,7 +136,7 @@ export async function runTaxonVisualPipeline(
     attempts += 1;
     const attemptStartedAt = Date.now();
     console.log(
-      `${LOG} image attempt ${attempt + 1}/${MAX_IMAGE_ATTEMPTS} ottId=${ottId}`,
+      `${LOG} image attempt ${attempt + 1}/${MAX_IMAGE_ATTEMPTS} ottId=${ottId}`
     );
 
     const generated = await generateTaxonImageBuffer(prompt, {
@@ -140,26 +144,31 @@ export async function runTaxonVisualPipeline(
       specimen,
     });
     console.log(
-      `${LOG} image generated ottId=${ottId} attempt=${attempt + 1} `
-      + `generator=${generated.generator} bytes=${generated.buffer.length} `
-      + `ms=${Date.now() - attemptStartedAt}`,
+      `${LOG} image generated ottId=${ottId} attempt=${attempt + 1} ` +
+        `generator=${generated.generator} bytes=${generated.buffer.length} ` +
+        `ms=${Date.now() - attemptStartedAt}`
     );
 
     let score: ImageScore;
     try {
       const scoreStartedAt = Date.now();
-      score = await scoreTaxonImage(generated.buffer, name, specimen, lineagePath);
+      score = await scoreTaxonImage(
+        generated.buffer,
+        name,
+        specimen,
+        lineagePath
+      );
       console.log(
-        `${LOG} vision score ottId=${ottId} attempt=${attempt + 1} `
-        + `${formatScore(score)} ms=${Date.now() - scoreStartedAt}`
-        + (score.suggestions.length
-          ? ` suggestions=${JSON.stringify(score.suggestions)}`
-          : ''),
+        `${LOG} vision score ottId=${ottId} attempt=${attempt + 1} ` +
+          `${formatScore(score)} ms=${Date.now() - scoreStartedAt}` +
+          (score.suggestions.length
+            ? ` suggestions=${JSON.stringify(score.suggestions)}`
+            : '')
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       console.warn(
-        `${LOG} vision score unavailable ottId=${ottId} attempt=${attempt + 1}: ${message}`,
+        `${LOG} vision score unavailable ottId=${ottId} attempt=${attempt + 1}: ${message}`
       );
       /*
        * Vision is down, so this render goes out unreviewed rather than not at
@@ -183,8 +192,8 @@ export async function runTaxonVisualPipeline(
     if (!best || candidate.score.overall > best.score.overall) {
       best = candidate;
       console.log(
-        `${LOG} best candidate ottId=${ottId} attempt=${attempt + 1} `
-        + `generator=${candidate.generator} overall=${candidate.score.overall}`,
+        `${LOG} best candidate ottId=${ottId} attempt=${attempt + 1} ` +
+          `generator=${candidate.generator} overall=${candidate.score.overall}`
       );
     }
 
@@ -196,13 +205,13 @@ export async function runTaxonVisualPipeline(
     if (attempt + 1 < MAX_IMAGE_ATTEMPTS) {
       prompt = tightenImagePrompt(prompt, specimen, score.suggestions);
       console.log(
-        `${LOG} retrying ottId=${ottId} with tightened prompt `
-        + `(chars=${prompt.length}) fixes=${JSON.stringify(score.suggestions)}`,
+        `${LOG} retrying ottId=${ottId} with tightened prompt ` +
+          `(chars=${prompt.length}) fixes=${JSON.stringify(score.suggestions)}`
       );
     } else {
       console.warn(
-        `${LOG} vision failed after ${MAX_IMAGE_ATTEMPTS} attempts ottId=${ottId}; `
-        + `accepting best overall=${best.score.overall} generator=${best.generator}`,
+        `${LOG} vision failed after ${MAX_IMAGE_ATTEMPTS} attempts ottId=${ottId}; ` +
+          `accepting best overall=${best.score.overall} generator=${best.generator}`
       );
     }
   }
@@ -216,16 +225,16 @@ export async function runTaxonVisualPipeline(
     generator: best.generator,
   });
   console.log(
-    `${LOG} persisted ottId=${ottId} assetId=${asset.assetId} `
-    + `url=${asset.url} generator=${asset.generator}`,
+    `${LOG} persisted ottId=${ottId} assetId=${asset.assetId} ` +
+      `url=${asset.url} generator=${asset.generator}`
   );
 
   const description = await descriptionPromise;
 
   console.log(
-    `${LOG} pipeline done ottId=${ottId} attempts=${attempts} `
-    + `generator=${best.generator} ${formatScore(best.score)} `
-    + `ms=${Date.now() - startedAt}`,
+    `${LOG} pipeline done ottId=${ottId} attempts=${attempts} ` +
+      `generator=${best.generator} ${formatScore(best.score)} ` +
+      `ms=${Date.now() - startedAt}`
   );
 
   return {

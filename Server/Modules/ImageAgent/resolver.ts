@@ -3,7 +3,11 @@ import { Types } from 'mongoose';
 
 import type { Context } from 'server/Context/index.js';
 import { ImageAgentThreads } from 'server/DataSources/MongoDB/ImageAgentThreads/Model.js';
-import { BadUserInput, NotFound, Unauthenticated } from 'server/Errors/index.js';
+import {
+  BadUserInput,
+  NotFound,
+  Unauthenticated,
+} from 'server/Errors/index.js';
 import { translate } from 'server/Helpers/translate.js';
 import { startingWith } from 'server/Helpers/startingWith.js';
 import { validate } from 'server/Helpers/Validation/validate.js';
@@ -12,7 +16,11 @@ import {
   ImageAgentRole,
   ImageAgentThreadStatus,
 } from 'server/Types/graphql.js';
-import { allowanceFor, assertWithinQuota, normalisePrompt } from './govern/index.js';
+import {
+  allowanceFor,
+  assertWithinQuota,
+  normalisePrompt,
+} from './govern/index.js';
 import { notifyThread } from './notify.js';
 import { IMAGE_AGENT_THREAD_UPDATED, imageAgentPubSub } from './pubsub.js';
 import { recoverStalled } from './recover.js';
@@ -43,14 +51,23 @@ function requireOwner(context: Context): string {
   return owner;
 }
 
-async function loadThread(id: string, owner: string): Promise<LeanImageAgentThread | null> {
-  return ImageAgentThreads.findOne({ _id: id, ownerGUID: owner })
-    .lean<LeanImageAgentThread | null>();
+async function loadThread(
+  id: string,
+  owner: string
+): Promise<LeanImageAgentThread | null> {
+  return ImageAgentThreads.findOne({
+    _id: id,
+    ownerGUID: owner,
+  }).lean<LeanImageAgentThread | null>();
 }
 
 export default {
   Query: {
-    imageAgentThread: async (_: unknown, args: { id: string }, context: Context) => {
+    imageAgentThread: async (
+      _: unknown,
+      args: { id: string },
+      context: Context
+    ) => {
       const owner = requireOwner(context);
       const { id } = validate(ThreadSchema, args);
       await recoverStalled({ ownerGUID: owner, id });
@@ -61,7 +78,7 @@ export default {
     imageAgentThreads: async (
       _: unknown,
       args: { limit?: number | null },
-      context: Context,
+      context: Context
     ) => {
       const owner = requireOwner(context);
       const input = validate(ThreadsSchema, args);
@@ -73,7 +90,11 @@ export default {
       return docs.map(toResult);
     },
 
-    imageAgentSimilar: async (_: unknown, args: { text: string }, context: Context) => {
+    imageAgentSimilar: async (
+      _: unknown,
+      args: { text: string },
+      context: Context
+    ) => {
       const owner = context.tokenPayload?.userGUID;
       if (!owner) {
         return [];
@@ -94,7 +115,10 @@ export default {
       await recoverStalled({ ownerGUID: owner });
       const [allowance, running] = await Promise.all([
         allowanceFor(owner),
-        ImageAgentThreads.find({ ownerGUID: owner, status: { $ne: ImageAgentThreadStatus.Idle } })
+        ImageAgentThreads.find({
+          ownerGUID: owner,
+          status: { $ne: ImageAgentThreadStatus.Idle },
+        })
           .sort({ updatedAt: -1 })
           .lean<LeanImageAgentThread[]>(),
       ]);
@@ -106,7 +130,7 @@ export default {
     imageAgentSend: async (
       _: unknown,
       args: { threadId?: string | null; text: string },
-      context: Context,
+      context: Context
     ): Promise<ImageAgentThreadResult> => {
       const owner = requireOwner(context);
       const input = validate(SendSchema, args);
@@ -115,7 +139,9 @@ export default {
       if (input.threadId) {
         const existing = await loadThread(input.threadId, owner);
         if (!existing) {
-          throw NotFound(translate('api', 'image_agent_error_thread_not_found'));
+          throw NotFound(
+            translate('api', 'image_agent_error_thread_not_found')
+          );
         }
       }
 
@@ -144,11 +170,15 @@ export default {
          * cannot both start a turn: the second finds nothing to update.
          */
         const updated = await ImageAgentThreads.updateOne(
-          { _id: input.threadId, ownerGUID: owner, status: ImageAgentThreadStatus.Idle },
+          {
+            _id: input.threadId,
+            ownerGUID: owner,
+            status: ImageAgentThreadStatus.Idle,
+          },
           {
             $push: { messages: said },
             $set: { status: ImageAgentThreadStatus.Thinking },
-          },
+          }
         );
         if (updated.matchedCount === 0) {
           throw NotFound(translate('api', 'image_agent_error_thread_busy'));
@@ -177,7 +207,7 @@ export default {
     imageAgentRetry: async (
       _: unknown,
       args: { threadId: string; messageId?: string | null },
-      context: Context,
+      context: Context
     ): Promise<ImageAgentThreadResult> => {
       const owner = requireOwner(context);
       const { id } = validate(ThreadSchema, { id: args.threadId });
@@ -188,15 +218,20 @@ export default {
         throw NotFound(translate('api', 'image_agent_error_thread_not_found'));
       }
       if (thread.status !== ImageAgentThreadStatus.Idle) {
-        throw BadUserInput(translate('api', 'image_agent_error_nothing_to_retry'));
+        throw BadUserInput(
+          translate('api', 'image_agent_error_nothing_to_retry')
+        );
       }
 
-      const messageId = args.messageId
-        ?? [...visible(thread.messages)]
-          .reverse()
-          .find((entry) => entry.role === ImageAgentRole.User)?.id;
+      const messageId =
+        args.messageId ??
+        [...visible(thread.messages)].reverse().find((entry) => {
+          return entry.role === ImageAgentRole.User;
+        })?.id;
       if (!messageId) {
-        throw BadUserInput(translate('api', 'image_agent_error_nothing_to_retry'));
+        throw BadUserInput(
+          translate('api', 'image_agent_error_nothing_to_retry')
+        );
       }
 
       // The message goes out again, so it meets the same limits as a new one.
@@ -204,7 +239,9 @@ export default {
 
       const text = await rewindTo(thread, messageId);
       if (!text) {
-        throw BadUserInput(translate('api', 'image_agent_error_nothing_to_retry'));
+        throw BadUserInput(
+          translate('api', 'image_agent_error_nothing_to_retry')
+        );
       }
 
       const doc = await loadThread(id, owner);
@@ -217,45 +254,63 @@ export default {
 
       return toResult(doc);
     },
-
   },
 
   Subscription: {
     imageAgentThreadUpdated: {
-      subscribe: (_parent: unknown, args: { id: string }, context?: Context) => startingWith(
-        withFilter(
-          (_parent, _args, context?: Context) => {
-            if (!context) {
-              throw Unauthenticated();
+      subscribe: (
+        _parent: unknown,
+        args: { id: string },
+        context?: Context
+      ) => {
+        return startingWith(
+          withFilter(
+            (_parent, _args, context?: Context) => {
+              if (!context) {
+                throw Unauthenticated();
+              }
+              requireOwner(context);
+              return imageAgentPubSub.asyncIterableIterator(
+                IMAGE_AGENT_THREAD_UPDATED
+              );
+            },
+            (
+              payload:
+                | { imageAgentThreadUpdated?: ImageAgentThreadResult }
+                | undefined,
+              variables: { id?: string } | undefined,
+              context?: Context
+            ) => {
+              const thread = payload?.imageAgentThreadUpdated;
+              return Boolean(
+                thread &&
+                thread.id === variables?.id &&
+                thread.ownerGUID === context?.tokenPayload?.userGUID
+              );
             }
-            requireOwner(context);
-            return imageAgentPubSub.asyncIterableIterator(IMAGE_AGENT_THREAD_UPDATED);
-          },
-          (
-            payload: { imageAgentThreadUpdated?: ImageAgentThreadResult } | undefined,
-            variables: { id?: string } | undefined,
-            context?: Context,
-          ) => {
-            const thread = payload?.imageAgentThreadUpdated;
-            return Boolean(
-              thread
-              && thread.id === variables?.id
-              && thread.ownerGUID === context?.tokenPayload?.userGUID,
-            );
-          },
-        )(undefined, args, context),
-        async () => {
-          const owner = context?.tokenPayload?.userGUID;
-          const thread = owner && Types.ObjectId.isValid(args.id) ? await loadThread(args.id, owner) : null;
+          )(undefined, args, context),
+          async () => {
+            const owner = context?.tokenPayload?.userGUID;
+            const thread =
+              owner && Types.ObjectId.isValid(args.id)
+                ? await loadThread(args.id, owner)
+                : null;
 
-          return thread ? [{ imageAgentThreadUpdated: toResult(thread) }] : [];
-        },
-      ),
+            return thread
+              ? [{ imageAgentThreadUpdated: toResult(thread) }]
+              : [];
+          }
+        );
+      },
     },
   },
 
   ImageAgentMessage: {
-    asset: async (parent: ImageAgentMessageResult, _: unknown, context: Context) => {
+    asset: async (
+      parent: ImageAgentMessageResult,
+      _: unknown,
+      context: Context
+    ) => {
       if (!parent.assetId) {
         return null;
       }

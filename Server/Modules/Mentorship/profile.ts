@@ -1,6 +1,9 @@
 import * as v from 'valibot';
 
-import type { MentorshipQuote, MentorshipSession } from 'server/DataSources/MongoDB/Mentorships/Model.js';
+import type {
+  MentorshipQuote,
+  MentorshipSession,
+} from 'server/DataSources/MongoDB/Mentorships/Model.js';
 
 const PAGE = 'https://adplist.org/mentors';
 
@@ -11,7 +14,8 @@ const MAX_QUOTES = 12;
 const MAX_QUOTE_LENGTH = 2_000;
 
 // The page is a Next.js page, which ships what it renders as JSON in this tag.
-const DATA = /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/;
+const DATA =
+  /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/;
 
 const Page = v.object({
   props: v.object({
@@ -27,9 +31,9 @@ const Page = v.object({
             v.object({
               title: v.nullish(v.string()),
               organization: v.nullish(v.string()),
-            }),
+            })
           ),
-        }),
+        })
       ),
       sessions: v.array(v.object({ title: v.string(), duration: v.number() })),
     }),
@@ -68,20 +72,28 @@ function read(html: string): MentorProfile | null {
   return {
     reviews: { count: reviewStats.count, average: reviewStats.avg },
     quotes: reviews
-      .filter(({ status, review }) => status === 'active' && review.trim().length > 0)
+      .filter(({ status, review }) => {
+        return status === 'active' && review.trim().length > 0;
+      })
       .slice(0, MAX_QUOTES)
-      .map(({ review, rating, createdOn, reviewedByUser }) => ({
-        text: review.trim().slice(0, MAX_QUOTE_LENGTH),
-        rating,
-        writtenAt: new Date(createdOn),
-        title: reviewedByUser?.title?.trim() || null,
-        organisation: reviewedByUser?.organization?.trim() || null,
-      })),
-    sessions: sessions.map(({ title, duration }) => ({ title: title.trim(), minutes: duration })),
+      .map(({ review, rating, createdOn, reviewedByUser }) => {
+        return {
+          text: review.trim().slice(0, MAX_QUOTE_LENGTH),
+          rating,
+          writtenAt: new Date(createdOn),
+          title: reviewedByUser?.title?.trim() || null,
+          organisation: reviewedByUser?.organization?.trim() || null,
+        };
+      }),
+    sessions: sessions.map(({ title, duration }) => {
+      return { title: title.trim(), minutes: duration };
+    }),
   };
 }
 
-export async function fetchMentorProfile(slug: string): Promise<MentorProfile | null> {
+export async function fetchMentorProfile(
+  slug: string
+): Promise<MentorProfile | null> {
   const response = await fetch(`${PAGE}/${encodeURIComponent(slug)}`, {
     headers: { accept: 'text/html' },
     signal: AbortSignal.timeout(TIMEOUT_MS),

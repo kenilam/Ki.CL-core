@@ -1,7 +1,10 @@
 import { validate } from 'server/Helpers/Validation/validate.js';
 import { TreeOfLifeNodes } from 'server/DataSources/MongoDB/TreeOfLife/Model.js';
 import { fetchOtolNameMatches } from 'server/DataSources/OpenTreeOfLife/index.js';
-import { TaxonSearchSource, type TaxonSearchResult } from 'server/Types/graphql.js';
+import {
+  TaxonSearchSource,
+  type TaxonSearchResult,
+} from 'server/Types/graphql.js';
 import { TaxonSearchSchema } from './validation.js';
 
 /**
@@ -17,7 +20,10 @@ function literal(text: string): string {
 
 export default {
   Query: {
-    taxonSearch: async (_: unknown, args: unknown): Promise<TaxonSearchResult[]> => {
+    taxonSearch: async (
+      _: unknown,
+      args: unknown
+    ): Promise<TaxonSearchResult[]> => {
       const { query, limit } = validate(TaxonSearchSchema, args);
 
       /*
@@ -34,13 +40,15 @@ export default {
         .lean();
 
       if (stored.length > 0) {
-        return stored.map((node) => ({
-          nodeId: node.nodeId ?? null,
-          ottId: node.ottId ?? null,
-          name: node.name ?? '',
-          rank: node.rank ?? null,
-          source: TaxonSearchSource.Database,
-        }));
+        return stored.map((node) => {
+          return {
+            nodeId: node.nodeId ?? null,
+            ottId: node.ottId ?? null,
+            name: node.name ?? '',
+            rank: node.rank ?? null,
+            source: TaxonSearchSource.Database,
+          };
+        });
       }
 
       /*
@@ -50,23 +58,25 @@ export default {
        */
       const matches = await fetchOtolNameMatches(query, limit);
 
-      return matches.map((match) => ({
-        /*
-         * A taxon's synthetic-tree node id is `ott` followed by its ott id -
-         * verified against the live API, where `ott563154` resolves to the same
-         * Panthera that autocomplete returned as ott id 563154. Deriving it
-         * here means a caller never has to know that, and a result from Open
-         * Tree navigates exactly like one from the database.
-         *
-         * Only taxon nodes work this way. Internal `mrca…` nodes have no ott id
-         * at all, so they never arrive on this path.
-         */
-        nodeId: `ott${match.ottId}`,
-        ottId: match.ottId,
-        name: match.name,
-        rank: null,
-        source: TaxonSearchSource.OpenTree,
-      }));
+      return matches.map((match) => {
+        return {
+          /*
+           * A taxon's synthetic-tree node id is `ott` followed by its ott id -
+           * verified against the live API, where `ott563154` resolves to the same
+           * Panthera that autocomplete returned as ott id 563154. Deriving it
+           * here means a caller never has to know that, and a result from Open
+           * Tree navigates exactly like one from the database.
+           *
+           * Only taxon nodes work this way. Internal `mrca…` nodes have no ott id
+           * at all, so they never arrive on this path.
+           */
+          nodeId: `ott${match.ottId}`,
+          ottId: match.ottId,
+          name: match.name,
+          rank: null,
+          source: TaxonSearchSource.OpenTree,
+        };
+      });
     },
   },
 };

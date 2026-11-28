@@ -22,7 +22,8 @@ export async function verifyAppleToken(token: string): Promise<AppleUserInfo> {
     throw new Error(translate('api', 'error_apple_identity'));
   }
 
-  const emailVerified = decoded.email_verified === true || decoded.email_verified === 'true';
+  const emailVerified =
+    decoded.email_verified === true || decoded.email_verified === 'true';
   if (!emailVerified) {
     throw new Error(translate('api', 'error_apple_email'));
   }

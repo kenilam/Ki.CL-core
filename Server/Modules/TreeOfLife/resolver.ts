@@ -5,26 +5,23 @@ import {
   TreeOfLifeSubtreeSchema,
   TreeOfLifeSubtreesSchema,
 } from './validation.js';
-import {
-  resolveSubtreeRoots,
-  type SubtreeKey,
-} from './resolveSubtree.js';
+import { resolveSubtreeRoots, type SubtreeKey } from './resolveSubtree.js';
 import { translate } from 'server/Helpers/translate.js';
 
-function throwOtolMiss(miss: {
-  status: number;
-  message?: string;
-}): never {
+function throwOtolMiss(miss: { status: number; message?: string }): never {
   if (miss.status === 0) {
-    throw BadUserInput(miss.message ?? translate('api', 'error_otol_unreachable'));
+    throw BadUserInput(
+      miss.message ?? translate('api', 'error_otol_unreachable')
+    );
   }
   if (miss.status === 400 || miss.status === 404) {
     throw NotFound(
-      miss.message ?? translate('api', 'error_otol_subtree_not_found_for_id'),
+      miss.message ?? translate('api', 'error_otol_subtree_not_found_for_id')
     );
   }
   throw BadUserInput(
-    miss.message ?? translate('api', 'error_otol_request_failed', { status: miss.status }),
+    miss.message ??
+      translate('api', 'error_otol_request_failed', { status: miss.status })
   );
 }
 
@@ -39,15 +36,19 @@ export default {
   Query: {
     treeOfLifeSubtree: async (
       _: unknown,
-      args: { ottId?: number | null; nodeId?: string | null; heightLimit?: number | null },
-      context: Context,
+      args: {
+        ottId?: number | null;
+        nodeId?: string | null;
+        heightLimit?: number | null;
+      },
+      context: Context
     ) => {
       const input = validate(TreeOfLifeSubtreeSchema, args);
       const key: SubtreeKey = { ottId: input.ottId, nodeId: input.nodeId };
       const { roots, misses } = await resolveSubtreeRoots(
         [key],
         input.heightLimit,
-        context,
+        context
       );
       const doc = roots[0];
       if (doc) {
@@ -71,24 +72,28 @@ export default {
         nodeIds?: string[] | null;
         heightLimit?: number | null;
       },
-      context: Context,
+      context: Context
     ) => {
       const input = validate(TreeOfLifeSubtreesSchema, args);
       const keys: SubtreeKey[] = [
-        ...input.ottIds.map((ottId) => ({
-          ottId,
-          nodeId: null as string | null,
-        })),
-        ...input.nodeIds.map((nodeId) => ({
-          ottId: null as number | null,
-          nodeId,
-        })),
+        ...input.ottIds.map((ottId) => {
+          return {
+            ottId,
+            nodeId: null as string | null,
+          };
+        }),
+        ...input.nodeIds.map((nodeId) => {
+          return {
+            ottId: null as number | null,
+            nodeId,
+          };
+        }),
       ];
 
       const { roots } = await resolveSubtreeRoots(
         keys,
         input.heightLimit,
-        context,
+        context
       );
 
       return roots;
@@ -99,32 +104,34 @@ export default {
     ancestor: async (
       parent: { ancestorNodeId?: string | null },
       _: unknown,
-      context: Context,
+      context: Context
     ) => {
       if (parent.ancestorNodeId == null) {
         return null;
       }
       return context.loaders.treeOfLife.nodeByNodeId.load(
-        parent.ancestorNodeId,
+        parent.ancestorNodeId
       );
     },
 
     descendants: async (
       parent: { nodeId: string },
       _: unknown,
-      context: Context,
-    ) => context.loaders.treeOfLife.childrenByAncestorNodeId.load(
-      parent.nodeId,
-    ),
+      context: Context
+    ) => {
+      return context.loaders.treeOfLife.childrenByAncestorNodeId.load(
+        parent.nodeId
+      );
+    },
 
-    assetId: (parent: { assetId?: unknown }) => (
-      parent.assetId != null ? String(parent.assetId) : null
-    ),
+    assetId: (parent: { assetId?: unknown }) => {
+      return parent.assetId != null ? String(parent.assetId) : null;
+    },
 
     asset: async (
       parent: { assetId?: unknown },
       _: unknown,
-      context: Context,
+      context: Context
     ) => {
       if (parent.assetId == null) {
         return null;

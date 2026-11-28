@@ -19,16 +19,26 @@ export async function allowanceFor(startedBy: string) {
 
   const [busy, last, runs, everyone, recent] = await Promise.all([
     Swatches.exists({ startedBy, status: SwatchStatus.Making }),
-    Swatches.findOne({ startedBy }).sort({ startedAt: -1 }).select('startedAt').lean(),
+    Swatches.findOne({ startedBy })
+      .sort({ startedAt: -1 })
+      .select('startedAt')
+      .lean(),
     Swatches.countDocuments({ startedBy, startedAt: { $gte: dayAgo } }),
-    Swatches.countDocuments({ startedBy: { $type: 'string' }, startedAt: { $gte: dayAgo } }),
+    Swatches.countDocuments({
+      startedBy: { $type: 'string' },
+      startedAt: { $gte: dayAgo },
+    }),
     Swatches.distinct('startedBy', { startedAt: { $gte: hourAgo } }),
   ]);
 
-  const pauseEnds = (last?.startedAt.getTime() ?? 0) + envNumber('SWATCH_MIN_INTERVAL_SECONDS', 30) * 1000;
+  const pauseEnds =
+    (last?.startedAt.getTime() ?? 0) +
+    envNumber('SWATCH_MIN_INTERVAL_SECONDS', 30) * 1000;
 
-  const closed = everyone >= envNumber('SWATCH_DAILY_LIMIT_GLOBAL', 20)
-    || (!recent.includes(startedBy) && recent.length >= envNumber('SWATCH_HOURLY_USERS', 10));
+  const closed =
+    everyone >= envNumber('SWATCH_DAILY_LIMIT_GLOBAL', 20) ||
+    (!recent.includes(startedBy) &&
+      recent.length >= envNumber('SWATCH_HOURLY_USERS', 10));
 
   return {
     remaining: closed ? 0 : Math.max(0, limit - runs),

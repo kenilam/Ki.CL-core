@@ -1,10 +1,17 @@
 import * as v from 'valibot';
 
-import { runProviderFailover, UnusableReplyError } from 'server/DataSources/AI/failover.js';
+import {
+  runProviderFailover,
+  UnusableReplyError,
+} from 'server/DataSources/AI/failover.js';
 import { buildTextChatProviders } from 'server/DataSources/AI/text/index.js';
 import { buildVisionProviders } from 'server/DataSources/AI/vision/index.js';
 import { parseModelJson } from 'server/Helpers/parseModelJson.js';
-import { SwatchMode, SwatchTimbre, type SwatchTone } from 'server/Types/graphql.js';
+import {
+  SwatchMode,
+  SwatchTimbre,
+  type SwatchTone,
+} from 'server/Types/graphql.js';
 import { DESCRIBE_PICK, DESCRIBE_UPLOAD } from './prompt.js';
 
 const MAX_TOKENS = 2_048;
@@ -58,13 +65,19 @@ export type Description = {
   tone: Omit<SwatchTone, '__typename'>;
 };
 
-const clamp = (value: number, { min, max }: { min: number; max: number }) => Math.min(max, Math.max(min, value));
+const clamp = (value: number, { min, max }: { min: number; max: number }) => {
+  return Math.min(max, Math.max(min, value));
+};
 
-function toDescription(text: string): Omit<Description, 'hex'> & { hex?: string } {
+function toDescription(
+  text: string
+): Omit<Description, 'hex'> & { hex?: string } {
   const parsed = v.safeParse(ReplySchema, parseModelJson(text));
 
   if (!parsed.success) {
-    throw new UnusableReplyError(`The description could not be read: ${text.slice(0, 200)}`);
+    throw new UnusableReplyError(
+      `The description could not be read: ${text.slice(0, 200)}`
+    );
   }
 
   const { hex, name, scene, motion, sound, tone } = parsed.output;
@@ -95,16 +108,23 @@ export async function describePick(hex: string): Promise<Description> {
   });
 
   return runProviderFailover(
-    providers.map((provider) => ({
-      ...provider,
-      run: async () => ({ ...toDescription(await provider.run()), hex }),
-    })),
-    'description',
+    providers.map((provider) => {
+      return {
+        ...provider,
+        run: async () => {
+          return { ...toDescription(await provider.run()), hex };
+        },
+      };
+    }),
+    'description'
   );
 }
 
 // The picture is never stored: only what the model says about it is kept.
-export async function describeUpload(image: Buffer, mime: string): Promise<Description> {
+export async function describeUpload(
+  image: Buffer,
+  mime: string
+): Promise<Description> {
   const providers = buildVisionProviders({
     system: DESCRIBE_UPLOAD,
     user: 'Describe the swatch for this picture.',
@@ -115,18 +135,20 @@ export async function describeUpload(image: Buffer, mime: string): Promise<Descr
   });
 
   return runProviderFailover(
-    providers.map((provider) => ({
-      ...provider,
-      run: async () => {
-        const { hex, ...description } = toDescription(await provider.run());
+    providers.map((provider) => {
+      return {
+        ...provider,
+        run: async () => {
+          const { hex, ...description } = toDescription(await provider.run());
 
-        if (!hex) {
-          throw new UnusableReplyError('The description has no colour');
-        }
+          if (!hex) {
+            throw new UnusableReplyError('The description has no colour');
+          }
 
-        return { ...description, hex };
-      },
-    })),
-    'vision',
+          return { ...description, hex };
+        },
+      };
+    }),
+    'vision'
   );
 }

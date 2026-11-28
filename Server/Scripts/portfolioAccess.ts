@@ -17,7 +17,8 @@ import { usersOf } from 'server/DataSources/MongoDB/portfolioRelations.js';
 import { Portfolios } from 'server/DataSources/MongoDB/Portfolios/Model.js';
 import { Users } from 'server/DataSources/MongoDB/Users/Model.js';
 
-const USAGE = 'Usage: portfolioAccess.ts grant|revoke <path> <email> | list|remove <path>';
+const USAGE =
+  'Usage: portfolioAccess.ts grant|revoke <path> <email> | list|remove <path>';
 
 async function run(): Promise<void> {
   const [command, rawPath, email] = process.argv.slice(2);
@@ -34,7 +35,15 @@ async function run(): Promise<void> {
     const portfolio = await Portfolios.findOne({ path: path });
     const users = portfolio ? await usersOf(portfolio.portfolioGUID) : [];
 
-    console.log(`${path} in ${database}: ${users.map((user) => user.email).join(', ') || 'nobody'}`);
+    console.log(
+      `${path} in ${database}: ${
+        users
+          .map((user) => {
+            return user.email;
+          })
+          .join(', ') || 'nobody'
+      }`
+    );
     return;
   }
 
@@ -46,10 +55,14 @@ async function run(): Promise<void> {
       return;
     }
 
-    const { deletedCount } = await PortfolioAccess.deleteMany({ portfolioGUID: portfolio.portfolioGUID });
+    const { deletedCount } = await PortfolioAccess.deleteMany({
+      portfolioGUID: portfolio.portfolioGUID,
+    });
     await Portfolios.deleteOne({ portfolioGUID: portfolio.portfolioGUID });
 
-    console.log(`Removed ${path} and ${deletedCount} access row(s) from ${database}.`);
+    console.log(
+      `Removed ${path} and ${deletedCount} access row(s) from ${database}.`
+    );
     return;
   }
 
@@ -57,7 +70,10 @@ async function run(): Promise<void> {
     throw new Error(USAGE);
   }
 
-  const user = await Users.findOne({ email: email.trim().toLowerCase() }, 'userGUID email');
+  const user = await Users.findOne(
+    { email: email.trim().toLowerCase() },
+    'userGUID email'
+  );
 
   if (!user) {
     throw new Error(`No user ${email} in ${database}.`);
@@ -68,13 +84,18 @@ async function run(): Promise<void> {
     const portfolio = await Portfolios.findOneAndUpdate(
       { path: path },
       { $setOnInsert: { portfolioGUID: randomUUID(), path: path } },
-      { new: true, upsert: true },
+      { new: true, upsert: true }
     );
 
     await PortfolioAccess.updateOne(
       { portfolioGUID: portfolio.portfolioGUID, userGUID: user.userGUID },
-      { $setOnInsert: { portfolioGUID: portfolio.portfolioGUID, userGUID: user.userGUID } },
-      { upsert: true },
+      {
+        $setOnInsert: {
+          portfolioGUID: portfolio.portfolioGUID,
+          userGUID: user.userGUID,
+        },
+      },
+      { upsert: true }
     );
 
     console.log(`${user.email} can open ${path} (${database}).`);
@@ -83,13 +104,16 @@ async function run(): Promise<void> {
 
   const portfolio = await Portfolios.findOne({ path: path });
   const { deletedCount } = portfolio
-    ? await PortfolioAccess.deleteOne({ portfolioGUID: portfolio.portfolioGUID, userGUID: user.userGUID })
+    ? await PortfolioAccess.deleteOne({
+        portfolioGUID: portfolio.portfolioGUID,
+        userGUID: user.userGUID,
+      })
     : { deletedCount: 0 };
 
   console.log(
     deletedCount
       ? `${user.email} can no longer open ${path} (${database}).`
-      : `${user.email} had no access to ${path} (${database}).`,
+      : `${user.email} had no access to ${path} (${database}).`
   );
 }
 
@@ -98,4 +122,6 @@ run()
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   })
-  .finally(() => mongoose.disconnect());
+  .finally(() => {
+    return mongoose.disconnect();
+  });

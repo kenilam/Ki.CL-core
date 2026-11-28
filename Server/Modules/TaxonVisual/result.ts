@@ -1,19 +1,27 @@
-import { TaxonVisualExhaustion, TaxonVisualStatus } from 'server/Types/graphql.js';
+import {
+  TaxonVisualExhaustion,
+  TaxonVisualStatus,
+} from 'server/Types/graphql.js';
 import type { TaxonVisualResult, TaxonVisualScoreResult } from './types.js';
 
 export /** Whether an error message is about quota rather than a fault. `studio budget` is in older stored errors. */
 function isQuotaMessage(message: string): boolean {
   const lower = message.toLowerCase();
-  return ['billing', 'quota', 'studio budget', 'rate limit'].some((word) => lower.includes(word));
+  return ['billing', 'quota', 'studio budget', 'rate limit'].some((word) => {
+    return lower.includes(word);
+  });
 }
 
 export function toVisualScore(
-  score: {
-    overall?: number | null;
-    taxonMatch?: number | null;
-    taxon_match?: number | null;
-    pass?: boolean | null;
-  } | null | undefined,
+  score:
+    | {
+        overall?: number | null;
+        taxonMatch?: number | null;
+        taxon_match?: number | null;
+        pass?: boolean | null;
+      }
+    | null
+    | undefined
 ): TaxonVisualScoreResult | null {
   if (!score) {
     return null;
@@ -22,9 +30,9 @@ export function toVisualScore(
   const taxonMatch = score.taxonMatch ?? score.taxon_match;
   const pass = score.pass;
   if (
-    typeof overall !== 'number'
-    || typeof taxonMatch !== 'number'
-    || typeof pass !== 'boolean'
+    typeof overall !== 'number' ||
+    typeof taxonMatch !== 'number' ||
+    typeof pass !== 'boolean'
   ) {
     return null;
   }
@@ -43,7 +51,11 @@ export function toResult(doc: {
   error?: string | null;
 }): TaxonVisualResult {
   let status = doc.status ?? doc.visualStatus ?? TaxonVisualStatus.Pending;
-  if (status === TaxonVisualStatus.Error && doc.error && isQuotaMessage(doc.error)) {
+  if (
+    status === TaxonVisualStatus.Error &&
+    doc.error &&
+    isQuotaMessage(doc.error)
+  ) {
     status = TaxonVisualStatus.Exhausted;
   }
 
@@ -59,8 +71,9 @@ export function toResult(doc: {
      * a READY result would leave a stale reason attached to a plate that
      * exists.
      */
-    exhaustion: status === TaxonVisualStatus.Exhausted
-      ? doc.visualExhaustion ?? TaxonVisualExhaustion.Refills
-      : null,
+    exhaustion:
+      status === TaxonVisualStatus.Exhausted
+        ? (doc.visualExhaustion ?? TaxonVisualExhaustion.Refills)
+        : null,
   };
 }

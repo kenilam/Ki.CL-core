@@ -6,18 +6,28 @@ import { Assets, type IAsset } from './Model.js';
 export type LeanAsset = Pick<IAsset, '_id' | 'url' | 'generator'>;
 
 async function batchAssetsById(
-  ids: readonly string[],
+  ids: readonly string[]
 ): Promise<Array<LeanAsset | null>> {
   const objectIds = ids
-    .filter((id) => Types.ObjectId.isValid(id))
-    .map((id) => new Types.ObjectId(id));
+    .filter((id) => {
+      return Types.ObjectId.isValid(id);
+    })
+    .map((id) => {
+      return new Types.ObjectId(id);
+    });
 
   const docs = objectIds.length
     ? await Assets.find({ _id: { $in: objectIds } }).lean<LeanAsset[]>()
     : [];
 
-  const byId = new Map(docs.map((doc) => [String(doc._id), doc]));
-  return ids.map((id) => byId.get(id) ?? null);
+  const byId = new Map(
+    docs.map((doc) => {
+      return [String(doc._id), doc];
+    })
+  );
+  return ids.map((id) => {
+    return byId.get(id) ?? null;
+  });
 }
 
 export type AssetLoaders = {

@@ -7,27 +7,38 @@ import { join } from 'node:path';
 // and is evened out to one loudness across swatches. A few hundredths of a second fade at each end
 // keep the loop from clicking where it starts again.
 const SOUND = [
-  '-af', [
+  '-af',
+  [
     'highpass=f=100',
     'afftdn=nr=12:nf=-45:tn=1',
     'loudnorm=I=-28:TP=-2:LRA=15',
     'afade=t=in:d=0.04,areverse,afade=t=in:d=0.04,areverse',
   ].join(','),
-  '-c:a', 'aac',
-  '-b:a', '96k',
-  '-ar', '48000',
+  '-c:a',
+  'aac',
+  '-b:a',
+  '96k',
+  '-ar',
+  '48000',
 ];
 
 // Gemini's 1080p film is 7 to 13 MB; at CRF 24 it's 2 to 4 MB and about 43 dB PSNR from it.
 const FILM = [
-  '-c:v', 'libx264',
-  '-preset', 'slow',
-  '-crf', '24',
-  '-maxrate', '5M',
-  '-bufsize', '10M',
-  '-pix_fmt', 'yuv420p',
+  '-c:v',
+  'libx264',
+  '-preset',
+  'slow',
+  '-crf',
+  '24',
+  '-maxrate',
+  '5M',
+  '-bufsize',
+  '10M',
+  '-pix_fmt',
+  'yuv420p',
   ...SOUND,
-  '-movflags', '+faststart',
+  '-movflags',
+  '+faststart',
 ];
 
 // A film made again from Gemini's original keeps its picture and only has its sound cleaned again.
@@ -42,7 +53,10 @@ const PEAK = /max_volume: (-?[\d.]+|-inf) dB/;
 // Resolves with whether the film has a sound track.
 function ffmpeg(args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.env.FFMPEG_PATH?.trim() || 'ffmpeg', ['-hide_banner', ...args]);
+    const child = spawn(process.env.FFMPEG_PATH?.trim() || 'ffmpeg', [
+      '-hide_banner',
+      ...args,
+    ]);
     let log = '';
 
     child.stderr.on('data', (chunk: Buffer) => {
@@ -61,18 +75,36 @@ function ffmpeg(args: string[]): Promise<string> {
 }
 
 // Whether the encoded film has a sound track loud enough to be heard.
-async function run(input: string, output: string, args: string[]): Promise<boolean> {
+async function run(
+  input: string,
+  output: string,
+  args: string[]
+): Promise<boolean> {
   const log = await ffmpeg(['-y', '-i', input, ...args, output]);
 
   if (!AUDIO.test(log)) {
     return false;
   }
 
-  const peak = (await ffmpeg(['-i', output, '-vn', '-af', 'volumedetect', '-f', 'null', '-'])).match(PEAK)?.[1];
+  const peak = (
+    await ffmpeg([
+      '-i',
+      output,
+      '-vn',
+      '-af',
+      'volumedetect',
+      '-f',
+      'null',
+      '-',
+    ])
+  ).match(PEAK)?.[1];
 
   return peak !== undefined && peak !== '-inf' && Number(peak) >= FAINTEST;
 }
-async function encode(film: Buffer, args: string[]): Promise<{ buffer: Buffer; audio: boolean }> {
+async function encode(
+  film: Buffer,
+  args: string[]
+): Promise<{ buffer: Buffer; audio: boolean }> {
   const folder = await mkdtemp(join(tmpdir(), 'swatch-'));
   const input = join(folder, 'in.mp4');
   const output = join(folder, 'out.mp4');

@@ -1,7 +1,13 @@
 import { PubSub } from 'graphql-subscriptions';
 
-import { onChange, watchingChanges } from 'server/DataSources/MongoDB/changes.js';
-import { Swatches, type ISwatch } from 'server/DataSources/MongoDB/Swatches/Model.js';
+import {
+  onChange,
+  watchingChanges,
+} from 'server/DataSources/MongoDB/changes.js';
+import {
+  Swatches,
+  type ISwatch,
+} from 'server/DataSources/MongoDB/Swatches/Model.js';
 import { toResult, type SwatchResult } from './result.js';
 
 export const swatchPubSub = new PubSub<{

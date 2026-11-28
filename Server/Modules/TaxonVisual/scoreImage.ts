@@ -66,20 +66,23 @@ function parseScore(raw: string): ImageScore | null {
   if (!parsed) {
     return null;
   }
-  const num = (key: string, fallback = 0) => (
-    typeof parsed[key] === 'number' ? parsed[key] as number : fallback
-  );
+  const num = (key: string, fallback = 0) => {
+    return typeof parsed[key] === 'number' ? (parsed[key] as number) : fallback;
+  };
   const suggestions = Array.isArray(parsed.suggestions)
-    ? parsed.suggestions.filter((s): s is string => typeof s === 'string')
+    ? parsed.suggestions.filter((s): s is string => {
+        return typeof s === 'string';
+      })
     : [];
   const taxon_match = num('taxon_match');
   const overall = num('overall');
   // Absent on a reply from before the criterion existed; treat as unjudged
   // rather than as a zero that would fail every such image.
   const anatomy = num('anatomy', 10);
-  const pass = typeof parsed.pass === 'boolean'
-    ? parsed.pass
-    : overall >= 7 && taxon_match >= 6 && anatomy >= 6;
+  const pass =
+    typeof parsed.pass === 'boolean'
+      ? parsed.pass
+      : overall >= 7 && taxon_match >= 6 && anatomy >= 6;
 
   return {
     taxon_match,
@@ -106,7 +109,7 @@ export async function scoreTaxonImage(
   buffer: Buffer,
   taxonName: string,
   specimen: ResolvedSpecimen,
-  lineagePath?: string | null,
+  lineagePath?: string | null
 ): Promise<ImageScore> {
   const text = await runProviderFailover(
     buildVisionProviders({
@@ -124,15 +127,13 @@ export async function scoreTaxonImage(
       maxTokens: 2048,
       temperature: 0.1,
     }),
-    'vision',
+    'vision'
   );
 
   const score = parseScore(text);
 
   if (!score) {
-    throw new Error(
-      `Vision score could not be parsed: ${text.slice(0, 200)}`,
-    );
+    throw new Error(`Vision score could not be parsed: ${text.slice(0, 200)}`);
   }
 
   return score;

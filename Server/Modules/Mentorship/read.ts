@@ -1,4 +1,7 @@
-import { Mentorships, type IMentorship } from 'server/DataSources/MongoDB/Mentorships/Model.js';
+import {
+  Mentorships,
+  type IMentorship,
+} from 'server/DataSources/MongoDB/Mentorships/Model.js';
 import { fetchMentorProfile } from './profile.js';
 
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000;
@@ -20,7 +23,7 @@ async function claim(slug: string): Promise<boolean> {
     await Mentorships.updateOne(
       { slug, $or: [{ attemptedAt: null }, { attemptedAt: { $lt: before } }] },
       { $set: { attemptedAt: new Date() } },
-      { upsert: true },
+      { upsert: true }
     );
 
     return true;
@@ -41,15 +44,25 @@ async function refresh(slug: string): Promise<void> {
   const profile = await fetchMentorProfile(slug);
 
   if (!profile) {
-    console.error(`[Mentorship] The profile of "${slug}" could not be read. The stored copy stays.`);
+    console.error(
+      `[Mentorship] The profile of "${slug}" could not be read. The stored copy stays.`
+    );
 
     return;
   }
 
-  await Mentorships.updateOne({ slug }, { $set: { ...profile, fetchedAt: new Date() } });
+  await Mentorships.updateOne(
+    { slug },
+    { $set: { ...profile, fetchedAt: new Date() } }
+  );
 }
 
-const stored = (slug: string) => Mentorships.findOne({ slug, fetchedAt: { $ne: null } }).lean<IMentorship>();
+const stored = (slug: string) => {
+  return Mentorships.findOne({
+    slug,
+    fetchedAt: { $ne: null },
+  }).lean<IMentorship>();
+};
 
 export async function readMentorship(): Promise<IMentorship | null> {
   const slug = process.env.ADPLIST_MENTOR_SLUG?.trim();

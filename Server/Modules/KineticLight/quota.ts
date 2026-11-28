@@ -1,7 +1,10 @@
 import { KineticLightReadings } from 'server/DataSources/MongoDB/KineticLightReadings/Model.js';
 import { TooManyRequests } from 'server/Errors/index.js';
 import { translate } from 'server/Helpers/translate.js';
-import { KineticLightSource, KineticLightStatus } from 'server/Types/graphql.js';
+import {
+  KineticLightSource,
+  KineticLightStatus,
+} from 'server/Types/graphql.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -20,17 +23,37 @@ export async function allowanceFor(ownerGUID: string) {
   const sheets = { source: KineticLightSource.Sheet };
 
   const [busy, last, runs, everyone, recent] = await Promise.all([
-    KineticLightReadings.exists({ ownerGUID, status: KineticLightStatus.Reading }),
-    KineticLightReadings.findOne({ ownerGUID, ...sheets }).sort({ createdAt: -1 }).select('createdAt').lean(),
-    KineticLightReadings.countDocuments({ ownerGUID, ...sheets, createdAt: { $gte: dayAgo } }),
-    KineticLightReadings.countDocuments({ ...sheets, createdAt: { $gte: dayAgo } }),
-    KineticLightReadings.distinct<string>('ownerGUID', { ...sheets, createdAt: { $gte: hourAgo } }),
+    KineticLightReadings.exists({
+      ownerGUID,
+      status: KineticLightStatus.Reading,
+    }),
+    KineticLightReadings.findOne({ ownerGUID, ...sheets })
+      .sort({ createdAt: -1 })
+      .select('createdAt')
+      .lean(),
+    KineticLightReadings.countDocuments({
+      ownerGUID,
+      ...sheets,
+      createdAt: { $gte: dayAgo },
+    }),
+    KineticLightReadings.countDocuments({
+      ...sheets,
+      createdAt: { $gte: dayAgo },
+    }),
+    KineticLightReadings.distinct<string>('ownerGUID', {
+      ...sheets,
+      createdAt: { $gte: hourAgo },
+    }),
   ]);
 
-  const pauseEnds = (last?.createdAt.getTime() ?? 0) + envNumber('KINETIC_LIGHT_MIN_INTERVAL_SECONDS', 30) * 1000;
+  const pauseEnds =
+    (last?.createdAt.getTime() ?? 0) +
+    envNumber('KINETIC_LIGHT_MIN_INTERVAL_SECONDS', 30) * 1000;
 
-  const closed = everyone >= envNumber('KINETIC_LIGHT_DAILY_LIMIT_GLOBAL', 200)
-    || (!recent.includes(ownerGUID) && recent.length >= envNumber('KINETIC_LIGHT_HOURLY_USERS', 10));
+  const closed =
+    everyone >= envNumber('KINETIC_LIGHT_DAILY_LIMIT_GLOBAL', 200) ||
+    (!recent.includes(ownerGUID) &&
+      recent.length >= envNumber('KINETIC_LIGHT_HOURLY_USERS', 10));
 
   return {
     remaining: closed ? 0 : Math.max(0, limit - runs),

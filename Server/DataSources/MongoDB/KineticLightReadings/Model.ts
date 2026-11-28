@@ -15,7 +15,8 @@ export const KineticLightFailure = {
   Unavailable: 'unavailable',
 } as const;
 
-export type KineticLightFailure = (typeof KineticLightFailure)[keyof typeof KineticLightFailure];
+export type KineticLightFailure =
+  (typeof KineticLightFailure)[keyof typeof KineticLightFailure];
 
 export type KineticLightReadingChord = Omit<KineticLightChord, '__typename'>;
 
@@ -47,7 +48,7 @@ const ChordSchema = new Schema<KineticLightReadingChord>(
     beat: { type: Number, required: true },
     symbol: { type: String, required: true },
   },
-  { _id: false },
+  { _id: false }
 );
 
 const KineticLightReadingSchema = new Schema<IKineticLightReading>(
@@ -67,25 +68,38 @@ const KineticLightReadingSchema = new Schema<IKineticLightReading>(
     chords: { type: [ChordSchema], default: [] },
     arrangement: { type: Schema.Types.Mixed, default: null },
     example: { type: Boolean, default: false },
-    expiresAt: { type: Date, required: true, default: () => new Date(Date.now() + KEEP_MS) },
+    expiresAt: {
+      type: Date,
+      required: true,
+      default: () => {
+        return new Date(Date.now() + KEEP_MS);
+      },
+    },
   },
   {
     timestamps: true,
     collection: 'kinetic_light_readings',
-  },
+  }
 );
 
 KineticLightReadingSchema.index({ ownerGUID: 1, createdAt: -1 });
 KineticLightReadingSchema.index(
   { ownerGUID: 1 },
-  { unique: true, partialFilterExpression: { status: KineticLightStatus.Reading } },
+  {
+    unique: true,
+    partialFilterExpression: { status: KineticLightStatus.Reading },
+  }
 );
 KineticLightReadingSchema.index(
   { example: 1, createdAt: 1 },
-  { partialFilterExpression: { example: true } },
+  { partialFilterExpression: { example: true } }
 );
 KineticLightReadingSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export const KineticLightReadings =
-  (mongoose.models.KineticLightReadings as mongoose.Model<IKineticLightReading>)
-  || mongoose.model<IKineticLightReading>('KineticLightReadings', KineticLightReadingSchema);
+  (mongoose.models
+    .KineticLightReadings as mongoose.Model<IKineticLightReading>) ||
+  mongoose.model<IKineticLightReading>(
+    'KineticLightReadings',
+    KineticLightReadingSchema
+  );

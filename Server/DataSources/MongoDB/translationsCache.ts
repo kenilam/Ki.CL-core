@@ -30,22 +30,36 @@ function keyOf(acceptLanguage: string, namespace: string): string {
   return `${acceptLanguage}:${namespace}`;
 }
 
-function statusesOf(tags: string[], grouped: Store, namespaces: Set<string>, running: Set<string>): AcceptLanguageStatus[] {
+function statusesOf(
+  tags: string[],
+  grouped: Store,
+  namespaces: Set<string>,
+  running: Set<string>
+): AcceptLanguageStatus[] {
   return tags.map((acceptLanguage) => {
     // Compared without plural endings: Chinese has only `_other` where English has `_one` and `_other`.
     const complete = [...namespaces].every((namespace) => {
       const translated = new Set(
-        [...(grouped.get(keyOf(acceptLanguage, namespace))?.values.keys() ?? [])].map((field) => {
+        [
+          ...(grouped.get(keyOf(acceptLanguage, namespace))?.values.keys() ??
+            []),
+        ].map((field) => {
           return field.replace(PLURAL, '');
-        }),
+        })
       );
 
-      return [...(grouped.get(keyOf(SOURCE, namespace))?.values.keys() ?? [])].every((field) => {
+      return [
+        ...(grouped.get(keyOf(SOURCE, namespace))?.values.keys() ?? []),
+      ].every((field) => {
         return translated.has(field.replace(PLURAL, ''));
       });
     });
 
-    return { acceptLanguage, complete, translating: running.has(acceptLanguage) };
+    return {
+      acceptLanguage,
+      complete,
+      translating: running.has(acceptLanguage),
+    };
   });
 }
 
@@ -55,7 +69,10 @@ function load(): Promise<Store> {
       .sort({ 'accept-language': 1, namespace: 1, field: 1 })
       .read('nearest')
       .lean(),
-    TranslationRuns.find({ updatedAt: { $gt: new Date(Date.now() - RUN_STALE_MS) } }, 'accept-language')
+    TranslationRuns.find(
+      { updatedAt: { $gt: new Date(Date.now() - RUN_STALE_MS) } },
+      'accept-language'
+    )
       .read('nearest')
       .lean(),
     Locales.find({}, 'tag').sort({ tag: 1 }).read('nearest').lean(),
@@ -64,7 +81,12 @@ function load(): Promise<Store> {
       const grouped: Store = new Map();
       const namespaces = new Set<string>();
 
-      for (const { 'accept-language': acceptLanguage, field, namespace, value } of rows) {
+      for (const {
+        'accept-language': acceptLanguage,
+        field,
+        namespace,
+        value,
+      } of rows) {
         const key = keyOf(acceptLanguage, namespace);
         const entry = grouped.get(key) ?? { values: new Map<string, string>() };
 
@@ -79,7 +101,7 @@ function load(): Promise<Store> {
       const running = new Set(
         runs.map((run) => {
           return run['accept-language'];
-        }),
+        })
       );
 
       statuses = statusesOf(
@@ -88,7 +110,7 @@ function load(): Promise<Store> {
         }),
         grouped,
         namespaces,
-        running,
+        running
       );
       store = grouped;
       loadedAt = Date.now();
@@ -129,7 +151,9 @@ export async function loadTranslations(): Promise<void> {
  * Whether each language is fully translated, and whether `make
  * translations.translate` is working on it, from the same copy in memory.
  */
-export async function findAcceptLanguageStatuses(): Promise<AcceptLanguageStatus[]> {
+export async function findAcceptLanguageStatuses(): Promise<
+  AcceptLanguageStatus[]
+> {
   if (!CACHED || !store) {
     store = await load();
   }
@@ -160,7 +184,11 @@ export function availableAcceptLanguages(): Set<string> {
  * hasn't been read yet. It can't wait for a read, so an old copy is answered
  * from while a fresh one loads.
  */
-export function storedTranslation(acceptLanguage: string, namespace: string, field: string): string | undefined {
+export function storedTranslation(
+  acceptLanguage: string,
+  namespace: string,
+  field: string
+): string | undefined {
   if (!CACHED || !store || Date.now() - loadedAt > TTL_MS) {
     reload();
   }

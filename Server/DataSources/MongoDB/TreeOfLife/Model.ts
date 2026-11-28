@@ -74,7 +74,7 @@ const VisualScoreSchema = new Schema<TreeOfLifeVisualScore>(
     taxonMatch: { type: Number, required: true },
     pass: { type: Boolean, required: true },
   },
-  { _id: false },
+  { _id: false }
 );
 
 const TreeOfLifeNodeSchema = new Schema<ITreeOfLifeNode>(
@@ -152,7 +152,7 @@ const TreeOfLifeNodeSchema = new Schema<ITreeOfLifeNode>(
   {
     timestamps: true,
     collection: 'tree_of_life',
-  },
+  }
 );
 
 TreeOfLifeNodeSchema.index(
@@ -161,9 +161,9 @@ TreeOfLifeNodeSchema.index(
     name: 'ottId_unique_when_set',
     unique: true,
     partialFilterExpression: { ottId: { $type: 'number' } },
-  },
+  }
 );
 
 export const TreeOfLifeNodes =
-  (mongoose.models.TreeOfLifeNodes as mongoose.Model<ITreeOfLifeNode>)
-  || mongoose.model<ITreeOfLifeNode>('TreeOfLifeNodes', TreeOfLifeNodeSchema);
+  (mongoose.models.TreeOfLifeNodes as mongoose.Model<ITreeOfLifeNode>) ||
+  mongoose.model<ITreeOfLifeNode>('TreeOfLifeNodes', TreeOfLifeNodeSchema);

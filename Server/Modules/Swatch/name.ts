@@ -1,6 +1,9 @@
 import * as v from 'valibot';
 
-import { runProviderFailover, UnusableReplyError } from 'server/DataSources/AI/failover.js';
+import {
+  runProviderFailover,
+  UnusableReplyError,
+} from 'server/DataSources/AI/failover.js';
 import { buildTextChatProviders } from 'server/DataSources/AI/text/index.js';
 import { findAcceptLanguageStatuses } from 'server/DataSources/MongoDB/translationsCache.js';
 import { currentAcceptLanguages } from 'server/Helpers/acceptLanguage.js';
@@ -10,15 +13,26 @@ import type { SwatchResult } from './result.js';
 
 const ENGLISH = new Intl.Locale(SOURCE).language;
 
-const isEnglish = (language: string) => new Intl.Locale(language).language === ENGLISH;
+const isEnglish = (language: string) => {
+  return new Intl.Locale(language).language === ENGLISH;
+};
 
-const NamesSchema = v.record(v.string(), v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(60)));
+const NamesSchema = v.record(
+  v.string(),
+  v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(60))
+);
 
 // Translated once while it's made: a picked colour is shared, and asking per read would put a model call behind every list.
-export async function translateNames(name: string): Promise<Record<string, string>> {
+export async function translateNames(
+  name: string
+): Promise<Record<string, string>> {
   const languages = (await findAcceptLanguageStatuses())
-    .map(({ acceptLanguage }) => acceptLanguage)
-    .filter((language) => !isEnglish(language));
+    .map(({ acceptLanguage }) => {
+      return acceptLanguage;
+    })
+    .filter((language) => {
+      return !isEnglish(language);
+    });
 
   if (!languages.length) {
     return {};
@@ -38,22 +52,31 @@ export async function translateNames(name: string): Promise<Record<string, strin
   });
 
   return runProviderFailover(
-    providers.map((provider) => ({
-      ...provider,
-      run: async () => {
-        const parsed = v.safeParse(NamesSchema, parseModelJson(await provider.run()));
+    providers.map((provider) => {
+      return {
+        ...provider,
+        run: async () => {
+          const parsed = v.safeParse(
+            NamesSchema,
+            parseModelJson(await provider.run())
+          );
 
-        if (!parsed.success) {
-          throw new UnusableReplyError(`The names of "${name}" could not be read`);
-        }
+          if (!parsed.success) {
+            throw new UnusableReplyError(
+              `The names of "${name}" could not be read`
+            );
+          }
 
-        return Object.fromEntries(languages.flatMap((language) => {
-          const translated = parsed.output[language];
-          return translated ? [[language, translated]] : [];
-        }));
-      },
-    })),
-    'translation',
+          return Object.fromEntries(
+            languages.flatMap((language) => {
+              const translated = parsed.output[language];
+              return translated ? [[language, translated]] : [];
+            })
+          );
+        },
+      };
+    }),
+    'translation'
   );
 }
 

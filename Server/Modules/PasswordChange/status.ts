@@ -1,5 +1,11 @@
-import { PasswordChanges, type IPasswordChange } from 'server/DataSources/MongoDB/PasswordChanges/Model.js';
-import { PasswordChangeStatus, type PasswordChange } from 'server/Types/graphql.js';
+import {
+  PasswordChanges,
+  type IPasswordChange,
+} from 'server/DataSources/MongoDB/PasswordChanges/Model.js';
+import {
+  PasswordChangeStatus,
+  type PasswordChange,
+} from 'server/Types/graphql.js';
 
 /** How long the emailed link works. */
 export const LINK_MS = 10 * 60 * 1000;
@@ -13,20 +19,40 @@ export const COOLDOWN_MS = 60 * 1000;
 const POLL_MS = 2000;
 
 /** Mongo's date, not the branded scalar. */
-export type PasswordChangeResult = Omit<PasswordChange, '__typename' | 'expiresAt'> & {
+export type PasswordChangeResult = Omit<
+  PasswordChange,
+  '__typename' | 'expiresAt'
+> & {
   expiresAt: Date;
 };
 
-export function toResult(id: string, doc: IPasswordChange | null): PasswordChangeResult {
+export function toResult(
+  id: string,
+  doc: IPasswordChange | null
+): PasswordChangeResult {
   if (!doc || doc.expiresAt.getTime() <= Date.now()) {
-    return { id, status: PasswordChangeStatus.Expired, expiresAt: doc?.expiresAt ?? new Date() };
+    return {
+      id,
+      status: PasswordChangeStatus.Expired,
+      expiresAt: doc?.expiresAt ?? new Date(),
+    };
   }
 
-  return { id, status: doc.confirmed ? PasswordChangeStatus.Confirmed : PasswordChangeStatus.Pending, expiresAt: doc.expiresAt };
+  return {
+    id,
+    status: doc.confirmed
+      ? PasswordChangeStatus.Confirmed
+      : PasswordChangeStatus.Pending,
+    expiresAt: doc.expiresAt,
+  };
 }
 
-const read = async (id: string, userGUID: string) =>
-  toResult(id, await PasswordChanges.findOne({ passwordChangeGUID: id, userGUID }));
+const read = async (id: string, userGUID: string) => {
+  return toResult(
+    id,
+    await PasswordChanges.findOne({ passwordChangeGUID: id, userGUID })
+  );
+};
 
 /**
  * The request's status, read from Mongo every two seconds and passed on when
@@ -38,7 +64,7 @@ const read = async (id: string, userGUID: string) =>
  */
 export function watch(
   id: string,
-  userGUID: string,
+  userGUID: string
 ): AsyncIterableIterator<{ passwordChangeUpdated: PasswordChangeResult }> {
   let last: PasswordChangeStatus | undefined;
   let closed = false;
@@ -47,7 +73,11 @@ export function watch(
 
   return {
     async next() {
-      while (!closed && last !== PasswordChangeStatus.Confirmed && last !== PasswordChangeStatus.Expired) {
+      while (
+        !closed &&
+        last !== PasswordChangeStatus.Confirmed &&
+        last !== PasswordChangeStatus.Expired
+      ) {
         const result = await read(id, userGUID);
 
         if (result.status !== last) {
@@ -55,7 +85,9 @@ export function watch(
           return { value: { passwordChangeUpdated: result }, done: false };
         }
 
-        await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+        await new Promise((resolve) => {
+          return setTimeout(resolve, POLL_MS);
+        });
       }
 
       return done;

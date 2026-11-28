@@ -8,9 +8,16 @@ import type { Request, Response, NextFunction } from 'express';
  * - X-XSS-Protection: legacy XSS filter
  * - Referrer-Policy: limits referrer leakage
  */
-export function securityHeaders(req: Request, res: Response, next: NextFunction): void {
+export function securityHeaders(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
   if (process.env.NODE_ENV === 'production') {
-    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    res.setHeader(
+      'Strict-Transport-Security',
+      'max-age=31536000; includeSubDomains'
+    );
   }
 
   res.setHeader('X-Content-Type-Options', 'nosniff');

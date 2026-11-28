@@ -10,10 +10,45 @@ const THRESHOLD = 0.6;
 
 /** Words that say nothing about the picture. */
 const STOP_WORDS = new Set([
-  'a', 'an', 'and', 'any', 'are', 'as', 'at', 'be', 'by', 'can', 'for', 'from',
-  'in', 'into', 'is', 'it', 'its', 'me', 'my', 'of', 'on', 'or', 'please', 'show',
-  'some', 'that', 'the', 'this', 'to', 'under', 'with', 'draw', 'make', 'picture',
-  'image', 'want', 'like', 'would', 'just',
+  'a',
+  'an',
+  'and',
+  'any',
+  'are',
+  'as',
+  'at',
+  'be',
+  'by',
+  'can',
+  'for',
+  'from',
+  'in',
+  'into',
+  'is',
+  'it',
+  'its',
+  'me',
+  'my',
+  'of',
+  'on',
+  'or',
+  'please',
+  'show',
+  'some',
+  'that',
+  'the',
+  'this',
+  'to',
+  'under',
+  'with',
+  'draw',
+  'make',
+  'picture',
+  'image',
+  'want',
+  'like',
+  'would',
+  'just',
 ]);
 
 /** The words that carry meaning, lower-cased, with a plain trailing "s" dropped. */
@@ -22,18 +57,26 @@ function words(text: string): Set<string> {
     text
       .toLowerCase()
       .split(/[^\p{L}\p{N}]+/u)
-      .filter((word) => word.length > 1 && !STOP_WORDS.has(word))
-      .map((word) => (word.length > 3 && word.endsWith('s') && !word.endsWith('ss')
-        ? word.slice(0, -1)
-        : word)),
+      .filter((word) => {
+        return word.length > 1 && !STOP_WORDS.has(word);
+      })
+      .map((word) => {
+        return word.length > 3 && word.endsWith('s') && !word.endsWith('ss')
+          ? word.slice(0, -1)
+          : word;
+      })
   );
 }
 
 /** What the person has asked for in a conversation, and what the agent took it to mean. */
 function said(thread: LeanImageAgentThread): Set<string> {
   const lines = visible(thread.messages)
-    .filter((entry) => entry.role === ImageAgentRole.User && entry.text)
-    .map((entry) => entry.text as string);
+    .filter((entry) => {
+      return entry.role === ImageAgentRole.User && entry.text;
+    })
+    .map((entry) => {
+      return entry.text as string;
+    });
   return words([...lines, thread.brief ?? ''].join(' '));
 }
 
@@ -45,7 +88,7 @@ function said(thread: LeanImageAgentThread): Set<string> {
 export async function similarThreads(
   ownerGUID: string,
   text: string,
-  limit = 3,
+  limit = 3
 ): Promise<LeanImageAgentThread[]> {
   const asked = words(text);
   if (!asked.size) {
@@ -60,11 +103,19 @@ export async function similarThreads(
   return threads
     .map((thread) => {
       const known = said(thread);
-      const shared = [...asked].filter((word) => known.has(word)).length;
+      const shared = [...asked].filter((word) => {
+        return known.has(word);
+      }).length;
       return { thread, score: shared / asked.size };
     })
-    .filter(({ score }) => score >= THRESHOLD)
-    .sort((a, b) => b.score - a.score)
+    .filter(({ score }) => {
+      return score >= THRESHOLD;
+    })
+    .sort((a, b) => {
+      return b.score - a.score;
+    })
     .slice(0, limit)
-    .map(({ thread }) => thread);
+    .map(({ thread }) => {
+      return thread;
+    });
 }

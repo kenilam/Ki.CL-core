@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto';
 
 import { Storage } from 'server/DataSources/Google/index.js';
-import { imageContentType, imageExtension } from 'server/Helpers/imageFormat.js';
+import {
+  imageContentType,
+  imageExtension,
+} from 'server/Helpers/imageFormat.js';
 
 const PREFIX = 'swatch/';
 
@@ -10,7 +13,10 @@ function objectName(id: string, buffer: Buffer, extension: string): string {
   return `${PREFIX}${id}-${digest}.${extension}`;
 }
 
-export async function persistStill(id: string, buffer: Buffer): Promise<string> {
+export async function persistStill(
+  id: string,
+  buffer: Buffer
+): Promise<string> {
   const { path } = await Storage.uploadBuffer({
     buffer,
     objectName: objectName(id, buffer, imageExtension(buffer)),
@@ -30,7 +36,10 @@ export async function readStored(path: string): Promise<Buffer> {
 }
 
 // Gemini's film as it came, kept so its sound can be cleaned again with other settings.
-export async function persistOriginal(id: string, buffer: Buffer): Promise<string> {
+export async function persistOriginal(
+  id: string,
+  buffer: Buffer
+): Promise<string> {
   const { path } = await Storage.uploadBuffer({
     buffer,
     objectName: objectName(`${id}-original`, buffer, 'mp4'),
@@ -40,7 +49,10 @@ export async function persistOriginal(id: string, buffer: Buffer): Promise<strin
   return path;
 }
 
-export async function persistVideo(id: string, buffer: Buffer): Promise<string> {
+export async function persistVideo(
+  id: string,
+  buffer: Buffer
+): Promise<string> {
   const { path } = await Storage.uploadBuffer({
     buffer,
     objectName: objectName(id, buffer, 'mp4'),

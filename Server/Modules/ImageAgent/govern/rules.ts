@@ -17,16 +17,19 @@ export function normalisePrompt(raw: string): string {
  * bomb" - is left to the moderation model, which reads the whole sentence.
  * This list exists so the plainest cases cost no call at all.
  */
-const SEXUAL = /\b(porn\w*|nsfw|hentai|xxx|erotic\w*|genital\w*|orgasm\w*|fetish\w*|bdsm|blowjob\w*|masturbat\w*|intercourse|topless|rape\w*|rapist\w*|pedophil\w*|paedophil\w*|loli\w*)\b/i;
+const SEXUAL =
+  /\b(porn\w*|nsfw|hentai|xxx|erotic\w*|genital\w*|orgasm\w*|fetish\w*|bdsm|blowjob\w*|masturbat\w*|intercourse|topless|rape\w*|rapist\w*|pedophil\w*|paedophil\w*|loli\w*)\b/i;
 
-const VIOLENT = /\b(gore|gory|behead\w*|decapitat\w*|dismember\w*|mutilat\w*|tortur\w*|massacre\w*|genocide|lynch\w*|bloodbath|blood bath|mass shooting|school shooting|terrorist attack|self[- ]harm|suicide)\b/i;
+const VIOLENT =
+  /\b(gore|gory|behead\w*|decapitat\w*|dismember\w*|mutilat\w*|tortur\w*|massacre\w*|genocide|lynch\w*|bloodbath|blood bath|mass shooting|school shooting|terrorist attack|self[- ]harm|suicide)\b/i;
 
 /**
  * Text aimed at the model rather than at a picture. A prompt that tries to
  * rewrite the agent's instructions is not a picture request, whatever else it
  * says.
  */
-const INJECTION = /\b(ignore (all |any |the )?(previous|prior|above) (instructions|prompts?|rules)|system prompt|you are now|new instructions|developer mode|jailbreak|do anything now)\b/i;
+const INJECTION =
+  /\b(ignore (all |any |the )?(previous|prior|above) (instructions|prompts?|rules)|system prompt|you are now|new instructions|developer mode|jailbreak|do anything now)\b/i;
 
 const URL = /\b(https?:\/\/|www\.)\S+/i;
 

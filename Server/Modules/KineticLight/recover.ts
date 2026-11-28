@@ -19,13 +19,17 @@ export async function recoverStalled(ownerGUID: string): Promise<void> {
     stalled.map(async ({ _id }) => {
       const reading = await KineticLightReadings.findOneAndUpdate(
         { _id, status: KineticLightStatus.Reading },
-        { status: KineticLightStatus.Failed, stage: null, failure: KineticLightFailure.Unavailable },
-        { new: true },
+        {
+          status: KineticLightStatus.Failed,
+          stage: null,
+          failure: KineticLightFailure.Unavailable,
+        },
+        { new: true }
       ).lean();
 
       if (reading) {
         await notifyReading(toResult(reading));
       }
-    }),
+    })
   );
 }

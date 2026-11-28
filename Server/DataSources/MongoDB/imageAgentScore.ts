@@ -14,5 +14,5 @@ export const ImageAgentScoreSchema = new Schema<ImageAgentJobScore>(
     pass: { type: Boolean, required: true },
     suggestions: { type: [String], default: [] },
   },
-  { _id: false },
+  { _id: false }
 );

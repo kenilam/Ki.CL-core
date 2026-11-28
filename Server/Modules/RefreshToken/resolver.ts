@@ -7,7 +7,9 @@ import * as session from 'server/Helpers/session.js';
 export default {
   Mutation: {
     refreshToken: async (_: unknown, __: unknown, context: Context) => {
-      const token = parseCookies(context.headers['cookie'] as string | undefined).refresh_token;
+      const token = parseCookies(
+        context.headers['cookie'] as string | undefined
+      ).refresh_token;
 
       if (!token) {
         throw Unauthenticated(translate('api', 'error_refresh_token_missing'));

@@ -8,14 +8,21 @@ import { translate } from 'server/Helpers/translate.js';
 export default {
   Mutation: {
     // The password has its own module, `PasswordChange`, because it is confirmed by email.
-    updateMe: async (_: unknown, args: { updateMe: unknown }, context: Context) => {
+    updateMe: async (
+      _: unknown,
+      args: { updateMe: unknown },
+      context: Context
+    ) => {
       if (!context.user) {
         throw Unauthenticated();
       }
 
       const input = validate(UpdateMeSchema, args.updateMe);
 
-      const user = await Users.findOne({ userGUID: context.user.userGUID, active: true });
+      const user = await Users.findOne({
+        userGUID: context.user.userGUID,
+        active: true,
+      });
 
       if (!user) {
         throw Unauthenticated(translate('api', 'error_user_not_found'));

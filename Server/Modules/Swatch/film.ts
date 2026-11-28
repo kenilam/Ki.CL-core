@@ -17,7 +17,7 @@ function videoSeconds(): number {
 export async function makeFilm(
   id: string,
   still: Buffer,
-  description: Pick<Description, 'motion' | 'scene' | 'sound'>,
+  description: Pick<Description, 'motion' | 'scene' | 'sound'>
 ): Promise<{ audio: boolean; original: string; video: string }> {
   const made = await runProviderFailover(
     buildLoopProviders({
@@ -27,17 +27,22 @@ export async function makeFilm(
       seconds: videoSeconds(),
       resolution: process.env.SWATCH_VIDEO_RESOLUTION?.trim() || '1080p',
     }),
-    'video',
+    'video'
   );
 
   // The film is already paid for, so a failed re-encode keeps Gemini's file, played without its
   // sound, rather than failing the swatch.
   const film = await encodeFilm(made.buffer).catch((error: Error) => {
-    console.error(`${LOG} ${id} kept the film as Gemini made it: ${error.message}`);
+    console.error(
+      `${LOG} ${id} kept the film as Gemini made it: ${error.message}`
+    );
     return { buffer: made.buffer, audio: false };
   });
 
-  const [original, video] = await Promise.all([persistOriginal(id, made.buffer), persistVideo(id, film.buffer)]);
+  const [original, video] = await Promise.all([
+    persistOriginal(id, made.buffer),
+    persistVideo(id, film.buffer),
+  ]);
 
   return { audio: film.audio, original, video };
 }

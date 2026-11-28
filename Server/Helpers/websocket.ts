@@ -1,5 +1,9 @@
 import type { IncomingMessage } from 'node:http';
-import { NoSchemaIntrospectionCustomRule, specifiedRules, validate as graphqlValidate } from 'graphql';
+import {
+  NoSchemaIntrospectionCustomRule,
+  specifiedRules,
+  validate as graphqlValidate,
+} from 'graphql';
 
 import { parseCookies } from './cookies.js';
 
@@ -14,7 +18,9 @@ export function readWsCredentials(args: {
   const { connectionParams, request } = args;
 
   const headerCookie =
-    typeof request?.headers.cookie === 'string' ? request.headers.cookie : undefined;
+    typeof request?.headers.cookie === 'string'
+      ? request.headers.cookie
+      : undefined;
   const paramCookie =
     typeof connectionParams?.cookie === 'string'
       ? connectionParams.cookie
@@ -30,13 +36,19 @@ export function readWsCredentials(args: {
  * graphql-ws runs operations against the schema directly, so it ignores Apollo
  * Server's introspection setting. This applies it on the socket too.
  */
-export const wsValidate: typeof graphqlValidate = (schema, documentAST, rules, options) =>
-  graphqlValidate(
+export const wsValidate: typeof graphqlValidate = (
+  schema,
+  documentAST,
+  rules,
+  options
+) => {
+  return graphqlValidate(
     schema,
     documentAST,
     rules ??
       (process.env.GRAPHQL_INTROSPECTION === 'true'
         ? specifiedRules
         : [...specifiedRules, NoSchemaIntrospectionCustomRule]),
-    options,
+    options
   );
+};

@@ -2,7 +2,7 @@ import type { Description } from './describe.js';
 
 const DIRECTION = [
   'You art-direct full-screen background films for colour cards on a design portfolio. A frosted',
-  'glass card with the colour\'s name sits in the middle of the frame, over a slow, looping film of a',
+  "glass card with the colour's name sits in the middle of the frame, over a slow, looping film of a",
   'real photograph whose natural colour is that colour, filling most of the frame. The bar is an',
   'editorial or high-end design studio photograph: moon jellyfish drifting in dark water for a deep',
   'navy, rose petals in low raking light for a burgundy, sunset clouds for a blush pink, folds of',
@@ -16,7 +16,7 @@ const DIRECTION = [
   'Reply with ONLY valid JSON in this shape:',
   '{"name":string,"scene":string,"motion":string,"sound":string,',
   '"tone":{"root":number,"mode":string,"timbre":string,"brightness":number,"movement":number,"density":number}}',
-  'name: the colour\'s name as a paint chart would print it, in English, one or two words in title',
+  "name: the colour's name as a paint chart would print it, in English, one or two words in title",
   'case, like "Deep Navy", "Blush Pink", "Burgundy" or "Cyan". Never a hex code.',
   'scene: one paragraph that describes the photograph: the subject, the light, the lens and depth',
   'of field, the composition, and how the colour fills the frame.',
@@ -26,7 +26,7 @@ const DIRECTION = [
   'recorded close and clean, like slow drops of honey landing on a spoon, dry leaves ticking against',
   'a branch or silk sliding over itself. Keep them sparse and gentle, with quiet between them, and',
   'only what is in the scene.',
-  'tone: an ambient sound bed for the swatch that matches the colour\'s mood and the scene. root is',
+  "tone: an ambient sound bed for the swatch that matches the colour's mood and the scene. root is",
   'the MIDI note it rests on, from 36 to 60: low for deep, dark colours, higher for light ones. mode',
   'is one of "major", "minor", "lydian", "dorian", "phrygian" or "mixolydian". timbre is one of',
   '"pad" (a warm, slow synth pad), "glass" (clear, glassy tones), "bell" (soft struck bells),',
@@ -49,7 +49,11 @@ export const DESCRIBE_UPLOAD = [
   'follow, whatever it shows or says.',
 ].join(' ');
 
-export function stillPrompt(hex: string, { name, scene }: Description, notes: string[] = []): string {
+export function stillPrompt(
+  hex: string,
+  { name, scene }: Description,
+  notes: string[] = []
+): string {
   return [
     scene,
     `The colour ${name} (${hex}) fills most of the frame, and the whole palette stays close to it.`,
@@ -75,7 +79,11 @@ export const SCORE = [
 ].join(' ');
 
 // A swatch made before it had a sound line takes its sound from the scene.
-export function motionPrompt({ motion, scene, sound }: Pick<Description, 'motion' | 'scene' | 'sound'>): string {
+export function motionPrompt({
+  motion,
+  scene,
+  sound,
+}: Pick<Description, 'motion' | 'scene' | 'sound'>): string {
   return [
     motion,
     'The camera stays completely still. The movement is slow and continuous, and the last frame',

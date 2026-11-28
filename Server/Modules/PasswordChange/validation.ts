@@ -2,11 +2,14 @@ import * as v from 'valibot';
 import { message } from 'server/Helpers/Validation/message.js';
 
 export const PasswordChangeRequestSchema = v.object({
-  currentPassword: v.pipe(v.string(), v.minLength(1, message('validation_password_required'))),
+  currentPassword: v.pipe(
+    v.string(),
+    v.minLength(1, message('validation_password_required'))
+  ),
   password: v.pipe(
     v.string(),
     v.minLength(8, message('validation_password_min')),
-    v.maxLength(128, message('validation_password_max')),
+    v.maxLength(128, message('validation_password_max'))
   ),
 });
 

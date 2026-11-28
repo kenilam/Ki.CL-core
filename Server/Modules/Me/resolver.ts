@@ -24,7 +24,7 @@ export default {
 
       const user = await Users.findOne(
         { userGUID: context.tokenPayload.userGUID, active: true },
-        'userGUID email firstName lastName avatar active',
+        'userGUID email firstName lastName avatar active'
       );
 
       if (!user) {

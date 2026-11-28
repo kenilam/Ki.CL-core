@@ -5,7 +5,10 @@ import * as session from 'server/Helpers/session.js';
 export default {
   Mutation: {
     signOut: async (_: unknown, __: unknown, context: Context) => {
-      await session.end(parseCookies(context.headers['cookie'] as string | undefined).refresh_token);
+      await session.end(
+        parseCookies(context.headers['cookie'] as string | undefined)
+          .refresh_token
+      );
 
       context.authorization = session.revoke;
 

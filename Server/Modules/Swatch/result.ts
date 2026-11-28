@@ -34,7 +34,10 @@ export function toResult(swatch: LeanSwatch) {
     stage: swatch.stage,
     hex: swatch.hex,
     name: swatch.name,
-    names: swatch.names instanceof Map ? Object.fromEntries(swatch.names) : (swatch.names ?? {}),
+    names:
+      swatch.names instanceof Map
+        ? Object.fromEntries(swatch.names)
+        : (swatch.names ?? {}),
     tone: swatch.tone,
     still: swatch.still,
     video: swatch.video,

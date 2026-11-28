@@ -2,11 +2,7 @@ import type { Context } from 'server/Context/index.js';
 
 export default {
   Query: {
-    asset: async (
-      _: unknown,
-      args: { id: string },
-      context: Context,
-    ) => {
+    asset: async (_: unknown, args: { id: string }, context: Context) => {
       const id = args.id?.trim();
       if (!id) {
         return null;
@@ -16,8 +12,8 @@ export default {
   },
 
   Asset: {
-    id: (parent: { _id?: { toString(): string }; id?: string }) => (
-      parent.id ?? (parent._id ? String(parent._id) : '')
-    ),
+    id: (parent: { _id?: { toString(): string }; id?: string }) => {
+      return parent.id ?? (parent._id ? String(parent._id) : '');
+    },
   },
 };

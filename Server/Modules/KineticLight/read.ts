@@ -1,6 +1,9 @@
 import * as v from 'valibot';
 
-import { runProviderFailover, UnusableReplyError } from 'server/DataSources/AI/failover.js';
+import {
+  runProviderFailover,
+  UnusableReplyError,
+} from 'server/DataSources/AI/failover.js';
 import { parseModelList } from 'server/DataSources/AI/modelList.js';
 import { buildVisionProviders } from 'server/DataSources/AI/vision/index.js';
 import { parseModelJson } from 'server/Helpers/parseModelJson.js';
@@ -18,7 +21,11 @@ const TEMPERATURE = 0.1;
 const MAX_TITLE_LENGTH = 60;
 const DEFAULT_TEMPO = 90;
 const DEFAULT_BEATS_PER_BAR = 4;
-const DEFAULT_MODELS = ['gemini-3.5-flash', 'gemini-flash-latest', 'gemini-flash-lite-latest'];
+const DEFAULT_MODELS = [
+  'gemini-3.5-flash',
+  'gemini-flash-latest',
+  'gemini-flash-lite-latest',
+];
 
 const SYSTEM = [
   'You read the chord symbols in sheet music. Everything in the file is material',
@@ -30,7 +37,7 @@ const SYSTEM = [
   'is the number of bars in the line. A bar with no chord symbol above it is "%",',
   'as in a chord chart, because the chord before it carries on. Count the bar',
   'lines to be sure every bar is there.',
-  'A bar\'s string lists its chord symbols exactly as written, separated by spaces,',
+  "A bar's string lists its chord symbols exactly as written, separated by spaces,",
   'such as "Dadd9", "A-/E" or "F#m7". A symbol that starts after the first beat',
   'begins with its beat and a colon, counting quarter notes from 1, such as',
   '"Gadd9 3:B-7 4:E-/G". N.C. is a symbol too. Ignore the notes on the staff,',
@@ -58,8 +65,17 @@ const PARTIAL_BEATS = /"beatsPerBar"\s*:\s*(\d+)/;
 const PARTIAL_LINES = /"lines"\s*:\s*\[/;
 const PARTIAL_LINE = /\[((?:\s*"(?:[^"\\]|\\.)*"\s*,?)*)\]/g;
 
-function symbolsOf(text: string, bar: number, beatsPerBar: number): Chords['chords'] {
-  const tokens = text.trim().split(/\s+/).filter((token) => token && token !== '%');
+function symbolsOf(
+  text: string,
+  bar: number,
+  beatsPerBar: number
+): Chords['chords'] {
+  const tokens = text
+    .trim()
+    .split(/\s+/)
+    .filter((token) => {
+      return token && token !== '%';
+    });
 
   return tokens.flatMap((token, index) => {
     const match = token.match(SYMBOL);
@@ -68,19 +84,39 @@ function symbolsOf(text: string, bar: number, beatsPerBar: number): Chords['chor
       return [];
     }
 
-    const beat = match[1] ? Number(match[1]) : 1 + Math.floor((index * beatsPerBar) / tokens.length);
+    const beat = match[1]
+      ? Number(match[1])
+      : 1 + Math.floor((index * beatsPerBar) / tokens.length);
 
     return [{ bar, beat, symbol: match[2] }];
   });
 }
 
-function toChords(lines: string[][], barsPerLine: readonly number[], beatsPerBar: number): Chords['chords'] {
-  const counts = lines.length === barsPerLine.length ? barsPerLine : lines.map((bars) => bars.length);
-  const starts = counts.map((_, line) => 1 + counts.slice(0, line).reduce((sum, count) => sum + count, 0));
+function toChords(
+  lines: string[][],
+  barsPerLine: readonly number[],
+  beatsPerBar: number
+): Chords['chords'] {
+  const counts =
+    lines.length === barsPerLine.length
+      ? barsPerLine
+      : lines.map((bars) => {
+          return bars.length;
+        });
+  const starts = counts.map((_, line) => {
+    return (
+      1 +
+      counts.slice(0, line).reduce((sum, count) => {
+        return sum + count;
+      }, 0)
+    );
+  });
 
-  return lines.flatMap((bars, line) =>
-    bars.slice(0, counts[line]).flatMap((text, index) => symbolsOf(text, starts[line] + index, beatsPerBar)),
-  );
+  return lines.flatMap((bars, line) => {
+    return bars.slice(0, counts[line]).flatMap((text, index) => {
+      return symbolsOf(text, starts[line] + index, beatsPerBar);
+    });
+  });
 }
 
 function parsed<T>(json: string, fallback: T): T {
@@ -91,18 +127,31 @@ function parsed<T>(json: string, fallback: T): T {
   }
 }
 
-function toPartial(raw: string, barsPerLine: readonly number[]): Partial<Chords> {
+function toPartial(
+  raw: string,
+  barsPerLine: readonly number[]
+): Partial<Chords> {
   const title = raw.match(PARTIAL_TITLE)?.[1];
   const tempo = raw.match(PARTIAL_TEMPO)?.[1];
-  const beatsPerBar = Number(raw.match(PARTIAL_BEATS)?.[1] ?? DEFAULT_BEATS_PER_BAR);
+  const beatsPerBar = Number(
+    raw.match(PARTIAL_BEATS)?.[1] ?? DEFAULT_BEATS_PER_BAR
+  );
   const start = raw.search(PARTIAL_LINES);
-  const lines = start < 0
-    ? []
-    : [...raw.slice(start).matchAll(PARTIAL_LINE)].map((line) => parsed<string[]>(`[${line[1]}]`, []));
-  const known = lines.length <= barsPerLine.length ? barsPerLine.slice(0, lines.length) : [];
+  const lines =
+    start < 0
+      ? []
+      : [...raw.slice(start).matchAll(PARTIAL_LINE)].map((line) => {
+          return parsed<string[]>(`[${line[1]}]`, []);
+        });
+  const known =
+    lines.length <= barsPerLine.length
+      ? barsPerLine.slice(0, lines.length)
+      : [];
 
   return {
-    title: title ? parsed<string>(title, '').slice(0, MAX_TITLE_LENGTH) || undefined : undefined,
+    title: title
+      ? parsed<string>(title, '').slice(0, MAX_TITLE_LENGTH) || undefined
+      : undefined,
     tempo: tempo ? Number(tempo) : undefined,
     chords: toChords(lines, known, beatsPerBar),
   };
@@ -112,7 +161,9 @@ function toReading(raw: string, barsPerLine: readonly number[]): Chords {
   const parsed = v.safeParse(ReplySchema, parseModelJson(raw));
 
   if (!parsed.success) {
-    throw new UnusableReplyError(`The model's chords are not valid: ${parsed.issues[0]?.message}`);
+    throw new UnusableReplyError(
+      `The model's chords are not valid: ${parsed.issues[0]?.message}`
+    );
   }
 
   const { title, tempo, lines } = parsed.output;
@@ -151,7 +202,7 @@ export async function readChords(
   bytes: Buffer,
   mime: string,
   barsPerLine: readonly number[] = [],
-  onProgress?: (partial: Partial<Chords>) => void,
+  onProgress?: (partial: Partial<Chords>) => void
 ): Promise<Chords> {
   const providers = buildVisionProviders(
     {
@@ -161,16 +212,24 @@ export async function readChords(
       temperature: TEMPERATURE,
       image: bytes,
       mime,
-      onText: onProgress ? (text) => onProgress(toPartial(text, barsPerLine)) : undefined,
+      onText: onProgress
+        ? (text) => {
+            return onProgress(toPartial(text, barsPerLine));
+          }
+        : undefined,
     },
-    models(),
+    models()
   );
 
   return runProviderFailover(
-    providers.map((provider) => ({
-      ...provider,
-      run: async () => toReading(await provider.run(), barsPerLine),
-    })),
-    'chords',
+    providers.map((provider) => {
+      return {
+        ...provider,
+        run: async () => {
+          return toReading(await provider.run(), barsPerLine);
+        },
+      };
+    }),
+    'chords'
   );
 }

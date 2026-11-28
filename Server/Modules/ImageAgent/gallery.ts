@@ -1,4 +1,7 @@
-import { Assets, type IAsset } from 'server/DataSources/MongoDB/Assets/Model.js';
+import {
+  Assets,
+  type IAsset,
+} from 'server/DataSources/MongoDB/Assets/Model.js';
 import { ImageAgentThreads } from 'server/DataSources/MongoDB/ImageAgentThreads/Model.js';
 import { ImageAgentMessageKind } from 'server/Types/graphql.js';
 
@@ -16,7 +19,12 @@ export async function galleryAssets(limit: number): Promise<IAsset[]> {
         'messages.assetId': { $ne: null },
       },
     },
-    { $group: { _id: '$messages.assetId', overall: { $max: '$messages.score.overall' } } },
+    {
+      $group: {
+        _id: '$messages.assetId',
+        overall: { $max: '$messages.score.overall' },
+      },
+    },
     // A missing score sorts below any number, so unreviewed pictures go last.
     { $sort: { overall: -1, _id: 1 } },
     { $limit: limit },

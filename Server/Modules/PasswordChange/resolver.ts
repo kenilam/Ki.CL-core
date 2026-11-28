@@ -1,4 +1,9 @@
-import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import {
+  createHash,
+  randomBytes,
+  randomUUID,
+  timingSafeEqual,
+} from 'node:crypto';
 import bcrypt from 'bcrypt';
 import { validate } from 'server/Helpers/Validation/validate.js';
 import {
@@ -11,14 +16,27 @@ import { Users } from 'server/DataSources/MongoDB/Users/Model.js';
 import { generatePassword } from 'server/DataSources/MongoDB/Utilities/generatePassword.js';
 import * as session from 'server/Helpers/session.js';
 import { Gmail } from 'server/DataSources/Google/index.js';
-import { BadUserInput, TooManyRequests, Unauthenticated, Unavailable } from 'server/Errors/index.js';
+import {
+  BadUserInput,
+  TooManyRequests,
+  Unauthenticated,
+  Unavailable,
+} from 'server/Errors/index.js';
 import type { Context } from 'server/Context/index.js';
 import { notifyChange } from './notify.js';
-import { COMPLETE_MS, COOLDOWN_MS, LINK_MS, toResult, watch } from './status.js';
+import {
+  COMPLETE_MS,
+  COOLDOWN_MS,
+  LINK_MS,
+  toResult,
+  watch,
+} from './status.js';
 import { translate } from 'server/Helpers/translate.js';
 import { PasswordChangeStatus } from 'server/Types/graphql.js';
 
-const sha256 = (value: string) => createHash('sha256').update(value).digest();
+const sha256 = (value: string) => {
+  return createHash('sha256').update(value).digest();
+};
 
 /** Where the emailed link points: the host's page, which only the deployment knows. */
 function confirmUrl(): string {
@@ -64,8 +82,14 @@ export default {
     },
 
     // Lets the link's page say it is spent before offering to confirm it again.
-    passwordChangeLink: async (_: unknown, args: { passwordChangeLink: unknown }) => {
-      const input = validate(PasswordChangeConfirmSchema, args.passwordChangeLink);
+    passwordChangeLink: async (
+      _: unknown,
+      args: { passwordChangeLink: unknown }
+    ) => {
+      const input = validate(
+        PasswordChangeConfirmSchema,
+        args.passwordChangeLink
+      );
 
       return Boolean(await findConfirmable(input));
     },
@@ -75,17 +99,25 @@ export default {
     passwordChangeRequest: async (
       _: unknown,
       args: { passwordChangeRequest: unknown },
-      context: Context,
+      context: Context
     ) => {
       const { email, userGUID } = requireUser(context);
-      const input = validate(PasswordChangeRequestSchema, args.passwordChangeRequest);
+      const input = validate(
+        PasswordChangeRequestSchema,
+        args.passwordChangeRequest
+      );
       const url = confirmUrl();
 
       const user = await Users.findOne({ userGUID, active: true }, 'password');
 
       // Checked before anything is sent, so a wrong password costs no email.
-      if (!user || !(await bcrypt.compare(input.currentPassword, user.password))) {
-        throw BadUserInput(translate('api', 'error_password_current_incorrect'));
+      if (
+        !user ||
+        !(await bcrypt.compare(input.currentPassword, user.password))
+      ) {
+        throw BadUserInput(
+          translate('api', 'error_password_current_incorrect')
+        );
       }
 
       if (input.password === input.currentPassword) {
@@ -121,7 +153,10 @@ export default {
       // After `#`, so the secret is never sent to a server or kept in its logs.
       await Gmail.send({
         to: email,
-        ...Gmail.emails.passwordChangeConfirm({ link: `${url}#${id}.${secret}`, minutes: LINK_MS / 60_000 }),
+        ...Gmail.emails.passwordChangeConfirm({
+          link: `${url}#${id}.${secret}`,
+          minutes: LINK_MS / 60_000,
+        }),
       });
 
       await notifyChange(userGUID, id, 'waiting');
@@ -129,8 +164,14 @@ export default {
       return toResult(id, doc);
     },
 
-    passwordChangeConfirm: async (_: unknown, args: { passwordChangeConfirm: unknown }) => {
-      const input = validate(PasswordChangeConfirmSchema, args.passwordChangeConfirm);
+    passwordChangeConfirm: async (
+      _: unknown,
+      args: { passwordChangeConfirm: unknown }
+    ) => {
+      const input = validate(
+        PasswordChangeConfirmSchema,
+        args.passwordChangeConfirm
+      );
 
       const doc = await findConfirmable(input);
 
@@ -149,10 +190,13 @@ export default {
     passwordChangeComplete: async (
       _: unknown,
       args: { passwordChangeComplete: unknown },
-      context: Context,
+      context: Context
     ) => {
       const { email, userGUID } = requireUser(context);
-      const input = validate(PasswordChangeCompleteSchema, args.passwordChangeComplete);
+      const input = validate(
+        PasswordChangeCompleteSchema,
+        args.passwordChangeComplete
+      );
 
       // Deleted as it is read, so a confirmed request sets one password.
       const doc = await PasswordChanges.findOneAndDelete({
@@ -163,11 +207,18 @@ export default {
       });
 
       // Already hashed, so it is written past the model's hook, which would hash it again.
-      const saved = doc && (await Users.updateOne({ userGUID, active: true }, { password: doc.password }));
+      const saved =
+        doc &&
+        (await Users.updateOne(
+          { userGUID, active: true },
+          { password: doc.password }
+        ));
 
       if (!saved?.matchedCount) {
         await notifyChange(userGUID, input.id, 'failed');
-        throw BadUserInput(translate('api', 'error_password_change_unconfirmed'));
+        throw BadUserInput(
+          translate('api', 'error_password_change_unconfirmed')
+        );
       }
 
       await session.endAll(userGUID);
@@ -177,7 +228,9 @@ export default {
       await Gmail.send({
         to: email,
         ...Gmail.emails.passwordChanged(),
-      }).catch((error) => console.error('PasswordChange: notice not sent', error));
+      }).catch((error) => {
+        return console.error('PasswordChange: notice not sent', error);
+      });
 
       await notifyChange(userGUID, input.id, 'done');
 

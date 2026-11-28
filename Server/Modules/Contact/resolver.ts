@@ -24,7 +24,11 @@ function inbox(): string {
 
 export default {
   Mutation: {
-    contact: async (_: unknown, args: { contact: unknown }, context: Context) => {
+    contact: async (
+      _: unknown,
+      args: { contact: unknown },
+      context: Context
+    ) => {
       const userGUID = context.tokenPayload?.userGUID;
 
       if (!userGUID) {
@@ -45,7 +49,11 @@ export default {
       });
 
       try {
-        await Gmail.send({ to, replyTo: email, ...Gmail.emails.contactMessage({ email, message }) });
+        await Gmail.send({
+          to,
+          replyTo: email,
+          ...Gmail.emails.contactMessage({ email, message }),
+        });
       } catch (error) {
         // Not kept, so trying again is not counted against the sender.
         await doc.deleteOne();
@@ -56,7 +64,9 @@ export default {
       await Gmail.send({
         to: email,
         ...Gmail.emails.contactReceived(),
-      }).catch((error) => console.error('Contact: acknowledgement not sent', error));
+      }).catch((error) => {
+        return console.error('Contact: acknowledgement not sent', error);
+      });
 
       return true;
     },

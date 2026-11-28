@@ -19,7 +19,7 @@ type FlatNode = Pick<
 function flattenArguson(
   node: ArgusonNode,
   ancestorNodeId: string | null,
-  out: FlatNode[],
+  out: FlatNode[]
 ): void {
   const nodeId = node.node_id?.trim();
   if (!nodeId) {
@@ -70,7 +70,10 @@ function mergeByNodeId(flat: FlatNode[]): FlatNode[] {
     prev.rank ??= node.rank;
     prev.ancestorNodeId ??= node.ancestorNodeId;
 
-    if (node.numTips != null && (prev.numTips == null || node.numTips > prev.numTips)) {
+    if (
+      node.numTips != null &&
+      (prev.numTips == null || node.numTips > prev.numTips)
+    ) {
       prev.numTips = node.numTips;
     }
   }
@@ -99,7 +102,9 @@ async function writeFlatNodes(input: FlatNode[]): Promise<void> {
     return;
   }
 
-  const nodeIds = flat.map((node) => node.nodeId);
+  const nodeIds = flat.map((node) => {
+    return node.nodeId;
+  });
   /*
    * Every field the fill-only rules below consult has to be selected. A field
    * left out reads as `undefined`, which those rules cannot tell from "not set
@@ -110,7 +115,9 @@ async function writeFlatNodes(input: FlatNode[]): Promise<void> {
     .select('nodeId ancestorNodeId numTips name rank ottId')
     .lean();
   const existingByNodeId = new Map(
-    existing.map((doc) => [doc.nodeId, doc] as const),
+    existing.map((doc) => {
+      return [doc.nodeId, doc] as const;
+    })
   );
 
   const ops: Parameters<typeof TreeOfLifeNodes.bulkWrite>[0] = [];
@@ -171,8 +178,8 @@ async function writeFlatNodes(input: FlatNode[]): Promise<void> {
       $set.ancestorNodeId = node.ancestorNodeId;
     }
     if (
-      node.numTips != null
-      && (prev.numTips == null || node.numTips > prev.numTips)
+      node.numTips != null &&
+      (prev.numTips == null || node.numTips > prev.numTips)
     ) {
       $set.numTips = node.numTips;
     }
@@ -228,9 +235,13 @@ function isDuplicateKeyError(error: unknown): boolean {
   const writeErrors = (error as { writeErrors?: Array<{ code?: number }> })
     ?.writeErrors;
 
-  return Array.isArray(writeErrors)
-    && writeErrors.length > 0
-    && writeErrors.every((entry) => entry.code === DUPLICATE_KEY);
+  return (
+    Array.isArray(writeErrors) &&
+    writeErrors.length > 0 &&
+    writeErrors.every((entry) => {
+      return entry.code === DUPLICATE_KEY;
+    })
+  );
 }
 
 /**
@@ -247,7 +258,7 @@ function isDuplicateKeyError(error: unknown): boolean {
  * happening.
  */
 async function bulkWriteTolerantOfRaces(
-  ops: Parameters<typeof TreeOfLifeNodes.bulkWrite>[0],
+  ops: Parameters<typeof TreeOfLifeNodes.bulkWrite>[0]
 ): Promise<void> {
   try {
     await TreeOfLifeNodes.bulkWrite(ops, { ordered: false });
@@ -263,7 +274,7 @@ async function bulkWriteTolerantOfRaces(
 /** Walk OTOL arguson once, then persist the whole subtree. */
 export async function persistArgusonTree(
   root: ArgusonNode,
-  ancestorNodeId: string | null = null,
+  ancestorNodeId: string | null = null
 ): Promise<void> {
   const flat: FlatNode[] = [];
   flattenArguson(root, ancestorNodeId, flat);
@@ -281,7 +292,7 @@ export async function persistArgusonTree(
  */
 export async function persistLineageSpine(
   nodeId: string,
-  lineage: ArgusonNode[],
+  lineage: ArgusonNode[]
 ): Promise<void> {
   if (!lineage.length) {
     return;
@@ -332,7 +343,7 @@ export async function findNodeByNodeId(nodeId: string) {
 }
 
 export async function ensureTreeOfLifeNodeByOttId(
-  ottId: number,
+  ottId: number
 ): Promise<ITreeOfLifeNode | null> {
   const existing = await TreeOfLifeNodes.findOne({ ottId });
   if (existing) {

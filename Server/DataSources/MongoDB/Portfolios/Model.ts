@@ -32,7 +32,7 @@ const PortfolioSchema = new Schema<IPortfolio>(
     timestamps: true,
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
-  },
+  }
 );
 
 /** This piece's access rows. `usersOf()` follows them to the users. */
@@ -42,4 +42,6 @@ PortfolioSchema.virtual('access', {
   foreignField: 'portfolioGUID',
 });
 
-export const Portfolios = mongoose.models.Portfolios as mongoose.Model<IPortfolio> || mongoose.model<IPortfolio>('Portfolios', PortfolioSchema);
+export const Portfolios =
+  (mongoose.models.Portfolios as mongoose.Model<IPortfolio>) ||
+  mongoose.model<IPortfolio>('Portfolios', PortfolioSchema);

@@ -26,11 +26,14 @@ const PortfolioAccessSchema = new Schema<IPortfolioAccess>(
     timestamps: true,
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
-  },
+  }
 );
 
 // A user has access to a piece once.
-PortfolioAccessSchema.index({ portfolioGUID: 1, userGUID: 1 }, { unique: true });
+PortfolioAccessSchema.index(
+  { portfolioGUID: 1, userGUID: 1 },
+  { unique: true }
+);
 
 PortfolioAccessSchema.virtual('portfolio', {
   ref: 'Portfolios',
@@ -46,4 +49,6 @@ PortfolioAccessSchema.virtual('user', {
   justOne: true,
 });
 
-export const PortfolioAccess = mongoose.models.PortfolioAccess as mongoose.Model<IPortfolioAccess> || mongoose.model<IPortfolioAccess>('PortfolioAccess', PortfolioAccessSchema);
+export const PortfolioAccess =
+  (mongoose.models.PortfolioAccess as mongoose.Model<IPortfolioAccess>) ||
+  mongoose.model<IPortfolioAccess>('PortfolioAccess', PortfolioAccessSchema);

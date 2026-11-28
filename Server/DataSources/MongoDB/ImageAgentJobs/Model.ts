@@ -1,7 +1,10 @@
 import mongoose, { Schema, type Document, Types } from 'mongoose';
 
 import type { ImageAgentStyle } from 'server/Types/graphql.js';
-import { ImageAgentScoreSchema, type ImageAgentJobScore } from 'server/DataSources/MongoDB/imageAgentScore.js';
+import {
+  ImageAgentScoreSchema,
+  type ImageAgentJobScore,
+} from 'server/DataSources/MongoDB/imageAgentScore.js';
 
 /**
  * Status of a drawing. Internal: the API shows the conversation, and a job is
@@ -65,7 +68,7 @@ const StepSchema = new Schema<ImageAgentJobStep>(
     detail: { type: String, default: null },
     at: { type: Date, required: true },
   },
-  { _id: false },
+  { _id: false }
 );
 
 const ImageAgentJobSchema = new Schema<IImageAgentJob>(
@@ -85,12 +88,12 @@ const ImageAgentJobSchema = new Schema<IImageAgentJob>(
   {
     timestamps: true,
     collection: 'image_agent_jobs',
-  },
+  }
 );
 
 // The quota query: a caller's drawings over the last day.
 ImageAgentJobSchema.index({ ownerGUID: 1, createdAt: -1 });
 
 export const ImageAgentJobs =
-  (mongoose.models.ImageAgentJobs as mongoose.Model<IImageAgentJob>)
-  || mongoose.model<IImageAgentJob>('ImageAgentJobs', ImageAgentJobSchema);
+  (mongoose.models.ImageAgentJobs as mongoose.Model<IImageAgentJob>) ||
+  mongoose.model<IImageAgentJob>('ImageAgentJobs', ImageAgentJobSchema);

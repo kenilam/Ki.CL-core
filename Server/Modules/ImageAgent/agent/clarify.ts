@@ -18,7 +18,9 @@ export function maxQuestions(): number {
  * Offered with every question, so the person can always skip straight to
  * drawing.
  */
-export const skipChoice = (): string => translate('api', 'image_agent_choice_skip');
+export const skipChoice = (): string => {
+  return translate('api', 'image_agent_choice_skip');
+};
 
 /**
  * Offered with every question that has choices, for when none of them fit.
@@ -28,10 +30,14 @@ export const skipChoice = (): string => translate('api', 'image_agent_choice_ski
  * waiting on the question when the wording changes reads the old text as an
  * ordinary answer.
  */
-export const otherChoice = (): string => translate('api', 'image_agent_choice_something_else');
+export const otherChoice = (): string => {
+  return translate('api', 'image_agent_choice_something_else');
+};
 
 /** The follow-up to `otherChoice`. Fixed, so answering it costs no model call. */
-export const otherFollowUp = (): string => translate('api', 'image_agent_question_something_else');
+export const otherFollowUp = (): string => {
+  return translate('api', 'image_agent_question_something_else');
+};
 
 export type Decision =
   | { action: 'ask'; question: string; choices: string[] }
@@ -89,12 +95,20 @@ function parseChoices(value: unknown): string[] {
   if (!Array.isArray(value)) {
     return [];
   }
-  const choices = [...new Set(
-    value
-      .filter((entry): entry is string => typeof entry === 'string')
-      .map((entry) => entry.trim())
-      .filter((entry) => entry && entry.length <= MAX_CHOICE_LENGTH),
-  )].slice(0, 4);
+  const choices = [
+    ...new Set(
+      value
+        .filter((entry): entry is string => {
+          return typeof entry === 'string';
+        })
+        .map((entry) => {
+          return entry.trim();
+        })
+        .filter((entry) => {
+          return entry && entry.length <= MAX_CHOICE_LENGTH;
+        })
+    ),
+  ].slice(0, 4);
   return choices.length >= 2 ? choices : [];
 }
 
@@ -103,17 +117,24 @@ function parseDecision(raw: string): Decision | null {
   if (!parsed) {
     return null;
   }
-  if (parsed.action === 'ask' && typeof parsed.question === 'string' && parsed.question.trim()) {
+  if (
+    parsed.action === 'ask' &&
+    typeof parsed.question === 'string' &&
+    parsed.question.trim()
+  ) {
     return {
       action: 'ask',
       question: parsed.question.trim(),
       choices: parseChoices(parsed.choices),
     };
   }
-  if (parsed.action === 'draw' && typeof parsed.brief === 'string' && parsed.brief.trim()) {
-    const style = typeof parsed.style === 'string'
-      ? parsed.style.trim().toUpperCase()
-      : '';
+  if (
+    parsed.action === 'draw' &&
+    typeof parsed.brief === 'string' &&
+    parsed.brief.trim()
+  ) {
+    const style =
+      typeof parsed.style === 'string' ? parsed.style.trim().toUpperCase() : '';
     return {
       action: 'draw',
       brief: parsed.brief.trim(),
@@ -145,7 +166,11 @@ export async function clarify(input: ClarifyInput): Promise<Decision> {
     '',
     'Conversation:',
     input.history,
-  ].filter((line) => line !== null).join('\n');
+  ]
+    .filter((line) => {
+      return line !== null;
+    })
+    .join('\n');
 
   const reply = await runProviderFailover(
     buildTextChatProviders({
@@ -154,21 +179,25 @@ export async function clarify(input: ClarifyInput): Promise<Decision> {
       maxTokens: 400,
       temperature: 0.3,
     }),
-    'description',
+    'description'
   );
 
   const decision = parseDecision(reply);
   if (!decision) {
-    throw new Error(`Clarifier reply could not be parsed: ${reply.slice(0, 200)}`);
+    throw new Error(
+      `Clarifier reply could not be parsed: ${reply.slice(0, 200)}`
+    );
   }
 
   if (decision.action === 'ask' && !mustDraw) {
     const other = otherChoice();
     const skip = skipChoice();
-    const offered = [other, skip].map((choice) => choice.toLowerCase());
-    const choices = decision.choices.filter(
-      (choice) => !offered.includes(choice.toLowerCase()),
-    );
+    const offered = [other, skip].map((choice) => {
+      return choice.toLowerCase();
+    });
+    const choices = decision.choices.filter((choice) => {
+      return !offered.includes(choice.toLowerCase());
+    });
     return {
       ...decision,
       choices: choices.length ? [...choices, other, skip] : [skip],

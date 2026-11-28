@@ -14,8 +14,8 @@ interface CloudflareAiResponse {
 
 export function isCloudflareImageConfigured(): boolean {
   return Boolean(
-    process.env.CLOUDFLARE_ACCOUNT_ID?.trim()
-    && process.env.CLOUDFLARE_API_TOKEN?.trim(),
+    process.env.CLOUDFLARE_ACCOUNT_ID?.trim() &&
+    process.env.CLOUDFLARE_API_TOKEN?.trim()
   );
 }
 
@@ -23,12 +23,13 @@ export async function generateImageCloudflare(prompt: string): Promise<Buffer> {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
   const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
   if (!accountId || !apiToken) {
-    throw new Error('CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN not configured');
+    throw new Error(
+      'CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN not configured'
+    );
   }
 
-  const clipped = prompt.length > MAX_PROMPT
-    ? prompt.slice(0, MAX_PROMPT)
-    : prompt;
+  const clipped =
+    prompt.length > MAX_PROMPT ? prompt.slice(0, MAX_PROMPT) : prompt;
 
   const response = await fetch(
     `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODEL}`,
@@ -42,12 +43,13 @@ export async function generateImageCloudflare(prompt: string): Promise<Buffer> {
         prompt: clipped,
         steps: STEPS,
       }),
-    },
+    }
   );
 
   const payload = (await response.json()) as CloudflareAiResponse;
-  const message = payload.errors?.[0]?.message
-    ?? (!response.ok ? `Cloudflare HTTP ${response.status}` : null);
+  const message =
+    payload.errors?.[0]?.message ??
+    (!response.ok ? `Cloudflare HTTP ${response.status}` : null);
 
   if (!response.ok || payload.success === false) {
     const detail = message ?? 'Cloudflare Workers AI request failed';

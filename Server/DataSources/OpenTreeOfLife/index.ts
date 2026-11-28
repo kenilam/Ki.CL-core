@@ -1,8 +1,11 @@
 import { translate } from 'server/Helpers/translate.js';
 
-const OTOL_SUBTREE_URL = 'https://api.opentreeoflife.org/v3/tree_of_life/subtree';
-const OTOL_TAXON_INFO_URL = 'https://api.opentreeoflife.org/v3/taxonomy/taxon_info';
-const OTOL_NODE_INFO_URL = 'https://api.opentreeoflife.org/v3/tree_of_life/node_info';
+const OTOL_SUBTREE_URL =
+  'https://api.opentreeoflife.org/v3/tree_of_life/subtree';
+const OTOL_TAXON_INFO_URL =
+  'https://api.opentreeoflife.org/v3/taxonomy/taxon_info';
+const OTOL_NODE_INFO_URL =
+  'https://api.opentreeoflife.org/v3/tree_of_life/node_info';
 const OTOL_AUTOCOMPLETE_URL =
   'https://api.opentreeoflife.org/v3/tnrs/autocomplete_name';
 
@@ -41,10 +44,7 @@ export interface ArgusonNode {
 export function argusonName(node: ArgusonNode): string | null {
   const taxon = node.taxon;
   return (
-    taxon?.unique_name
-    ?? taxon?.name
-    ?? node.descendant_name_list?.[0]
-    ?? null
+    taxon?.unique_name ?? taxon?.name ?? node.descendant_name_list?.[0] ?? null
   );
 }
 
@@ -76,7 +76,11 @@ export async function fetchOtolSubtreeResult(options: {
       body: JSON.stringify(body),
     });
   } catch {
-    return { ok: false, status: 0, message: translate('api', 'error_otol_unreachable') };
+    return {
+      ok: false,
+      status: 0,
+      message: translate('api', 'error_otol_unreachable'),
+    };
   }
 
   if (!response.ok) {
@@ -147,7 +151,11 @@ export async function fetchOtolNodeLineage(options: {
       body: JSON.stringify(body),
     });
   } catch {
-    return { ok: false, status: 0, message: translate('api', 'error_otol_unreachable') };
+    return {
+      ok: false,
+      status: 0,
+      message: translate('api', 'error_otol_unreachable'),
+    };
   }
 
   if (!response.ok) {
@@ -167,9 +175,9 @@ export async function fetchOtolNodeLineage(options: {
     };
   }
 
-  const lineage = (json.lineage as ArgusonNode[]).filter((node) =>
-    Boolean(node?.node_id),
-  );
+  const lineage = (json.lineage as ArgusonNode[]).filter((node) => {
+    return Boolean(node?.node_id);
+  });
 
   return { ok: true, lineage };
 }
@@ -185,7 +193,8 @@ function asLineageTaxon(raw: unknown): OtolLineageTaxon | null {
   }
   return {
     name,
-    uniqueName: typeof row.unique_name === 'string' ? row.unique_name.trim() : null,
+    uniqueName:
+      typeof row.unique_name === 'string' ? row.unique_name.trim() : null,
     rank: typeof row.rank === 'string' ? row.rank.trim() : null,
     ottId: typeof row.ott_id === 'number' ? row.ott_id : null,
   };
@@ -195,7 +204,7 @@ function asLineageTaxon(raw: unknown): OtolLineageTaxon | null {
  * OTOL taxonomy lookup with full parent lineage (used to ground TaxonVisual).
  */
 export async function fetchOtolTaxonInfo(
-  ottId: number,
+  ottId: number
 ): Promise<OtolTaxonInfo | null> {
   let response: Response;
   try {
@@ -231,11 +240,14 @@ export async function fetchOtolTaxonInfo(
   const lineageRaw = Array.isArray(json.lineage) ? json.lineage : [];
   const lineage = lineageRaw
     .map(asLineageTaxon)
-    .filter((row): row is OtolLineageTaxon => row != null);
+    .filter((row): row is OtolLineageTaxon => {
+      return row != null;
+    });
 
   return {
     name,
-    uniqueName: typeof json.unique_name === 'string' ? json.unique_name.trim() : null,
+    uniqueName:
+      typeof json.unique_name === 'string' ? json.unique_name.trim() : null,
     rank: typeof json.rank === 'string' ? json.rank.trim() : null,
     ottId: resolvedOttId,
     lineage,
@@ -244,7 +256,12 @@ export async function fetchOtolTaxonInfo(
 
 /** Leaf → root names for prompts / domain gates (includes the query taxon). */
 export function lineageNamesForTaxon(info: OtolTaxonInfo): string[] {
-  return [info.name, ...info.lineage.map((row) => row.name)];
+  return [
+    info.name,
+    ...info.lineage.map((row) => {
+      return row.name;
+    }),
+  ];
 }
 
 /** Compact path string, e.g. `Rhodelphis marinus › Rhodelphis › … › Eukaryota`. */
@@ -285,7 +302,7 @@ export type OtolNameMatch = {
  */
 export async function fetchOtolNameMatches(
   query: string,
-  limit = 10,
+  limit = 10
 ): Promise<OtolNameMatch[]> {
   let response: Response;
 
@@ -333,6 +350,8 @@ export async function fetchOtolNameMatches(
         higher: row.is_higher === true,
       };
     })
-    .filter((match): match is OtolNameMatch => Boolean(match?.name))
+    .filter((match): match is OtolNameMatch => {
+      return Boolean(match?.name);
+    })
     .slice(0, limit);
 }

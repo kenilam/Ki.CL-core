@@ -28,41 +28,57 @@ export function buildTextProviders(prompt: string): ProviderAttempt<string>[] {
     {
       name: 'openai:gpt-4o-mini',
       isConfigured: isOpenAiTextConfigured,
-      run: () => generateDescriptionOpenAi(prompt),
+      run: () => {
+        return generateDescriptionOpenAi(prompt);
+      },
     },
     {
       name: `groq:${groqModel}`,
       isConfigured: isGroqTextConfigured,
-      run: () => generateDescriptionGroq(prompt),
+      run: () => {
+        return generateDescriptionGroq(prompt);
+      },
     },
-    ...resolveGeminiTextModels().map((model) => ({
-      name: `gemini:${model}`,
-      isConfigured: isGeminiTextConfigured,
-      run: () => generateDescriptionGemini(prompt, model),
-    })),
+    ...resolveGeminiTextModels().map((model) => {
+      return {
+        name: `gemini:${model}`,
+        isConfigured: isGeminiTextConfigured,
+        run: () => {
+          return generateDescriptionGemini(prompt, model);
+        },
+      };
+    }),
   ];
 }
 
 /** Same chain for arbitrary system/user chat (specimen resolve, etc.). */
 export function buildTextChatProviders(
-  options: TextChatOptions,
+  options: TextChatOptions
 ): ProviderAttempt<string>[] {
   const groqModel = resolveGroqTextModel();
   return [
     {
       name: 'openai:gpt-4o-mini',
       isConfigured: isOpenAiTextConfigured,
-      run: () => chatOpenAi(options),
+      run: () => {
+        return chatOpenAi(options);
+      },
     },
     {
       name: `groq:${groqModel}`,
       isConfigured: isGroqTextConfigured,
-      run: () => chatGroq(options),
+      run: () => {
+        return chatGroq(options);
+      },
     },
-    ...resolveGeminiTextModels().map((model) => ({
-      name: `gemini:${model}`,
-      isConfigured: isGeminiTextConfigured,
-      run: () => chatGemini({ ...options, model }),
-    })),
+    ...resolveGeminiTextModels().map((model) => {
+      return {
+        name: `gemini:${model}`,
+        isConfigured: isGeminiTextConfigured,
+        run: () => {
+          return chatGemini({ ...options, model });
+        },
+      };
+    }),
   ];
 }

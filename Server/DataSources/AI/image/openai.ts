@@ -15,7 +15,7 @@ interface OpenAIImageResponse {
 }
 
 async function bufferFromOpenAiImage(
-  image: NonNullable<OpenAIImageResponse['data']>[number],
+  image: NonNullable<OpenAIImageResponse['data']>[number]
 ): Promise<Buffer> {
   if (image.b64_json) {
     return Buffer.from(image.b64_json, 'base64');
@@ -36,7 +36,10 @@ export function isOpenAiImageConfigured(): boolean {
   return Boolean(process.env.OPENAI_API_KEY?.trim());
 }
 
-export async function generateImageOpenAi(prompt: string, size = SIZE): Promise<Buffer> {
+export async function generateImageOpenAi(
+  prompt: string,
+  size = SIZE
+): Promise<Buffer> {
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) {
     throw new Error('OPENAI_API_KEY is not configured');
@@ -60,9 +63,10 @@ export async function generateImageOpenAi(prompt: string, size = SIZE): Promise<
   const payload = (await response.json()) as OpenAIImageResponse;
 
   if (!response.ok) {
-    const message = payload.error?.message
-      ?? payload.error?.code
-      ?? `OpenAI HTTP ${response.status}`;
+    const message =
+      payload.error?.message ??
+      payload.error?.code ??
+      `OpenAI HTTP ${response.status}`;
     throwIfProviderLimitError(message, PROVIDER);
     if (message.toLowerCase().includes('content_policy')) {
       throw new Error(`Content policy rejection: ${message}`);

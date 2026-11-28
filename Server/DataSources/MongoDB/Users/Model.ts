@@ -69,7 +69,7 @@ const UserSchema = new Schema<IUser>(
     collection: 'users',
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
-  },
+  }
 );
 
 /** This user's portfolio access rows. `portfoliosOf()` follows them to the pieces. */
@@ -90,4 +90,6 @@ UserSchema.pre('validate', async function () {
   }
 });
 
-export const Users = mongoose.models.Users as mongoose.Model<IUser> || mongoose.model<IUser>('Users', UserSchema);
+export const Users =
+  (mongoose.models.Users as mongoose.Model<IUser>) ||
+  mongoose.model<IUser>('Users', UserSchema);

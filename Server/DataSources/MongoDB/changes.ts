@@ -36,7 +36,11 @@ export function watchingChanges(): boolean {
 }
 
 function dispatch(change: ChangeStreamDocument): void {
-  if (!('fullDocument' in change) || !change.fullDocument || !('ns' in change)) {
+  if (
+    !('fullDocument' in change) ||
+    !change.fullDocument ||
+    !('ns' in change)
+  ) {
     return;
   }
 
@@ -58,13 +62,15 @@ function open(): void {
 
   try {
     const opened = db.watch(
-      [{
-        $match: {
-          operationType: { $in: ['insert', 'update', 'replace'] },
-          'ns.coll': { $in: [...listeners.keys()] },
+      [
+        {
+          $match: {
+            operationType: { $in: ['insert', 'update', 'replace'] },
+            'ns.coll': { $in: [...listeners.keys()] },
+          },
         },
-      }],
-      { fullDocument: 'updateLookup', ...(resumeAfter ? { resumeAfter } : {}) },
+      ],
+      { fullDocument: 'updateLookup', ...(resumeAfter ? { resumeAfter } : {}) }
     );
 
     // The first resume token comes with the stream's first answer from the server.
@@ -79,7 +85,9 @@ function open(): void {
     opened.on('error', (error: Error) => {
       console.error(`[Changes] stream closed: ${error.message}`);
       stream = null;
-      void opened.close().catch(() => undefined);
+      void opened.close().catch(() => {
+        return undefined;
+      });
       setTimeout(open, RETRY_MS);
     });
   } catch (error) {
@@ -97,6 +105,8 @@ export function watchChanges(): void {
 
 export async function stopWatchingChanges(): Promise<void> {
   stopped = true;
-  await stream?.close().catch(() => undefined);
+  await stream?.close().catch(() => {
+    return undefined;
+  });
   stream = null;
 }

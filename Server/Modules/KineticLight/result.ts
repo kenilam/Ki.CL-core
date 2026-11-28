@@ -21,7 +21,10 @@ export type LeanReading = Pick<
   | 'updatedAt'
 >;
 
-type LeanSong = Pick<IKineticLightReading, '_id' | 'createdAt' | 'source' | 'title'>;
+type LeanSong = Pick<
+  IKineticLightReading,
+  '_id' | 'createdAt' | 'source' | 'title'
+>;
 
 export type ReadingResult = ReturnType<typeof toResult>;
 

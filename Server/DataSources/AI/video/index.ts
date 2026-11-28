@@ -6,17 +6,21 @@ import {
   resolveGeminiVideoModel,
 } from './gemini.js';
 
-export function buildLoopProviders(options: LoopOptions): ProviderAttempt<GeneratedVideo>[] {
+export function buildLoopProviders(
+  options: LoopOptions
+): ProviderAttempt<GeneratedVideo>[] {
   const model = resolveGeminiVideoModel();
 
   return [
     {
       name: `gemini:${model}`,
       isConfigured: isGeminiVideoConfigured,
-      run: async () => ({
-        buffer: await generateLoopGemini(options, model),
-        generator: `gemini:${model}`,
-      }),
+      run: async () => {
+        return {
+          buffer: await generateLoopGemini(options, model),
+          generator: `gemini:${model}`,
+        };
+      },
     },
   ];
 }
