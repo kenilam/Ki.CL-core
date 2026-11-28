@@ -39,27 +39,27 @@ jwt.key:
 # Portfolio access: make portfolio.grant PIECE=moonshot EMAIL=someone@example.com
 # MONGODB_DATABASE=production picks the production database.
 portfolio.grant:
-	@npx tsx Server/Scripts/portfolioAccess.ts grant "$(PIECE)" "$(EMAIL)"
+	@npx tsx Server/scripts/portfolio-access.ts grant "$(PIECE)" "$(EMAIL)"
 
 portfolio.revoke:
-	@npx tsx Server/Scripts/portfolioAccess.ts revoke "$(PIECE)" "$(EMAIL)"
+	@npx tsx Server/scripts/portfolio-access.ts revoke "$(PIECE)" "$(EMAIL)"
 
 portfolio.list:
-	@npx tsx Server/Scripts/portfolioAccess.ts list "$(PIECE)"
+	@npx tsx Server/scripts/portfolio-access.ts list "$(PIECE)"
 
 # One naming for the database: snake_case plural collections and camelCase
 # fields. Safe to run again. MONGODB_DATABASE picks the database.
 mongo.naming:
-	@npx tsx Server/Scripts/naming.ts
+	@npx tsx Server/scripts/naming.ts
 
 # Kinetic Light songs: make kinetic-light.migrate brings every song to the
 # current shape, then make kinetic-light.examples IDS="<id> <id>" makes songs
 # examples every visitor can play. MONGODB_DATABASE picks the database.
 kinetic-light.migrate:
-	@npx tsx Server/Scripts/kineticLight.ts migrate
+	@npx tsx Server/scripts/kinetic-light.ts migrate
 
 kinetic-light.examples:
-	@npx tsx Server/Scripts/kineticLight.ts examples $(IDS)
+	@npx tsx Server/scripts/kinetic-light.ts examples $(IDS)
 
 # Swatch: make swatch.examples HEXES="#1D88BD #2B0A12" makes up to five ready
 # picked colours the examples every visitor sees first. MONGODB_DATABASE picks
@@ -81,5 +81,5 @@ swatch.resound:
 # Contact form: make contact.forget EMAIL=someone@example.com
 # Deletes every message kept under that address, for a deletion request.
 contact.forget:
-	@npx tsx Server/Scripts/contactMessages.ts forget "$(EMAIL)"
+	@npx tsx Server/scripts/contact-messages.ts forget "$(EMAIL)"
 

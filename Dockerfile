@@ -33,7 +33,7 @@ RUN yarn install --immutable
 
 COPY . .
 
-# `Server/Types/graphql.ts` is generated, not committed, so the server cannot
+# `Server/types/graphql.ts` is generated, not committed, so the server cannot
 # start without this having run.
 RUN yarn codegen
 

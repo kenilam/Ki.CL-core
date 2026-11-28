@@ -15,7 +15,7 @@ node_modules
 .cursor
 
 # Build output, regenerated during the image build.
-Server/Types/graphql.ts
+Server/types/graphql.ts
 
 *.log
 .DS_Store

@@ -11,33 +11,33 @@ import { WebSocketServer } from 'ws';
 import { useServer, type Extra } from 'graphql-ws/use/ws';
 import type { ConnectionInitMessage, ServerOptions } from 'graphql-ws';
 
-import { schema } from './Schema.js';
+import { schema } from './schema.js';
 import {
   createContext,
   createWsContext,
   type Context,
-} from './Context/index.js';
-import { corsMiddleware } from './Middleware/cors.js';
-import { securityHeaders } from './Middleware/securityHeaders.js';
-import { acceptLanguage } from './Middleware/acceptLanguage.js';
+} from './context/index.js';
+import { corsMiddleware } from './middleware/cors.js';
+import { securityHeaders } from './middleware/security-headers.js';
+import { acceptLanguage } from './middleware/accept-language.js';
 import {
   connectDatabase,
   mongoose,
   pingPrimary,
-} from './DataSources/MongoDB/index.js';
+} from './data-sources/mongodb/index.js';
 import {
   stopWatchingChanges,
   watchChanges,
-} from './DataSources/MongoDB/changes.js';
-import { runsRoute } from './DataSources/Google/Tasks/index.js';
-import { runImageAgentTask } from './Modules/ImageAgent/task.js';
-import { runKineticLightTask } from './Modules/KineticLight/task.js';
-import { runSwatchTask } from './Modules/Swatch/task.js';
-import { runTaxonVisualTask } from './Modules/TaxonVisual/task.js';
-import { loadTranslations } from 'server/DataSources/MongoDB/translationsCache.js';
-import { createGoogleStorageAssetHandler } from './DataSources/Google/Storage/assetHandler.js';
-import * as accessTokens from './Helpers/accessTokens.js';
-import { wsValidate } from './Helpers/websocket.js';
+} from './data-sources/mongodb/changes.js';
+import { runsRoute } from './data-sources/google/tasks/index.js';
+import { runImageAgentTask } from './modules/image-agent/task.js';
+import { runKineticLightTask } from './modules/kinetic-light/task.js';
+import { runSwatchTask } from './modules/swatch/task.js';
+import { runTaxonVisualTask } from './modules/taxon-visual/task.js';
+import { loadTranslations } from 'server/data-sources/mongodb/translations-cache.js';
+import { createGoogleStorageAssetHandler } from './data-sources/google/storage/asset-handler.js';
+import * as accessTokens from './helpers/access-tokens.js';
+import { wsValidate } from './helpers/websocket.js';
 
 const PORT = Number(process.env.PORT) || 3100;
 const GOOGLE_STORAGE_PROXY = process.env.GOOGLE_STORAGE_PROXY || '/assets';
@@ -183,7 +183,7 @@ async function start() {
     }),
   ] as const;
 
-  // Work that carries on after a request, called by Cloud Tasks (see DataSources/Google/Tasks).
+  // Work that carries on after a request, called by Cloud Tasks (see data-sources/google/tasks).
   app.use(
     '/internal/runs',
     runsRoute({
