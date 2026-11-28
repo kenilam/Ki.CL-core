@@ -12,17 +12,14 @@ const SCALAR_MAP_SERVER = {
 };
 
 const config: CodegenConfig = {
-  schema: '../Server/Modules/**/*.graphql',
+  schema: '../Server/modules/**/*.graphql',
   generates: {
     // Server-side resolver types
-    '../Server/Types/graphql.ts': {
-      plugins: [
-        'typescript',
-        'typescript-resolvers',
-      ],
+    '../Server/types/graphql.ts': {
+      plugins: ['typescript', 'typescript-resolvers'],
       config: {
         useIndexSignature: true,
-        contextType: 'server/Context/index.js#Context',
+        contextType: 'server/context/index.js#Context',
         scalars: SCALAR_MAP_SERVER,
       },
     },

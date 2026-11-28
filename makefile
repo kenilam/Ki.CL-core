@@ -39,47 +39,30 @@ jwt.key:
 # Portfolio access: make portfolio.grant PIECE=moonshot EMAIL=someone@example.com
 # MONGODB_DATABASE=production picks the production database.
 portfolio.grant:
-	@npx tsx Server/Scripts/portfolioAccess.ts grant "$(PIECE)" "$(EMAIL)"
+	@npx tsx Server/scripts/portfolio-access.ts grant "$(PIECE)" "$(EMAIL)"
 
 portfolio.revoke:
-	@npx tsx Server/Scripts/portfolioAccess.ts revoke "$(PIECE)" "$(EMAIL)"
+	@npx tsx Server/scripts/portfolio-access.ts revoke "$(PIECE)" "$(EMAIL)"
 
 portfolio.list:
-	@npx tsx Server/Scripts/portfolioAccess.ts list "$(PIECE)"
-
-# One naming for the database: snake_case plural collections and camelCase
-# fields. Safe to run again. MONGODB_DATABASE picks the database.
-mongo.naming:
-	@npx tsx Server/Scripts/naming.ts
+	@npx tsx Server/scripts/portfolio-access.ts list "$(PIECE)"
 
 # Kinetic Light songs: make kinetic-light.migrate brings every song to the
 # current shape, then make kinetic-light.examples IDS="<id> <id>" makes songs
 # examples every visitor can play. MONGODB_DATABASE picks the database.
 kinetic-light.migrate:
-	@npx tsx Server/Scripts/kineticLight.ts migrate
+	@npx tsx Server/scripts/kinetic-light.ts migrate
 
 kinetic-light.examples:
-	@npx tsx Server/Scripts/kineticLight.ts examples $(IDS)
-
-# Swatch: make swatch.examples HEXES="#1D88BD #2B0A12" makes up to five ready
-# picked colours the examples every visitor sees first. MONGODB_DATABASE picks
-# the database.
-swatch.examples:
-	@npx tsx Server/Scripts/swatch.ts examples $(foreach hex,$(HEXES),'$(hex)')
-
-# make swatch.refilm IDS="<id> <id>" makes those swatches' films again, with
-# their own sound; without IDS, every ready swatch. Each is one more paid film.
-swatch.refilm:
-	@npx tsx Server/Scripts/swatch.ts refilm $(IDS)
-
-# make swatch.resound IDS="<id> <id>" cleans those films' sound again with the
-# current settings, from Gemini's original, and keeps the picture. Nothing is
-# paid for. Films made before originals were kept have to be made again.
-swatch.resound:
-	@npx tsx Server/Scripts/swatch.ts resound $(IDS)
+	@npx tsx Server/scripts/kinetic-light.ts examples $(IDS)
 
 # Contact form: make contact.forget EMAIL=someone@example.com
 # Deletes every message kept under that address, for a deletion request.
 contact.forget:
-	@npx tsx Server/Scripts/contactMessages.ts forget "$(EMAIL)"
+	@npx tsx Server/scripts/contact-messages.ts forget "$(EMAIL)"
 
+# A record for a local gateway's registry: `make registry.local DIR=../Ki.CL-api/.registry-local`.
+registry.local:
+	@mkdir -p $(DIR)/services
+	@npx tsx Server/scripts/registry.ts record http://localhost:3110/api > $(DIR)/services/core.json
+	@echo "wrote $(DIR)/services/core.json"

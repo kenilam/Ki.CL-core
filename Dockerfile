@@ -9,11 +9,6 @@ FROM node:24-slim
 
 WORKDIR /src
 
-# Swatch re-encodes Gemini's films, which come out about three times too large.
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg \
-  && rm -rf /var/lib/apt/lists/*
-
 # Yarn 4 comes from the `packageManager` field rather than a bundled release.
 RUN corepack enable
 
@@ -33,7 +28,7 @@ RUN yarn install --immutable
 
 COPY . .
 
-# `Server/Types/graphql.ts` is generated, not committed, so the server cannot
+# `Server/types/graphql.ts` is generated, not committed, so the server cannot
 # start without this having run.
 RUN yarn codegen
 

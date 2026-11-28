@@ -20,13 +20,13 @@ This applies inside a feature too - e.g. `providers/image/foo.ts` must not `../.
 import { validate } from '../../Helpers/Validation/validate.js';
 import { TaxonVisualStatus } from '../../Types/graphql.js';
 import { adaptImagePromptForFlux } from '../../prompt.js';
-import { ProviderLimitError } from '../providerLimitError.js';
+import { ProviderLimitError } from '../provider-limit-error.js';
 
 // ✅
 import { validate } from 'server/Helpers/Validation/validate.js';
 import { TaxonVisualStatus } from 'server/Types/graphql.js';
 import { adaptImagePromptForFlux } from 'server/Modules/TaxonVisual/prompt.js';
-import { ProviderLimitError } from 'server/Modules/TaxonVisual/providerLimitError.js';
+import { ProviderLimitError } from 'server/modules/taxon-visual/provider-limit-error.js';
 import { TaxonVisualSchema } from './validation.js'; // same folder OK
 ```
 
