@@ -1,4 +1,4 @@
-import { storedTranslation } from 'server/data-sources/mongodb/translations-cache.js';
+import * as words from 'server/data-sources/i18n/words.js';
 import { SOURCE } from 'server/helpers/language.js';
 import { currentAcceptLanguages } from 'server/helpers/accept-language.js';
 import api from 'server/locales/en-US/api.json' with { type: 'json' };
@@ -44,7 +44,7 @@ function read(
   namespace: string,
   field: string
 ): string | undefined {
-  const stored = storedTranslation(acceptLanguage, namespace, field);
+  const stored = words.stored(acceptLanguage, namespace, field);
 
   if (stored !== undefined || acceptLanguage !== SOURCE) {
     return stored;

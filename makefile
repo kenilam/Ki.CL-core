@@ -47,11 +47,6 @@ portfolio.revoke:
 portfolio.list:
 	@npx tsx Server/scripts/portfolio-access.ts list "$(PIECE)"
 
-# One naming for the database: snake_case plural collections and camelCase
-# fields. Safe to run again. MONGODB_DATABASE picks the database.
-mongo.naming:
-	@npx tsx Server/scripts/naming.ts
-
 # Kinetic Light songs: make kinetic-light.migrate brings every song to the
 # current shape, then make kinetic-light.examples IDS="<id> <id>" makes songs
 # examples every visitor can play. MONGODB_DATABASE picks the database.

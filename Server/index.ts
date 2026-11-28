@@ -33,7 +33,7 @@ import { runsRoute } from './data-sources/google/tasks/index.js';
 import { runImageAgentTask } from './modules/image-agent/task.js';
 import { runKineticLightTask } from './modules/kinetic-light/task.js';
 import { runTaxonVisualTask } from './modules/taxon-visual/task.js';
-import { loadTranslations } from 'server/data-sources/mongodb/translations-cache.js';
+import * as words from 'server/data-sources/i18n/words.js';
 import { createGoogleStorageAssetHandler } from './data-sources/google/storage/asset-handler.js';
 import * as accessTokens from './helpers/access-tokens.js';
 import { wsValidate } from './helpers/websocket.js';
@@ -129,7 +129,7 @@ const server = new ApolloServer<Partial<Context>>({
 async function start() {
   await connectDatabase();
   // The server's own messages are read from memory, so the strings are loaded before it answers.
-  await loadTranslations();
+  await words.load();
   await server.start();
   // The modules have registered how their records become events by now.
   watchChanges();

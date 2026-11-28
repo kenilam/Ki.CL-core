@@ -1,14 +1,15 @@
 import type { Request, Response, NextFunction } from 'express';
-import {
-  acceptLanguages,
-  withAcceptLanguages,
-} from 'server/helpers/accept-language.js';
+
+import * as i18n from 'server/data-sources/i18n/index.js';
+import { withAcceptLanguages } from 'server/helpers/accept-language.js';
 
 // Mounted after express.json(): the body parser calls next() from a stream callback, which runs outside this context.
-export function acceptLanguage(
+export async function acceptLanguage(
   req: Request,
   res: Response,
   next: NextFunction
-): void {
-  withAcceptLanguages(acceptLanguages(req.headers['accept-language']), next);
+): Promise<void> {
+  const languages = await i18n.accepted(req.headers['accept-language']);
+
+  withAcceptLanguages(languages, next);
 }
