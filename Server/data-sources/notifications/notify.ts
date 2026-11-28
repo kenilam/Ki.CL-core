@@ -48,7 +48,6 @@ const LOOKS: Record<string, { level: Level; running: boolean }> = {
   agent_reply_running: RUNNING,
   agent_reply_text: { level: 'info', running: false },
   'api:kinetic_light_error': FAILED,
-  'api:swatch_error': FAILED,
   found_chords: RUNNING,
   found_notes: RUNNING,
   password_change_done: READY,
@@ -62,10 +61,6 @@ const LOOKS: Record<string, { level: Level; running: boolean }> = {
   progress_notes: RUNNING,
   ready_to_play: READY,
   status_running: RUNNING,
-  swatch_animating: RUNNING,
-  swatch_drawing: RUNNING,
-  swatch_naming: RUNNING,
-  swatch_ready: READY,
 };
 
 let topic: pubsub.Topic | undefined;

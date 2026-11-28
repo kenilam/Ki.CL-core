@@ -2,11 +2,10 @@ import { CloudTasksClient } from '@google-cloud/tasks';
 
 import { currentAcceptLanguages } from 'server/helpers/accept-language.js';
 
-export type Run = 'image-agent' | 'kinetic-light' | 'swatch' | 'taxon-visual';
+export type Run = 'image-agent' | 'kinetic-light' | 'taxon-visual';
 
 export type RunPayload = Record<string, unknown>;
 
-// Long enough for a swatch that draws twice and waits on a slow film.
 const DEADLINE_SECONDS = 900;
 
 let client: CloudTasksClient | null = null;
