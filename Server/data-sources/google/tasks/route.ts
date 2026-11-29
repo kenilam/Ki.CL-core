@@ -1,7 +1,7 @@
 import express, { type Request, type Response, type Router } from 'express';
 import { OAuth2Client } from 'google-auth-library';
 
-import { withAcceptLanguages } from 'server/helpers/accept-language.js';
+import { withAcceptLanguages } from '@/Server/helpers/accept-language.js';
 
 import type { Run, RunPayload } from './queue.js';
 

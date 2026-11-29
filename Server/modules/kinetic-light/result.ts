@@ -1,4 +1,4 @@
-import type { IKineticLightReading } from 'server/data-sources/mongodb/kinetic-light-readings/model.js';
+import type { IKineticLightReading } from '@/Server/data-sources/mongodb/kinetic-light-readings/model.js';
 
 export type LeanReading = Pick<
   IKineticLightReading,

@@ -14,9 +14,12 @@
  */
 import 'dotenv/config';
 import { Types } from 'mongoose';
-import { connectDatabase, mongoose } from 'server/data-sources/mongodb/index.js';
-import { KineticLightReadings } from 'server/data-sources/mongodb/kinetic-light-readings/model.js';
-import { KineticLightStatus } from 'server/types/graphql.js';
+import {
+  connectDatabase,
+  mongoose,
+} from '@/Server/data-sources/mongodb/index.js';
+import { KineticLightReadings } from '@/Server/data-sources/mongodb/kinetic-light-readings/model.js';
+import { KineticLightStatus } from '@/Server/types/graphql.js';
 
 const USAGE = 'Usage: kineticLight.ts migrate | examples <id> [<id> ...]';
 const EXTENSION = /\.[a-z0-9]+$/i;

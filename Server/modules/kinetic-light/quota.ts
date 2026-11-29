@@ -1,10 +1,10 @@
-import { KineticLightReadings } from 'server/data-sources/mongodb/kinetic-light-readings/model.js';
-import { TooManyRequests } from 'server/errors/index.js';
-import { translate } from 'server/helpers/translate.js';
+import { KineticLightReadings } from '@/Server/data-sources/mongodb/kinetic-light-readings/model.js';
+import { TooManyRequests } from '@/Server/errors/index.js';
+import { translate } from '@/Server/helpers/translate.js';
 import {
   KineticLightSource,
   KineticLightStatus,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;

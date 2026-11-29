@@ -1,7 +1,7 @@
 import {
   Mentorships,
   type IMentorship,
-} from 'server/data-sources/mongodb/mentorships/model.js';
+} from '@/Server/data-sources/mongodb/mentorships/model.js';
 import { fetchMentorProfile } from './profile.js';
 
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000;

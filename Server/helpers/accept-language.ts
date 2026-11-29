@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { SOURCE } from 'server/helpers/language.js';
+import { SOURCE } from '@/Server/helpers/language.js';
 
 const storage = new AsyncLocalStorage<string[]>();
 

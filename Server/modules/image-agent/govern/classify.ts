@@ -1,8 +1,8 @@
-import { translate } from 'server/helpers/translate.js';
-import { parseModelJson } from 'server/helpers/parse-model-json.js';
-import { runProviderFailover } from 'server/data-sources/ai/failover.js';
-import { buildTextChatProviders } from 'server/data-sources/ai/text/index.js';
-import { ImageAgentRejection } from 'server/types/graphql.js';
+import { translate } from '@/Server/helpers/translate.js';
+import { parseModelJson } from '@/Server/helpers/parse-model-json.js';
+import { runProviderFailover } from '@/Server/data-sources/ai/failover.js';
+import { buildTextChatProviders } from '@/Server/data-sources/ai/text/index.js';
+import { ImageAgentRejection } from '@/Server/types/graphql.js';
 
 export type ClassifierVerdict = {
   rejection: ImageAgentRejection | null;

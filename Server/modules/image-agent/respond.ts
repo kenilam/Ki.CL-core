@@ -4,14 +4,14 @@ import {
   ImageAgentJobs,
   ImageAgentJobStatus,
   ImageAgentStepKind,
-} from 'server/data-sources/mongodb/image-agent-jobs/model.js';
-import type { ImageAgentJobScore } from 'server/data-sources/mongodb/image-agent-score.js';
+} from '@/Server/data-sources/mongodb/image-agent-jobs/model.js';
+import type { ImageAgentJobScore } from '@/Server/data-sources/mongodb/image-agent-score.js';
 import {
   ImageAgentThreads,
   type ImageAgentThreadMessage,
-} from 'server/data-sources/mongodb/image-agent-threads/model.js';
-import { translate } from 'server/helpers/translate.js';
-import { ProviderLimitError } from 'server/data-sources/ai/provider-limit-error.js';
+} from '@/Server/data-sources/mongodb/image-agent-threads/model.js';
+import { translate } from '@/Server/helpers/translate.js';
+import { ProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
 import {
   ImageAgentExhaustion,
   ImageAgentMessageKind,
@@ -19,7 +19,7 @@ import {
   ImageAgentRole,
   ImageAgentThreadStatus,
   type ImageAgentStyle,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 import {
   clarify,
   otherChoice,

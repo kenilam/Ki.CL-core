@@ -1,12 +1,12 @@
 import {
   TreeOfLifeNodes,
   type ITreeOfLifeNode,
-} from 'server/data-sources/mongodb/tree-of-life/model.js';
+} from '@/Server/data-sources/mongodb/tree-of-life/model.js';
 import {
   argusonName,
   fetchOtolSubtreeResult,
   type ArgusonNode,
-} from 'server/data-sources/open-tree-of-life/index.js';
+} from '@/Server/data-sources/open-tree-of-life/index.js';
 
 /** Mongo's duplicate-key error code. */
 const DUPLICATE_KEY = 11000;

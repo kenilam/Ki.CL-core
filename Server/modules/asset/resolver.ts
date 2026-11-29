@@ -1,4 +1,4 @@
-import type { Context } from 'server/context/index.js';
+import type { Context } from '@/Server/context/index.js';
 
 const resolvers = {
   Query: {

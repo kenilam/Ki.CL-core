@@ -3,11 +3,11 @@ import * as v from 'valibot';
 import {
   runProviderFailover,
   UnusableReplyError,
-} from 'server/data-sources/ai/failover.js';
-import { parseModelList } from 'server/data-sources/ai/model-list.js';
-import { buildVisionProviders } from 'server/data-sources/ai/vision/index.js';
-import { parseModelJson } from 'server/helpers/parse-model-json.js';
-import type { KineticLightReading } from 'server/types/graphql.js';
+} from '@/Server/data-sources/ai/failover.js';
+import { parseModelList } from '@/Server/data-sources/ai/model-list.js';
+import { buildVisionProviders } from '@/Server/data-sources/ai/vision/index.js';
+import { parseModelJson } from '@/Server/helpers/parse-model-json.js';
+import type { KineticLightReading } from '@/Server/types/graphql.js';
 
 export type Chords = {
   title: string;

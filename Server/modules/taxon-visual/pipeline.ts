@@ -1,27 +1,27 @@
-import type { CreatedAsset } from 'server/data-sources/mongodb/assets/model.js';
-import { generateTaxonDescription } from 'server/modules/taxon-visual/generate-description.js';
+import type { CreatedAsset } from '@/Server/data-sources/mongodb/assets/model.js';
+import { generateTaxonDescription } from '@/Server/modules/taxon-visual/generate-description.js';
 import {
   generateTaxonImageBuffer,
   persistTaxonImage,
-} from 'server/modules/taxon-visual/generate-image.js';
-import { inferDomainFromLineage } from 'server/modules/taxon-visual/lineage-domain.js';
+} from '@/Server/modules/taxon-visual/generate-image.js';
+import { inferDomainFromLineage } from '@/Server/modules/taxon-visual/lineage-domain.js';
 import {
   buildTaxonDescriptionPrompt,
   buildTaxonVisualPromptFromSpecimen,
   tightenImagePrompt,
   type ResolvedSpecimen,
-} from 'server/modules/taxon-visual/prompt.js';
-import { resolveSpecimen } from 'server/modules/taxon-visual/resolve-specimen.js';
+} from '@/Server/modules/taxon-visual/prompt.js';
+import { resolveSpecimen } from '@/Server/modules/taxon-visual/resolve-specimen.js';
 import {
   scoreTaxonImage,
   unscored,
   type ImageScore,
-} from 'server/modules/taxon-visual/score-image.js';
+} from '@/Server/modules/taxon-visual/score-image.js';
 import {
   fetchOtolTaxonInfo,
   formatLineagePath,
   lineageNamesForTaxon,
-} from 'server/data-sources/open-tree-of-life/index.js';
+} from '@/Server/data-sources/open-tree-of-life/index.js';
 
 /** Initial generate + one vision-guided retry (matches learning agent budget). */
 const MAX_IMAGE_ATTEMPTS = 2;

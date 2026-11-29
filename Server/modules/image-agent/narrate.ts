@@ -1,6 +1,6 @@
-import type { ImageAgentStepKind } from 'server/data-sources/mongodb/image-agent-jobs/model.js';
-import { translate } from 'server/helpers/translate.js';
-import type { ImageAgentStyle } from 'server/types/graphql.js';
+import type { ImageAgentStepKind } from '@/Server/data-sources/mongodb/image-agent-jobs/model.js';
+import { translate } from '@/Server/helpers/translate.js';
+import type { ImageAgentStyle } from '@/Server/types/graphql.js';
 
 /** Longest subject that still reads as a phrase inside a sentence. */
 const MAX_SUBJECT = 60;

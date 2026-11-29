@@ -3,7 +3,7 @@ import * as v from 'valibot';
 import type {
   MentorshipQuote,
   MentorshipSession,
-} from 'server/data-sources/mongodb/mentorships/model.js';
+} from '@/Server/data-sources/mongodb/mentorships/model.js';
 
 const PAGE = 'https://adplist.org/mentors';
 

@@ -1,9 +1,9 @@
 import {
   Assets,
   type IAsset,
-} from 'server/data-sources/mongodb/assets/model.js';
-import { ImageAgentThreads } from 'server/data-sources/mongodb/image-agent-threads/model.js';
-import { ImageAgentMessageKind } from 'server/types/graphql.js';
+} from '@/Server/data-sources/mongodb/assets/model.js';
+import { ImageAgentThreads } from '@/Server/data-sources/mongodb/image-agent-threads/model.js';
+import { ImageAgentMessageKind } from '@/Server/types/graphql.js';
 
 /**
  * The best-scored pictures from every conversation, highest first. Pictures

@@ -1,7 +1,7 @@
 import {
   TaxonVisualExhaustion,
   TaxonVisualStatus,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 import type { TaxonVisualResult, TaxonVisualScoreResult } from './types.js';
 
 export /** Whether an error message is about quota rather than a fault. `studio budget` is in older stored errors. */

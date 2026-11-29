@@ -1,6 +1,6 @@
 import { Schema } from 'mongoose';
 
-import type { ImageAgentScore } from 'server/types/graphql.js';
+import type { ImageAgentScore } from '@/Server/types/graphql.js';
 
 export type ImageAgentJobScore = Omit<ImageAgentScore, '__typename'>;
 

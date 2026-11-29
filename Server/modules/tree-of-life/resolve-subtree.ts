@@ -1,16 +1,16 @@
-import type { Context } from 'server/context/index.js';
+import type { Context } from '@/Server/context/index.js';
 import {
   clearTreeOfLifeLoaders,
   type LeanTreeOfLifeNode,
-} from 'server/data-sources/mongodb/tree-of-life/loaders.js';
+} from '@/Server/data-sources/mongodb/tree-of-life/loaders.js';
 import {
   fetchOtolNodeLineage,
   fetchOtolSubtreeResult,
-} from 'server/data-sources/open-tree-of-life/index.js';
+} from '@/Server/data-sources/open-tree-of-life/index.js';
 import {
   persistArgusonTree,
   persistLineageSpine,
-} from 'server/data-sources/mongodb/tree-of-life/persist.js';
+} from '@/Server/data-sources/mongodb/tree-of-life/persist.js';
 import { ROOT_OTT_ID } from './validation.js';
 
 const ROOT_NODE_ID = `ott${ROOT_OTT_ID}`;

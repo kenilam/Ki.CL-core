@@ -2,8 +2,8 @@ import {
   notify,
   notifyWatchers,
   text,
-} from 'server/data-sources/notifications/notify.js';
-import { TaxonVisualStatus } from 'server/types/graphql.js';
+} from '@/Server/data-sources/notifications/notify.js';
+import { TaxonVisualStatus } from '@/Server/types/graphql.js';
 import { TreeOfLifeNodes } from './model.js';
 
 const PLATES = TreeOfLifeNodes.collection.collectionName;

@@ -6,13 +6,13 @@ import {
   runLater,
   runsQueued,
   type RunPayload,
-} from 'server/data-sources/google/tasks/index.js';
+} from '@/Server/data-sources/google/tasks/index.js';
 import {
   deleteObject,
   downloadObject,
   PRIVATE_PREFIX,
   uploadBuffer,
-} from 'server/data-sources/google/storage/index.js';
+} from '@/Server/data-sources/google/storage/index.js';
 import { failReading, runReading } from './run.js';
 
 const SHEETS = `${PRIVATE_PREFIX}kinetic-light/`;

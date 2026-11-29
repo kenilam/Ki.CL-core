@@ -3,11 +3,11 @@ import { PubSub } from 'graphql-subscriptions';
 import {
   onChange,
   watchingChanges,
-} from 'server/data-sources/mongodb/changes.js';
+} from '@/Server/data-sources/mongodb/changes.js';
 import {
   TreeOfLifeNodes,
   type ITreeOfLifeNode,
-} from 'server/data-sources/mongodb/tree-of-life/model.js';
+} from '@/Server/data-sources/mongodb/tree-of-life/model.js';
 import { toResult } from './result.js';
 import type { TaxonVisualResult } from './types.js';
 

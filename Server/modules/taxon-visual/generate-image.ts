@@ -1,21 +1,21 @@
 import { createHash } from 'node:crypto';
 
-import { Storage } from 'server/data-sources/google/index.js';
+import { Storage } from '@/Server/data-sources/google/index.js';
 import {
   imageContentType,
   imageExtension,
-} from 'server/helpers/image-format.js';
+} from '@/Server/helpers/image-format.js';
 import {
   Assets,
   type CreatedAsset,
-} from 'server/data-sources/mongodb/assets/model.js';
+} from '@/Server/data-sources/mongodb/assets/model.js';
 import { adaptImagePromptForFlux, type ResolvedSpecimen } from './prompt.js';
-import { runProviderFailover } from 'server/data-sources/ai/failover.js';
+import { runProviderFailover } from '@/Server/data-sources/ai/failover.js';
 import {
   buildImageProviders,
   type BuildImageProviderOptions,
-} from 'server/data-sources/ai/image/index.js';
-import type { GeneratedImage } from 'server/data-sources/ai/image/types.js';
+} from '@/Server/data-sources/ai/image/index.js';
+import type { GeneratedImage } from '@/Server/data-sources/ai/image/types.js';
 
 /**
  * Every render of one taxon shares this prefix; the digest after it is what

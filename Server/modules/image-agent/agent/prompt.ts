@@ -1,4 +1,4 @@
-import { ImageAgentStyle } from 'server/types/graphql.js';
+import { ImageAgentStyle } from '@/Server/types/graphql.js';
 
 const MARK_OPEN = '<<<REQUEST>>>';
 const MARK_CLOSE = '<<<END>>>';

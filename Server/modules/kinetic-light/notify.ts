@@ -1,6 +1,9 @@
-import { KineticLightReadings } from 'server/data-sources/mongodb/kinetic-light-readings/model.js';
-import { notify, text } from 'server/data-sources/notifications/notify.js';
-import { KineticLightStage, KineticLightStatus } from 'server/types/graphql.js';
+import { KineticLightReadings } from '@/Server/data-sources/mongodb/kinetic-light-readings/model.js';
+import { notify, text } from '@/Server/data-sources/notifications/notify.js';
+import {
+  KineticLightStage,
+  KineticLightStatus,
+} from '@/Server/types/graphql.js';
 import type { ReadingResult } from './result.js';
 
 const READINGS = KineticLightReadings.collection.collectionName;

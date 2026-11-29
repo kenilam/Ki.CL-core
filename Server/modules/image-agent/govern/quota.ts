@@ -1,12 +1,12 @@
-import { ImageAgentJobs } from 'server/data-sources/mongodb/image-agent-jobs/model.js';
-import { ImageAgentThreads } from 'server/data-sources/mongodb/image-agent-threads/model.js';
-import { TooManyRequests } from 'server/errors/index.js';
-import { translate } from 'server/helpers/translate.js';
+import { ImageAgentJobs } from '@/Server/data-sources/mongodb/image-agent-jobs/model.js';
+import { ImageAgentThreads } from '@/Server/data-sources/mongodb/image-agent-threads/model.js';
+import { TooManyRequests } from '@/Server/errors/index.js';
+import { translate } from '@/Server/helpers/translate.js';
 import {
   ImageAgentRole,
   ImageAgentThreadStatus,
   type ImageAgentAllowance,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;

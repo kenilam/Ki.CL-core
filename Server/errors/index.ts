@@ -1,5 +1,5 @@
 import { GraphQLError } from 'graphql';
-import { translate } from 'server/helpers/translate.js';
+import { translate } from '@/Server/helpers/translate.js';
 
 /*
  * Each factory takes the message as it should be read, already translated.

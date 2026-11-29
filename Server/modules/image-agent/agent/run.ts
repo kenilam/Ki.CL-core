@@ -1,10 +1,10 @@
-import { ImageAgentStepKind } from 'server/data-sources/mongodb/image-agent-jobs/model.js';
-import type { ImageAgentJobScore } from 'server/data-sources/mongodb/image-agent-score.js';
-import { runProviderFailover } from 'server/data-sources/ai/failover.js';
-import { buildImageProviders } from 'server/data-sources/ai/image/index.js';
-import type { GeneratedImage } from 'server/data-sources/ai/image/types.js';
-import type { ImageAgentStyle } from 'server/types/graphql.js';
-import type { CreatedAsset } from 'server/data-sources/mongodb/assets/model.js';
+import { ImageAgentStepKind } from '@/Server/data-sources/mongodb/image-agent-jobs/model.js';
+import type { ImageAgentJobScore } from '@/Server/data-sources/mongodb/image-agent-score.js';
+import { runProviderFailover } from '@/Server/data-sources/ai/failover.js';
+import { buildImageProviders } from '@/Server/data-sources/ai/image/index.js';
+import type { GeneratedImage } from '@/Server/data-sources/ai/image/types.js';
+import type { ImageAgentStyle } from '@/Server/types/graphql.js';
+import type { CreatedAsset } from '@/Server/data-sources/mongodb/assets/model.js';
 import { persistImage } from './persist.js';
 import { refinePrompt, retryPrompt } from './refine-prompt.js';
 import { scoreImage } from './score-image.js';

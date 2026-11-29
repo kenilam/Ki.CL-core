@@ -4,8 +4,11 @@ import {
   KineticLightFailure,
   KineticLightReadings,
   type IKineticLightReading,
-} from 'server/data-sources/mongodb/kinetic-light-readings/model.js';
-import { KineticLightStage, KineticLightStatus } from 'server/types/graphql.js';
+} from '@/Server/data-sources/mongodb/kinetic-light-readings/model.js';
+import {
+  KineticLightStage,
+  KineticLightStatus,
+} from '@/Server/types/graphql.js';
 import { notifyReading } from './notify.js';
 import { readNotes, type Sheet } from './omr.js';
 import { publishReadingUpdated } from './pubsub.js';

@@ -1,9 +1,9 @@
 import type { ExpressContextFunctionArgument } from '@as-integrations/express5';
 import type { IncomingMessage } from 'node:http';
-import { createAssetLoaders } from 'server/data-sources/mongodb/assets/loaders.js';
-import { createTreeOfLifeLoaders } from 'server/data-sources/mongodb/tree-of-life/loaders.js';
-import * as accessTokens from 'server/helpers/access-tokens.js';
-import { wsAccessToken } from 'server/helpers/websocket.js';
+import { createAssetLoaders } from '@/Server/data-sources/mongodb/assets/loaders.js';
+import { createTreeOfLifeLoaders } from '@/Server/data-sources/mongodb/tree-of-life/loaders.js';
+import * as accessTokens from '@/Server/helpers/access-tokens.js';
+import { wsAccessToken } from '@/Server/helpers/websocket.js';
 
 export interface Context {
   /** The visitor's userGUID, from the access token the gateway verified. */

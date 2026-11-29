@@ -1,4 +1,4 @@
-import { translate } from 'server/helpers/translate.js';
+import { translate } from '@/Server/helpers/translate.js';
 
 const OTOL_SUBTREE_URL =
   'https://api.opentreeoflife.org/v3/tree_of_life/subtree';

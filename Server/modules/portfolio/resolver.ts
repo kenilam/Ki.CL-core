@@ -1,5 +1,5 @@
-import { portfoliosOf } from 'server/data-sources/mongodb/portfolio-relations.js';
-import type { Context } from 'server/context/index.js';
+import { portfoliosOf } from '@/Server/data-sources/mongodb/portfolio-relations.js';
+import type { Context } from '@/Server/context/index.js';
 
 const resolvers = {
   Query: {

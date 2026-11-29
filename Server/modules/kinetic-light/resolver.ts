@@ -1,23 +1,23 @@
 import { withFilter } from 'graphql-subscriptions';
 import { mongo, Types } from 'mongoose';
 
-import type { Context } from 'server/context/index.js';
-import { KineticLightReadings } from 'server/data-sources/mongodb/kinetic-light-readings/model.js';
+import type { Context } from '@/Server/context/index.js';
+import { KineticLightReadings } from '@/Server/data-sources/mongodb/kinetic-light-readings/model.js';
 import {
   BadUserInput,
   NotFound,
   TooManyRequests,
   Unauthenticated,
   Unavailable,
-} from 'server/errors/index.js';
-import { translate } from 'server/helpers/translate.js';
-import { startingWith } from 'server/helpers/starting-with.js';
-import { validate } from 'server/helpers/validation/validate.js';
+} from '@/Server/errors/index.js';
+import { translate } from '@/Server/helpers/translate.js';
+import { startingWith } from '@/Server/helpers/starting-with.js';
+import { validate } from '@/Server/helpers/validation/validate.js';
 import {
   KineticLightSource,
   KineticLightStage,
   KineticLightStatus,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 import { arrange } from './arrange.js';
 import { notifyReading } from './notify.js';
 import { KINETIC_LIGHT_READING_UPDATED, kineticLightPubSub } from './pubsub.js';

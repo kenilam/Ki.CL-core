@@ -1,6 +1,6 @@
-import { throwIfProviderLimitError } from 'server/data-sources/ai/provider-limit-error.js';
-import { parseModelList } from 'server/data-sources/ai/model-list.js';
-import type { GeminiResponse } from 'server/data-sources/ai/types.js';
+import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
+import { parseModelList } from '@/Server/data-sources/ai/model-list.js';
+import type { GeminiResponse } from '@/Server/data-sources/ai/types.js';
 import type { VisionChatOptions } from './types.js';
 
 /**

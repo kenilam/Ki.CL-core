@@ -1,6 +1,6 @@
-import { translate } from 'server/helpers/translate.js';
-import { throwIfProviderLimitError } from 'server/data-sources/ai/provider-limit-error.js';
-import { ImageAgentRejection } from 'server/types/graphql.js';
+import { translate } from '@/Server/helpers/translate.js';
+import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
+import { ImageAgentRejection } from '@/Server/types/graphql.js';
 
 const OPENAI_MODERATION_URL = 'https://api.openai.com/v1/moderations';
 const MODEL = 'omni-moderation-latest';

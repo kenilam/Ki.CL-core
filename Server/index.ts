@@ -33,7 +33,7 @@ import { runsRoute } from './data-sources/google/tasks/index.js';
 import { runImageAgentTask } from './modules/image-agent/task.js';
 import { runKineticLightTask } from './modules/kinetic-light/task.js';
 import { runTaxonVisualTask } from './modules/taxon-visual/task.js';
-import * as words from 'server/data-sources/i18n/words.js';
+import * as words from '@/Server/data-sources/i18n/words.js';
 import { createGoogleStorageAssetHandler } from './data-sources/google/storage/asset-handler.js';
 import * as accounts from './data-sources/accounts/deleted.js';
 import { wsValidate } from './helpers/websocket.js';

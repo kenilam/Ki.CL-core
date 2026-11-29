@@ -7,8 +7,11 @@
  *   npx tsx Server/scripts/contact-messages.ts forget someone@example.com
  */
 import 'dotenv/config';
-import { connectDatabase, mongoose } from 'server/data-sources/mongodb/index.js';
-import { ContactMessages } from 'server/data-sources/mongodb/contact-messages/model.js';
+import {
+  connectDatabase,
+  mongoose,
+} from '@/Server/data-sources/mongodb/index.js';
+import { ContactMessages } from '@/Server/data-sources/mongodb/contact-messages/model.js';
 
 const USAGE = 'Usage: contactMessages.ts forget <email>';
 

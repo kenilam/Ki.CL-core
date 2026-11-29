@@ -4,14 +4,14 @@ import {
   ImageAgentJobs,
   ImageAgentJobStatus,
   ImageAgentStepKind,
-} from 'server/data-sources/mongodb/image-agent-jobs/model.js';
-import { ImageAgentThreads } from 'server/data-sources/mongodb/image-agent-threads/model.js';
-import { translate } from 'server/helpers/translate.js';
+} from '@/Server/data-sources/mongodb/image-agent-jobs/model.js';
+import { ImageAgentThreads } from '@/Server/data-sources/mongodb/image-agent-threads/model.js';
+import { translate } from '@/Server/helpers/translate.js';
 import {
   ImageAgentMessageKind,
   ImageAgentRole,
   ImageAgentThreadStatus,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 import { notifyThread } from './notify.js';
 import { publishImageAgentThreadUpdated } from './pubsub.js';
 import { toResult, type LeanImageAgentThread } from './types.js';

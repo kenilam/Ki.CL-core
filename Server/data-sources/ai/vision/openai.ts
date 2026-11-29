@@ -1,5 +1,5 @@
-import { throwIfProviderLimitError } from 'server/data-sources/ai/provider-limit-error.js';
-import type { OpenAIChatResponse } from 'server/data-sources/ai/types.js';
+import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
+import type { OpenAIChatResponse } from '@/Server/data-sources/ai/types.js';
 import type { VisionChatOptions } from './types.js';
 
 const OPENAI_CHAT_URL = 'https://api.openai.com/v1/chat/completions';

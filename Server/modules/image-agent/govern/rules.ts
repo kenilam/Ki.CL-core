@@ -1,5 +1,5 @@
-import { translate } from 'server/helpers/translate.js';
-import { ImageAgentRejection } from 'server/types/graphql.js';
+import { translate } from '@/Server/helpers/translate.js';
+import { ImageAgentRejection } from '@/Server/types/graphql.js';
 
 export type RuleVerdict = {
   rejection: ImageAgentRejection;

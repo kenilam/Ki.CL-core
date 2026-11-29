@@ -1,4 +1,4 @@
-import type { ProviderAttempt } from 'server/data-sources/ai/failover.js';
+import type { ProviderAttempt } from '@/Server/data-sources/ai/failover.js';
 import type { GeneratedImage } from './types.js';
 import {
   generateImageCloudflare,

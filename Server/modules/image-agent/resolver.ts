@@ -1,21 +1,21 @@
 import { withFilter } from 'graphql-subscriptions';
 import { Types } from 'mongoose';
 
-import type { Context } from 'server/context/index.js';
-import { ImageAgentThreads } from 'server/data-sources/mongodb/image-agent-threads/model.js';
+import type { Context } from '@/Server/context/index.js';
+import { ImageAgentThreads } from '@/Server/data-sources/mongodb/image-agent-threads/model.js';
 import {
   BadUserInput,
   NotFound,
   Unauthenticated,
-} from 'server/errors/index.js';
-import { translate } from 'server/helpers/translate.js';
-import { startingWith } from 'server/helpers/starting-with.js';
-import { validate } from 'server/helpers/validation/validate.js';
+} from '@/Server/errors/index.js';
+import { translate } from '@/Server/helpers/translate.js';
+import { startingWith } from '@/Server/helpers/starting-with.js';
+import { validate } from '@/Server/helpers/validation/validate.js';
 import {
   ImageAgentMessageKind,
   ImageAgentRole,
   ImageAgentThreadStatus,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 import {
   allowanceFor,
   assertWithinQuota,

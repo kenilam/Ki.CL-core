@@ -1,4 +1,4 @@
-import { throwIfProviderLimitError } from 'server/data-sources/ai/provider-limit-error.js';
+import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
 
 const MODEL = '@cf/black-forest-labs/flux-1-schnell';
 /** Schnell max is 8 - use the ceiling; 4 was too soft for taxon fidelity. */

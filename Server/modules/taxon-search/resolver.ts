@@ -1,10 +1,10 @@
-import { validate } from 'server/helpers/validation/validate.js';
-import { TreeOfLifeNodes } from 'server/data-sources/mongodb/tree-of-life/model.js';
-import { fetchOtolNameMatches } from 'server/data-sources/open-tree-of-life/index.js';
+import { validate } from '@/Server/helpers/validation/validate.js';
+import { TreeOfLifeNodes } from '@/Server/data-sources/mongodb/tree-of-life/model.js';
+import { fetchOtolNameMatches } from '@/Server/data-sources/open-tree-of-life/index.js';
 import {
   TaxonSearchSource,
   type TaxonSearchResult,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 import { TaxonSearchSchema } from './validation.js';
 
 /**

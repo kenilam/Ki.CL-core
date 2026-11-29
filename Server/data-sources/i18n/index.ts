@@ -2,7 +2,7 @@ import type { IncomingHttpHeaders } from 'node:http';
 
 import { GoogleAuth } from 'google-auth-library';
 
-import { SOURCE } from 'server/helpers/language.js';
+import { SOURCE } from '@/Server/helpers/language.js';
 
 const TTL_MS = 60_000;
 const TIMEOUT_MS = 3_000;

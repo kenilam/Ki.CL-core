@@ -1,6 +1,6 @@
-import { runProviderFailover } from 'server/data-sources/ai/failover.js';
-import { buildTextChatProviders } from 'server/data-sources/ai/text/index.js';
-import type { ImageAgentStyle } from 'server/types/graphql.js';
+import { runProviderFailover } from '@/Server/data-sources/ai/failover.js';
+import { buildTextChatProviders } from '@/Server/data-sources/ai/text/index.js';
+import type { ImageAgentStyle } from '@/Server/types/graphql.js';
 import { buildRefinePrompt, buildRetryPrompt } from './prompt.js';
 
 const MAX_TOKENS = 320;

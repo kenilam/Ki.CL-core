@@ -7,11 +7,11 @@ import type {
   ImageAgentRole,
   ImageAgentStyle,
   ImageAgentThreadStatus,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 import {
   ImageAgentScoreSchema,
   type ImageAgentJobScore,
-} from 'server/data-sources/mongodb/image-agent-score.js';
+} from '@/Server/data-sources/mongodb/image-agent-score.js';
 
 export type ImageAgentThreadMessage = {
   id: string;

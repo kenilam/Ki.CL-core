@@ -1,4 +1,4 @@
-import { throwIfProviderLimitError } from 'server/data-sources/ai/provider-limit-error.js';
+import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
 
 // The free endpoint takes the prompt in the URL.
 const MAX_PROMPT = 900;

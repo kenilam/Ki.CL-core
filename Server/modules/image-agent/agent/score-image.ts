@@ -1,9 +1,9 @@
-import type { ImageAgentJobScore } from 'server/data-sources/mongodb/image-agent-score.js';
-import { parseModelJson } from 'server/helpers/parse-model-json.js';
-import { imageContentType } from 'server/helpers/image-format.js';
-import { runProviderFailover } from 'server/data-sources/ai/failover.js';
-import { buildVisionProviders } from 'server/data-sources/ai/vision/index.js';
-import type { ImageAgentStyle } from 'server/types/graphql.js';
+import type { ImageAgentJobScore } from '@/Server/data-sources/mongodb/image-agent-score.js';
+import { parseModelJson } from '@/Server/helpers/parse-model-json.js';
+import { imageContentType } from '@/Server/helpers/image-format.js';
+import { runProviderFailover } from '@/Server/data-sources/ai/failover.js';
+import { buildVisionProviders } from '@/Server/data-sources/ai/vision/index.js';
+import type { ImageAgentStyle } from '@/Server/types/graphql.js';
 import { buildScoreSystemPrompt, buildScoreUserPrompt } from './prompt.js';
 
 function parseScore(raw: string): ImageAgentJobScore | null {
