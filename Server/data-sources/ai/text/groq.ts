@@ -1,4 +1,5 @@
 import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
+import * as environment from '@/Server/environment.js';
 import type {
   OpenAIChatResponse,
   TextChatOptions,
@@ -18,24 +19,20 @@ const isReasoningModel = (model: string) => {
 };
 
 /*
- * No default: Groq retires models, and a retired default made every call
- * fail and retry before moving on. Name one in GROQ_TEXT_MODEL to use Groq.
+ * The model has no default: Groq retires models, and a retired default made
+ * every call fail and retry before moving on.
  */
-export function resolveGroqTextModel(): string {
-  return process.env.GROQ_TEXT_MODEL?.trim() ?? '';
-}
-
 export function isGroqTextConfigured(): boolean {
-  return Boolean(process.env.GROQ_API_KEY?.trim() && resolveGroqTextModel());
+  return Boolean(environment.GROQ_API_KEY && environment.GROQ_TEXT_MODEL);
 }
 
 export async function chatGroq(options: TextChatOptions): Promise<string> {
-  const apiKey = process.env.GROQ_API_KEY?.trim();
-  if (!apiKey) {
-    throw new Error('GROQ_API_KEY is not configured');
+  const apiKey = environment.GROQ_API_KEY;
+  const model = environment.GROQ_TEXT_MODEL;
+  if (!apiKey || !model) {
+    throw new Error('GROQ_API_KEY or GROQ_TEXT_MODEL is not configured');
   }
 
-  const model = resolveGroqTextModel();
   const reasoning = isReasoningModel(model);
 
   const response = await fetch(GROQ_CHAT_URL, {

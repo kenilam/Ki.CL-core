@@ -1,5 +1,5 @@
 import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
-import { parseModelList } from '@/Server/data-sources/ai/model-list.js';
+import * as environment from '@/Server/environment.js';
 import type { GeminiResponse } from '@/Server/data-sources/ai/types.js';
 import type { VisionChatOptions } from './types.js';
 
@@ -7,22 +7,13 @@ import type { VisionChatOptions } from './types.js';
  * Google's multimodal models, quality → capacity, each with its own quota.
  * Same shape as the text chain, so a rate-limited model hands on to the next.
  */
-export const DEFAULT_GEMINI_VISION_MODELS = [
+export const GEMINI_VISION_MODELS = [
   'gemini-flash-latest',
   'gemini-flash-lite-latest',
-] as const;
-
-/** Env override: GEMINI_VISION_MODELS, else the defaults above. */
-export function resolveGeminiVisionModels(): string[] {
-  const fromList = parseModelList(process.env.GEMINI_VISION_MODELS);
-  if (fromList.length > 0) {
-    return fromList;
-  }
-  return [...DEFAULT_GEMINI_VISION_MODELS];
-}
+];
 
 export function isGeminiVisionConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY?.trim());
+  return Boolean(environment.GEMINI_API_KEY);
 }
 
 function textOf(payload: GeminiResponse): string {
@@ -88,7 +79,7 @@ async function readStream(
 export async function chatGeminiVision(
   options: VisionChatOptions & { model: string }
 ): Promise<string> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKey = environment.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error('GEMINI_API_KEY is not configured');
   }

@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import * as environment from '@/Server/environment.js';
 import express from 'express';
 import { createServer } from 'node:http';
 import { ApolloServer } from '@apollo/server';
@@ -38,8 +38,6 @@ import { createGoogleStorageAssetHandler } from './data-sources/google/storage/a
 import * as accounts from './data-sources/accounts/deleted.js';
 import { wsValidate } from './helpers/websocket.js';
 
-const PORT = Number(process.env.PORT) || 3100;
-const GOOGLE_STORAGE_PROXY = process.env.GOOGLE_STORAGE_PROXY || '/assets';
 const GRAPHQL_BODY_LIMIT = '12mb';
 
 const app = express();
@@ -90,7 +88,7 @@ httpServer.on('upgrade', (request, socket, head) => {
 
 const server = new ApolloServer<Partial<Context>>({
   schema,
-  introspection: process.env.GRAPHQL_INTROSPECTION === 'true',
+  introspection: environment.GRAPHQL_INTROSPECTION,
   includeStacktraceInErrorResponses: process.env.NODE_ENV === 'development',
   plugins: [
     ApolloServerPluginDrainHttpServer({ httpServer }),
@@ -106,7 +104,7 @@ const server = new ApolloServer<Partial<Context>>({
         };
       },
     },
-    process.env.APOLLO_PLAYGROUND === 'true'
+    environment.APOLLO_PLAYGROUND
       ? ApolloServerPluginLandingPageLocalDefault({ footer: true })
       : ApolloServerPluginLandingPageDisabled(),
   ],
@@ -130,16 +128,14 @@ async function start() {
   });
 
   // GCS assets - stream via service account (bucket is private; anonymous proxy 403s)
-  if (GOOGLE_STORAGE_PROXY) {
-    app.use(
-      GOOGLE_STORAGE_PROXY,
-      corsMiddleware,
-      createGoogleStorageAssetHandler()
-    );
-  }
+  app.use(
+    environment.GOOGLE_STORAGE_PROXY,
+    corsMiddleware,
+    createGoogleStorageAssetHandler()
+  );
 
   // Block GET on GraphQL paths when playground is disabled (production)
-  if (process.env.APOLLO_PLAYGROUND !== 'true') {
+  if (!environment.APOLLO_PLAYGROUND) {
     app.get('/graphql', (req, res) => {
       res.status(404).end();
     });
@@ -184,14 +180,14 @@ async function start() {
     res.status(404).end();
   });
 
-  httpServer.listen(PORT, () => {
-    console.log(`🚀 Server ready at http://localhost:${PORT}/api`);
-    console.log(`🔌 WebSocket ready at ws://localhost:${PORT}/api`);
+  httpServer.listen(environment.PORT, () => {
+    console.log(`🚀 Server ready on port ${environment.PORT}, at /api`);
+    console.log('🔌 WebSocket ready at /api');
     console.log(
-      `🎮 Playground: ${process.env.APOLLO_PLAYGROUND === 'true' ? `http://localhost:${PORT}/graphql` : 'disabled'}`
+      `🎮 Playground: ${environment.APOLLO_PLAYGROUND ? 'at /graphql' : 'disabled'}`
     );
     console.log(
-      `📊 Introspection: ${process.env.GRAPHQL_INTROSPECTION === 'true' ? 'enabled' : 'disabled'}`
+      `📊 Introspection: ${environment.GRAPHQL_INTROSPECTION ? 'enabled' : 'disabled'}`
     );
   });
 

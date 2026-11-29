@@ -11,7 +11,6 @@
  *   npx tsx Server/scripts/portfolio-access.ts list moonshot
  *   npx tsx Server/scripts/portfolio-access.ts remove moonshot
  */
-import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import {
   connectDatabase,

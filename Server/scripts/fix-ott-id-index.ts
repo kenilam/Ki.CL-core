@@ -4,8 +4,6 @@
  *
  * Run: npx tsx --tsconfig tsconfig.json Server/scripts/fix-ott-id-index.ts
  */
-import 'dotenv/config';
-
 import {
   connectDatabase,
   mongoose,

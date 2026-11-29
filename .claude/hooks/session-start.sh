@@ -44,14 +44,6 @@ yarn codegen
 log 'building Client'
 yarn workspace @ki-cl/client run build
 
-# Only the non-secret values. MONGODB_ATLAS_URI is never in the clone; without
-# it the server will not boot - see the cloud-session skill in the frontend
-# repo for the workaround.
-if [ ! -f .env ]; then
-  log 'writing .env'
-  printf 'NODE_ENV=development\nPORT=3100\nGRAPHQL_INTROSPECTION=true\nAPOLLO_PLAYGROUND=true\n' > .env
-fi
-
 if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
   {
     printf 'export NVM_DIR=%q\n' "$NVM_DIR"

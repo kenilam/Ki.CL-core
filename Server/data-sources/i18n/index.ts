@@ -3,11 +3,12 @@ import type { IncomingHttpHeaders } from 'node:http';
 import { GoogleAuth } from 'google-auth-library';
 
 import { SOURCE } from '@/Server/helpers/language.js';
+import * as environment from '@/Server/environment.js';
 
 const TTL_MS = 60_000;
 const TIMEOUT_MS = 3_000;
 const AUDIENCE = 'ki-cl-subgraphs';
-const I18N_URL = process.env.I18N_URL?.replace(/\/$/, '');
+const I18N_URL = environment.I18N_URL?.replace(/\/$/, '');
 
 type Asked = {
   acceptLanguage: string;

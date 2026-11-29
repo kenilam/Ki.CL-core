@@ -12,7 +12,6 @@
  * `createdAt`. `examples` takes songs off
  * their owner and keeps them for 99 years.
  */
-import 'dotenv/config';
 import { Types } from 'mongoose';
 import {
   connectDatabase,

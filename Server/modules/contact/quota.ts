@@ -4,15 +4,10 @@ import { translate } from '@/Server/helpers/translate.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function envNumber(name: string, fallback: number): number {
-  const value = Number(process.env[name]);
-  return Number.isFinite(value) && value >= 0 ? value : fallback;
-}
+/** How long a message is kept before Mongo removes it. */
+export const RETENTION_MS = 90 * DAY_MS;
 
-/** Days a message is kept before Mongo removes it. */
-export function retentionMs(): number {
-  return envNumber('CONTACT_RETENTION_DAYS', 90) * DAY_MS;
-}
+const DAILY_LIMIT = { perUser: 3, perEmail: 3, global: 50 };
 
 /**
  * Throws TOO_MANY_REQUESTS when no more messages may be sent today.
@@ -35,9 +30,9 @@ export async function assertWithinQuota(input: {
   ]);
 
   if (
-    fromSession >= envNumber('CONTACT_DAILY_LIMIT_PER_USER', 3) ||
-    toAddress >= envNumber('CONTACT_DAILY_LIMIT_PER_EMAIL', 3) ||
-    overall >= envNumber('CONTACT_DAILY_LIMIT_GLOBAL', 50)
+    fromSession >= DAILY_LIMIT.perUser ||
+    toAddress >= DAILY_LIMIT.perEmail ||
+    overall >= DAILY_LIMIT.global
   ) {
     throw TooManyRequests(translate('api', 'error_contact_limit'));
   }

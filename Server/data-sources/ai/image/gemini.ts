@@ -1,10 +1,10 @@
 import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
-import { parseModelList } from '@/Server/data-sources/ai/model-list.js';
+import * as environment from '@/Server/environment.js';
 
 /**
  * Paid last-resort image models. Each has its own quota in AI Studio.
  */
-export const DEFAULT_GEMINI_IMAGE_MODELS = ['gemini-2.5-flash-image'] as const;
+export const GEMINI_IMAGE_MODELS = ['gemini-2.5-flash-image'];
 
 interface GeminiPart {
   text?: string;
@@ -21,32 +21,12 @@ interface GeminiResponse {
   error?: { message?: string; status?: string; code?: number };
 }
 
-/** Env override: GEMINI_IMAGE_MODELS, else GEMINI_IMAGE_MODEL + defaults. */
-export function resolveGeminiImageModels(): string[] {
-  const fromList = parseModelList(process.env.GEMINI_IMAGE_MODELS);
-  if (fromList.length > 0) {
-    return fromList;
-  }
-
-  const preferred = process.env.GEMINI_IMAGE_MODEL?.trim();
-  if (!preferred) {
-    return [...DEFAULT_GEMINI_IMAGE_MODELS];
-  }
-
-  return [
-    preferred,
-    ...DEFAULT_GEMINI_IMAGE_MODELS.filter((model) => {
-      return model !== preferred;
-    }),
-  ];
-}
-
 /**
  * Paid last resort - Gemini Developer API image models have no free tier.
  * Only runs when GEMINI_API_KEY is set.
  */
 export function isGeminiImageConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY?.trim());
+  return Boolean(environment.GEMINI_API_KEY);
 }
 
 export async function generateImageGemini(
@@ -54,7 +34,7 @@ export async function generateImageGemini(
   model: string,
   imageConfig?: { aspectRatio?: string; imageSize?: string }
 ): Promise<Buffer> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKey = environment.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error('GEMINI_API_KEY is not configured');
   }

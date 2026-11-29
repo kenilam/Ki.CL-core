@@ -1,3 +1,4 @@
+import * as environment from '@/Server/environment.js';
 import { translate } from '@/Server/helpers/translate.js';
 import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
 import { ImageAgentRejection } from '@/Server/types/graphql.js';
@@ -34,7 +35,7 @@ const CATEGORY_REJECTION: Array<[RegExp, ImageAgentRejection]> = [
 ];
 
 export function isModerationConfigured(): boolean {
-  return Boolean(process.env.OPENAI_API_KEY?.trim());
+  return Boolean(environment.OPENAI_API_KEY);
 }
 
 /**
@@ -48,7 +49,7 @@ export function isModerationConfigured(): boolean {
 export async function moderatePrompt(
   prompt: string
 ): Promise<ModerationVerdict | null> {
-  const apiKey = process.env.OPENAI_API_KEY?.trim();
+  const apiKey = environment.OPENAI_API_KEY;
   if (!apiKey) {
     return null;
   }

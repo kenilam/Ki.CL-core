@@ -1,4 +1,5 @@
 import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
+import * as environment from '@/Server/environment.js';
 
 // The free endpoint takes the prompt in the URL.
 const MAX_PROMPT = 900;
@@ -26,17 +27,9 @@ interface PollinationsImageResponse {
   error?: { message?: string; code?: string };
 }
 
-/**
- * Flux is free (0 Pollen). Key optional - registered keys raise limits
- * and reduce watermark risk.
- */
-export function isPollinationsImageConfigured(): boolean {
-  // Always available as a free community failover (key optional).
-  return process.env.POLLINATIONS_IMAGE_ENABLED !== 'false';
-}
-
+/** Flux is free without a key. A registered key raises the limits and makes a watermark less likely. */
 function authHeaders(): Record<string, string> {
-  const apiKey = process.env.POLLINATIONS_API_KEY?.trim();
+  const apiKey = environment.POLLINATIONS_API_KEY;
   if (!apiKey) {
     return {};
   }

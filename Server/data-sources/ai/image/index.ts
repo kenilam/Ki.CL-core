@@ -6,14 +6,11 @@ import {
 } from './cloudflare.js';
 import {
   generateImageGemini,
+  GEMINI_IMAGE_MODELS,
   isGeminiImageConfigured,
-  resolveGeminiImageModels,
 } from './gemini.js';
 import { generateImageOpenAi, isOpenAiImageConfigured } from './openai.js';
-import {
-  generateImagePollinations,
-  isPollinationsImageConfigured,
-} from './pollinations.js';
+import { generateImagePollinations } from './pollinations.js';
 
 export type BuildImageProviderOptions = {
   openaiOnly?: boolean;
@@ -52,7 +49,9 @@ export function buildImageProviders(
     },
     {
       name: 'pollinations:flux',
-      isConfigured: isPollinationsImageConfigured,
+      isConfigured: () => {
+        return true;
+      },
       run: async () => {
         return {
           buffer: await generateImagePollinations(fluxPrompt),
@@ -60,7 +59,7 @@ export function buildImageProviders(
         };
       },
     },
-    ...resolveGeminiImageModels().map((model) => {
+    ...GEMINI_IMAGE_MODELS.map((model) => {
       return {
         name: `gemini:${model}`,
         isConfigured: isGeminiImageConfigured,
@@ -86,7 +85,7 @@ export function buildImageProviders(
 // Gemini draws 16:9 itself and OpenAI's widest is 3:2. Flux is left out: square only here, and short of photographic.
 export function buildWideImageProviders(
   prompt: string,
-  geminiModels = resolveGeminiImageModels()
+  geminiModels = GEMINI_IMAGE_MODELS
 ): ProviderAttempt<GeneratedImage>[] {
   return [
     ...geminiModels.map((model) => {

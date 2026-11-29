@@ -1,5 +1,5 @@
 import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
-import { parseModelList } from '@/Server/data-sources/ai/model-list.js';
+import * as environment from '@/Server/environment.js';
 import type {
   GeminiResponse,
   TextChatOptions,
@@ -9,40 +9,20 @@ import type {
  * Quality → capacity within Google (last org in the text pipeline).
  * Each model has its own RPM/TPM/RPD in AI Studio.
  */
-export const DEFAULT_GEMINI_TEXT_MODELS = [
+export const GEMINI_TEXT_MODELS = [
   'gemini-3.6-flash',
   'gemini-3.5-flash-lite',
   'gemini-3.1-flash-lite',
-] as const;
-
-/** Env override: GEMINI_TEXT_MODELS, else GEMINI_TEXT_MODEL + defaults. */
-export function resolveGeminiTextModels(): string[] {
-  const fromList = parseModelList(process.env.GEMINI_TEXT_MODELS);
-  if (fromList.length > 0) {
-    return fromList;
-  }
-
-  const preferred = process.env.GEMINI_TEXT_MODEL?.trim();
-  if (!preferred) {
-    return [...DEFAULT_GEMINI_TEXT_MODELS];
-  }
-
-  return [
-    preferred,
-    ...DEFAULT_GEMINI_TEXT_MODELS.filter((model) => {
-      return model !== preferred;
-    }),
-  ];
-}
+];
 
 export function isGeminiTextConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY?.trim());
+  return Boolean(environment.GEMINI_API_KEY);
 }
 
 export async function chatGemini(
   options: TextChatOptions & { model: string }
 ): Promise<string> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKey = environment.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error('GEMINI_API_KEY is not configured');
   }

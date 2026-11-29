@@ -1,5 +1,7 @@
 import * as pubsub from '@google-cloud/pubsub';
 
+import * as environment from '@/Server/environment.js';
+
 /**
  * Tells the notifications service (Ki.CL-notifications) that work moved on.
  * Each step is published to its Pub/Sub topic, and core never reads or
@@ -19,9 +21,6 @@ interface Words {
   title: NotificationText;
   message: NotificationText;
 }
-
-const TOPIC = process.env.NOTIFICATIONS_TOPIC;
-const LOCAL_URL = process.env.NOTIFICATIONS_URL;
 
 // Relative to each source's own root: Ki.CL decides where that is and resolves the link.
 const PATHS: Record<string, (id: string) => string> = {
@@ -71,15 +70,15 @@ export function text(
 
 async function send(notice: Record<string, unknown>): Promise<void> {
   try {
-    if (TOPIC) {
-      topic ??= new pubsub.PubSub().topic(TOPIC);
+    if (environment.NOTIFICATIONS_TOPIC) {
+      topic ??= new pubsub.PubSub().topic(environment.NOTIFICATIONS_TOPIC);
       await topic.publishMessage({ json: notice });
       return;
     }
 
     // Local work: the same request Pub/Sub would push, straight to a local service.
-    if (LOCAL_URL) {
-      await fetch(`${LOCAL_URL}/internal/notices`, {
+    if (environment.NOTIFICATIONS_URL) {
+      await fetch(`${environment.NOTIFICATIONS_URL}/internal/notices`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

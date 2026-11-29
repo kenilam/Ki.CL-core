@@ -2,6 +2,7 @@ import express, { type Request, type Response, type Router } from 'express';
 import { OAuth2Client } from 'google-auth-library';
 
 import { withAcceptLanguages } from '@/Server/helpers/accept-language.js';
+import * as environment from '@/Server/environment.js';
 
 import type { Run, RunPayload } from './queue.js';
 
@@ -13,8 +14,8 @@ const verifier = new OAuth2Client();
 
 // Only Cloud Tasks, signing as the runs service account, may start a run.
 async function fromQueue(req: Request): Promise<boolean> {
-  const url = process.env.API_RUNS_URL;
-  const email = process.env.API_RUNS_SERVICE_ACCOUNT;
+  const url = environment.API_RUNS_URL;
+  const email = environment.API_RUNS_SERVICE_ACCOUNT;
   const token = req.headers.authorization?.replace(/^Bearer /, '');
 
   if (!url || !email || !token) {

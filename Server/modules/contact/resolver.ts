@@ -3,24 +3,10 @@ import { validate } from '@/Server/helpers/validation/validate.js';
 import { ContactSchema } from './validation.js';
 import { ContactMessages } from '@/Server/data-sources/mongodb/contact-messages/model.js';
 import { Gmail } from '@/Server/data-sources/google/index.js';
-import { Unauthenticated, Unavailable } from '@/Server/errors/index.js';
+import { Unauthenticated } from '@/Server/errors/index.js';
 import type { Context } from '@/Server/context/index.js';
-import { assertWithinQuota, retentionMs } from './quota.js';
-import { translate } from '@/Server/helpers/translate.js';
-
-/** The inbox messages go to. Development has no mailer, so any name will do there. */
-function inbox(): string {
-  const address =
-    process.env.MAILER_CONTACT ||
-    process.env.MAILER_USER ||
-    (process.env.NODE_ENV === 'development' ? 'inbox' : undefined);
-
-  if (!address) {
-    throw Unavailable(translate('api', 'error_email_unavailable'));
-  }
-
-  return address;
-}
+import { assertWithinQuota, RETENTION_MS } from './quota.js';
+import * as environment from '@/Server/environment.js';
 
 const resolvers = {
   Mutation: {
@@ -36,7 +22,6 @@ const resolvers = {
       }
 
       const { email, message } = validate(ContactSchema, args.contact);
-      const to = inbox();
 
       await assertWithinQuota({ userGUID, email });
 
@@ -45,12 +30,12 @@ const resolvers = {
         userGUID,
         email,
         message,
-        expiresAt: new Date(Date.now() + retentionMs()),
+        expiresAt: new Date(Date.now() + RETENTION_MS),
       });
 
       try {
         await Gmail.send({
-          to,
+          to: environment.MAILER_CONTACT,
           replyTo: email,
           ...Gmail.emails.contactMessage({ email, message }),
         });

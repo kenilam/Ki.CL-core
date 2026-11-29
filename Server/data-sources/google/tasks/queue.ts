@@ -1,6 +1,7 @@
 import { CloudTasksClient } from '@google-cloud/tasks';
 
 import { currentAcceptLanguages } from '@/Server/helpers/accept-language.js';
+import * as environment from '@/Server/environment.js';
 
 export type Run = 'image-agent' | 'kinetic-light' | 'taxon-visual';
 
@@ -11,9 +12,9 @@ const DEADLINE_SECONDS = 900;
 let client: CloudTasksClient | null = null;
 
 function queueConfig() {
-  const queue = process.env.API_RUNS_QUEUE;
-  const url = process.env.API_RUNS_URL;
-  const serviceAccountEmail = process.env.API_RUNS_SERVICE_ACCOUNT;
+  const queue = environment.API_RUNS_QUEUE;
+  const url = environment.API_RUNS_URL;
+  const serviceAccountEmail = environment.API_RUNS_SERVICE_ACCOUNT;
 
   return queue && url && serviceAccountEmail
     ? { queue, url, serviceAccountEmail }
