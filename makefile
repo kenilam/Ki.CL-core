@@ -61,11 +61,13 @@ kinetic-light.examples:
 contact.forget:
 	@npx tsx Server/scripts/contact-messages.ts forget "$(EMAIL)"
 
-# A record for a local gateway's registry: `make registry.local DIR=../Ki.CL-api/.registry-local`.
+# This service's record for a local gateway, in the registry folder outside every repo that the gateway reads.
+REGISTRY ?= $(HOME)/.kicl/registry
+
 registry.local:
-	@mkdir -p $(DIR)/services
-	@npx tsx Server/scripts/registry.ts record http://localhost:3110/api > $(DIR)/services/core.json
-	@echo "wrote $(DIR)/services/core.json"
+	@mkdir -p $(REGISTRY)/services
+	@npx tsx Server/scripts/registry.ts record http://localhost:3110/api > $(REGISTRY)/services/core.json
+	@echo "wrote $(REGISTRY)/services/core.json"
 
 # This repo's English, sent to I18N_URL in .env the way each deploy's Words step sends it. A release later, words.prune also removes the keys the files no longer have.
 words:
