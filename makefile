@@ -66,3 +66,10 @@ registry.local:
 	@mkdir -p $(DIR)/services
 	@npx tsx Server/scripts/registry.ts record http://localhost:3110/api > $(DIR)/services/core.json
 	@echo "wrote $(DIR)/services/core.json"
+
+# This repo's English, sent to I18N_URL in .env the way each deploy's Words step sends it. A release later, words.prune also removes the keys the files no longer have.
+words:
+	@node --env-file-if-exists=.env scripts/words.mjs Server/locales
+
+words.prune:
+	@node --env-file-if-exists=.env scripts/words.mjs Server/locales prune
