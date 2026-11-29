@@ -1,16 +1,16 @@
 import type { ProviderAttempt } from '@/Server/data-sources/ai/failover.js';
 import type { TextChatOptions } from '@/Server/data-sources/ai/types.js';
+import * as environment from '@/Server/environment.js';
 import {
   chatGemini,
+  GEMINI_TEXT_MODELS,
   generateDescriptionGemini,
   isGeminiTextConfigured,
-  resolveGeminiTextModels,
 } from './gemini.js';
 import {
   chatGroq,
   generateDescriptionGroq,
   isGroqTextConfigured,
-  resolveGroqTextModel,
 } from './groq.js';
 import {
   chatOpenAi,
@@ -23,7 +23,6 @@ import {
  * OpenAI → Groq → Gemini Flash → Flash Lite → 3.1 Flash Lite
  */
 export function buildTextProviders(prompt: string): ProviderAttempt<string>[] {
-  const groqModel = resolveGroqTextModel();
   return [
     {
       name: 'openai:gpt-4o-mini',
@@ -33,13 +32,13 @@ export function buildTextProviders(prompt: string): ProviderAttempt<string>[] {
       },
     },
     {
-      name: `groq:${groqModel}`,
+      name: `groq:${environment.GROQ_TEXT_MODEL}`,
       isConfigured: isGroqTextConfigured,
       run: () => {
         return generateDescriptionGroq(prompt);
       },
     },
-    ...resolveGeminiTextModels().map((model) => {
+    ...GEMINI_TEXT_MODELS.map((model) => {
       return {
         name: `gemini:${model}`,
         isConfigured: isGeminiTextConfigured,
@@ -55,7 +54,6 @@ export function buildTextProviders(prompt: string): ProviderAttempt<string>[] {
 export function buildTextChatProviders(
   options: TextChatOptions
 ): ProviderAttempt<string>[] {
-  const groqModel = resolveGroqTextModel();
   return [
     {
       name: 'openai:gpt-4o-mini',
@@ -65,13 +63,13 @@ export function buildTextChatProviders(
       },
     },
     {
-      name: `groq:${groqModel}`,
+      name: `groq:${environment.GROQ_TEXT_MODEL}`,
       isConfigured: isGroqTextConfigured,
       run: () => {
         return chatGroq(options);
       },
     },
-    ...resolveGeminiTextModels().map((model) => {
+    ...GEMINI_TEXT_MODELS.map((model) => {
       return {
         name: `gemini:${model}`,
         isConfigured: isGeminiTextConfigured,

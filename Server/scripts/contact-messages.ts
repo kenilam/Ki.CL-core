@@ -6,7 +6,6 @@
  * Run (MONGODB_DATABASE picks test or production, as for the server):
  *   npx tsx Server/scripts/contact-messages.ts forget someone@example.com
  */
-import 'dotenv/config';
 import {
   connectDatabase,
   mongoose,

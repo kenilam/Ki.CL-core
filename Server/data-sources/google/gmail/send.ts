@@ -1,4 +1,5 @@
 import nodemailer, { type Transporter } from 'nodemailer';
+import * as environment from '@/Server/environment.js';
 import { Unavailable } from '@/Server/errors/index.js';
 import { translate } from '@/Server/helpers/translate.js';
 
@@ -23,7 +24,7 @@ let transport: Transporter | null = null;
  */
 export async function send(mail: Mail): Promise<void> {
   const { MAILER_FROM, MAILER_PASSWORD, MAILER_SERVICE, MAILER_USER } =
-    process.env;
+    environment;
 
   if (!MAILER_SERVICE || !MAILER_USER || !MAILER_PASSWORD) {
     if (process.env.NODE_ENV === 'development') {

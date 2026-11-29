@@ -6,8 +6,6 @@
  *
  * Pass `--wipe-tree` to also delete all tree-of-life documents.
  */
-import 'dotenv/config';
-
 import {
   connectDatabase,
   mongoose,

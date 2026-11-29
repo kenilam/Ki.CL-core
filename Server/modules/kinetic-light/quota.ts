@@ -9,16 +9,19 @@ import {
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
-function envNumber(name: string, fallback: number): number {
-  const value = Number(process.env[name]);
-  return Number.isFinite(value) && value >= 0 ? value : fallback;
-}
+const QUOTA = {
+  perUserDailyLimit: 10,
+  globalDailyLimit: 200,
+  hourlyUsers: 10,
+  minIntervalSeconds: 30,
+  perUserDailySaves: 50,
+};
 
 export async function allowanceFor(ownerGUID: string) {
   const now = Date.now();
   const dayAgo = new Date(now - DAY_MS);
   const hourAgo = new Date(now - HOUR_MS);
-  const limit = envNumber('KINETIC_LIGHT_DAILY_LIMIT_PER_USER', 10);
+  const limit = QUOTA.perUserDailyLimit;
 
   const sheets = { source: KineticLightSource.Sheet };
 
@@ -47,13 +50,11 @@ export async function allowanceFor(ownerGUID: string) {
   ]);
 
   const pauseEnds =
-    (last?.createdAt.getTime() ?? 0) +
-    envNumber('KINETIC_LIGHT_MIN_INTERVAL_SECONDS', 30) * 1000;
+    (last?.createdAt.getTime() ?? 0) + QUOTA.minIntervalSeconds * 1000;
 
   const closed =
-    everyone >= envNumber('KINETIC_LIGHT_DAILY_LIMIT_GLOBAL', 200) ||
-    (!recent.includes(ownerGUID) &&
-      recent.length >= envNumber('KINETIC_LIGHT_HOURLY_USERS', 10));
+    everyone >= QUOTA.globalDailyLimit ||
+    (!recent.includes(ownerGUID) && recent.length >= QUOTA.hourlyUsers);
 
   return {
     remaining: closed ? 0 : Math.max(0, limit - runs),
@@ -86,7 +87,7 @@ export async function assertWithinSaveQuota(ownerGUID: string): Promise<void> {
     createdAt: { $gte: new Date(Date.now() - DAY_MS) },
   });
 
-  if (saved >= envNumber('KINETIC_LIGHT_DAILY_SAVES_PER_USER', 50)) {
+  if (saved >= QUOTA.perUserDailySaves) {
     throw TooManyRequests(translate('api', 'kinetic_light_error_limit'));
   }
 }

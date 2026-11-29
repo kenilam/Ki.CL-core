@@ -20,46 +20,26 @@ const unavailable = (): string => {
   return translate('api', 'image_agent_error_unavailable');
 };
 
-function envNumber(name: string, fallback: number): number {
-  const value = Number(process.env[name]);
-  return Number.isFinite(value) && value >= 0 ? value : fallback;
-}
-
-/** Drawings one caller may have in a rolling day. */
-export function perUserDailyLimit(): number {
-  return envNumber('IMAGE_AGENT_DAILY_LIMIT_PER_USER', 5);
-}
-
-/** Drawings the whole service makes in a rolling day - the spend ceiling. */
-export function globalDailyLimit(): number {
-  return envNumber('IMAGE_AGENT_DAILY_LIMIT_GLOBAL', 200);
-}
-
-/**
- * Messages one caller may send in a rolling day. Every message costs a
- * classifier call, so this caps that spending.
- */
-export function perUserDailyMessages(): number {
-  return envNumber('IMAGE_AGENT_DAILY_MESSAGES_PER_USER', 40);
-}
-
-/** Messages the whole service answers in a rolling day - the classifier's spend ceiling. */
-export function globalDailyMessages(): number {
-  return envNumber('IMAGE_AGENT_DAILY_MESSAGES_GLOBAL', 1000);
-}
-
-/**
- * Different people who may use the agent in a rolling hour. Someone already
- * counted this hour carries on; a new person waits for a place.
- */
-export function hourlyCallers(): number {
-  return envNumber('IMAGE_AGENT_HOURLY_USERS', 10);
-}
-
-/** Seconds a caller waits between messages. */
-export function minIntervalSeconds(): number {
-  return envNumber('IMAGE_AGENT_MIN_INTERVAL_SECONDS', 5);
-}
+const QUOTA = {
+  /** Drawings one caller may have in a rolling day. */
+  perUserDailyLimit: 5,
+  /** Drawings the whole service makes in a rolling day - the spend ceiling. */
+  globalDailyLimit: 200,
+  /**
+   * Messages one caller may send in a rolling day. Every message costs a
+   * classifier call, so this caps that spending.
+   */
+  perUserDailyMessages: 40,
+  /** Messages the whole service answers in a rolling day - the classifier's spend ceiling. */
+  globalDailyMessages: 1000,
+  /**
+   * Different people who may use the agent in a rolling hour. Someone already
+   * counted this hour carries on; a new person waits for a place.
+   */
+  hourlyCallers: 10,
+  /** Seconds a caller waits between messages. */
+  minIntervalSeconds: 5,
+};
 
 /** `running` is added by the resolver. */
 export type Allowance = Omit<
@@ -136,7 +116,7 @@ async function callersSince(since: Date): Promise<string[]> {
  * for them count against the message allowance instead.
  */
 export async function allowanceFor(ownerGUID: string): Promise<Allowance> {
-  const limit = perUserDailyLimit();
+  const limit = QUOTA.perUserDailyLimit;
   const since = new Date(Date.now() - DAY_MS);
 
   const [drawn, spokeAt, busy] = await Promise.all([
@@ -151,7 +131,7 @@ export async function allowanceFor(ownerGUID: string): Promise<Allowance> {
   let nextAllowedAt: Date | null = null;
   if (spokeAt) {
     const cooldownEnds = new Date(
-      spokeAt.getTime() + minIntervalSeconds() * 1000
+      spokeAt.getTime() + QUOTA.minIntervalSeconds * 1000
     );
     if (cooldownEnds.getTime() > Date.now()) {
       nextAllowedAt = cooldownEnds;
@@ -202,7 +182,7 @@ export async function assertWithinQuota(ownerGUID: string): Promise<void> {
     });
   }
 
-  if (spoken >= perUserDailyMessages()) {
+  if (spoken >= QUOTA.perUserDailyMessages) {
     throw TooManyRequests(unavailable(), extensions);
   }
 
@@ -210,15 +190,15 @@ export async function assertWithinQuota(ownerGUID: string): Promise<void> {
     throw TooManyRequests(unavailable(), extensions);
   }
 
-  if (!recent.includes(ownerGUID) && recent.length >= hourlyCallers()) {
+  if (!recent.includes(ownerGUID) && recent.length >= QUOTA.hourlyCallers) {
     throw TooManyRequests(unavailable(), extensions);
   }
 
-  if (spokenEverywhere >= globalDailyMessages()) {
+  if (spokenEverywhere >= QUOTA.globalDailyMessages) {
     throw TooManyRequests(unavailable(), extensions);
   }
 
-  if (globalDrawn >= globalDailyLimit()) {
+  if (globalDrawn >= QUOTA.globalDailyLimit) {
     throw TooManyRequests(unavailable(), extensions);
   }
 }

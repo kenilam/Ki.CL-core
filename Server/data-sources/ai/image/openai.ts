@@ -1,4 +1,5 @@
 import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
+import * as environment from '@/Server/environment.js';
 
 const OPENAI_IMAGES_URL = 'https://api.openai.com/v1/images/generations';
 const MODEL = 'gpt-image-1';
@@ -33,14 +34,14 @@ async function bufferFromOpenAiImage(
 }
 
 export function isOpenAiImageConfigured(): boolean {
-  return Boolean(process.env.OPENAI_API_KEY?.trim());
+  return Boolean(environment.OPENAI_API_KEY);
 }
 
 export async function generateImageOpenAi(
   prompt: string,
   size = SIZE
 ): Promise<Buffer> {
-  const apiKey = process.env.OPENAI_API_KEY?.trim();
+  const apiKey = environment.OPENAI_API_KEY;
   if (!apiKey) {
     throw new Error('OPENAI_API_KEY is not configured');
   }

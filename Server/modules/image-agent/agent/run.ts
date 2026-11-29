@@ -12,10 +12,7 @@ import { scoreImage } from './score-image.js';
 const LOG = '[ImageAgent]';
 
 /** Most images to draw per request before keeping the best. */
-function maxAttempts(): number {
-  const value = Number(process.env.IMAGE_AGENT_MAX_ATTEMPTS);
-  return Number.isInteger(value) && value >= 1 ? value : 2;
-}
+const MAX_ATTEMPTS = 2;
 
 /**
  * The image provider refused the prompt on content grounds. The governor
@@ -75,14 +72,13 @@ export async function runImageAgent(
   record: RecordStep
 ): Promise<AgentOutcome> {
   const { jobId, prompt, style } = input;
-  const limit = maxAttempts();
   const startedAt = Date.now();
 
   let best: Candidate | null = null;
   let imagePrompt = '';
   let attempts = 0;
 
-  for (let attempt = 0; attempt < limit; attempt += 1) {
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     attempts += 1;
 
     if (attempt === 0) {
@@ -149,7 +145,7 @@ export async function runImageAgent(
       break;
     }
 
-    if (attempt + 1 < limit) {
+    if (attempt + 1 < MAX_ATTEMPTS) {
       await record(
         ImageAgentStepKind.Retry,
         `scored ${score.overall}; drawing again with the reviewer's notes`

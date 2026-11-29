@@ -1,22 +1,29 @@
 /**
- * Keeps this service's record in the schema registry, the bucket the gateway
+ * Keeps this service's record in the schema registry, the bucket the api
  * builds the supergraph from. Each service owns one record,
  * `services/<name>.json`: its name, its URL and its schema.
  *
  * Run:
- *   npx tsx Server/scripts/registry.ts record <url>
+ *   npx tsx Server/scripts/registry.ts record
  *   npx tsx Server/scripts/registry.ts check <bucket>
  *   npx tsx Server/scripts/registry.ts publish <bucket> <url>
  *
- * record: prints the record for a service at <url>, for a local registry.
+ * record: writes the record for this service at SERVICE_URL to the local
+ * registry folder in REGISTRY, for an api on this machine.
  *
  * check: composes this schema with every other published record, and fails
  * on a composition error or a root field without the service's prefix. Cloud
  * Build runs it before deploying.
  *
  * publish: writes this service's record. Cloud Build runs it after the deploy
- * succeeds, and the gateway picks it up on its next poll.
+ * succeeds, and the api picks it up on its next poll.
  */
+import 'dotenv/config';
+
+import { mkdir, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+
 import { Storage } from '@google-cloud/storage';
 import { composeServices } from '@theguild/federation-composition';
 import {
@@ -31,7 +38,7 @@ const NAME = 'core';
 const PREFIX = '';
 
 const USAGE =
-  'Usage: registry.ts record <url> | check <bucket> | publish <bucket> <url>';
+  'Usage: registry.ts record | check <bucket> | publish <bucket> <url>';
 const FOLDER = 'services/';
 const ROOT_TYPES = ['Query', 'Mutation', 'Subscription'];
 
@@ -165,15 +172,48 @@ async function publish(bucket: string, url: string): Promise<void> {
   );
 }
 
-const [command, ...args] = process.argv.slice(2);
-const [bucket, url] = args;
+function required(name: string): string {
+  const value = process.env[name]?.trim();
 
-if (command === 'record' && args[0]) {
-  console.log(JSON.stringify(record(args[0]), null, 2));
-} else if (command === 'check' && bucket) {
-  await check(bucket);
-} else if (command === 'publish' && bucket && url) {
-  await publish(bucket, url);
-} else {
+  if (!value) {
+    throw new Error(`${name} is not set in .env`);
+  }
+
+  return value;
+}
+
+async function writeRecord(): Promise<void> {
+  const folder = path.join(
+    required('REGISTRY').replace(/^~(?=\/)/, os.homedir()),
+    FOLDER
+  );
+  const file = path.join(folder, `${NAME}.json`);
+  const url = new URL('/api', required('SERVICE_URL')).href;
+
+  await mkdir(folder, { recursive: true });
+  await writeFile(file, `${JSON.stringify(record(url), null, 2)}\n`);
+  console.log(`Wrote ${NAME} at ${url} to ${file}.`);
+}
+
+async function run(): Promise<void> {
+  const [command, bucket, url] = process.argv.slice(2);
+
+  if (command === 'record') {
+    await writeRecord();
+    return;
+  }
+
+  if (command === 'check' && bucket) {
+    await check(bucket);
+    return;
+  }
+
+  if (command === 'publish' && bucket && url) {
+    await publish(bucket, url);
+    return;
+  }
+
   throw new Error(USAGE);
 }
+
+await run();

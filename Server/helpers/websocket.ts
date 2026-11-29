@@ -5,6 +5,7 @@ import {
   validate as graphqlValidate,
 } from 'graphql';
 
+import * as environment from '@/Server/environment.js';
 import { parseCookies } from './cookies.js';
 
 /**
@@ -44,7 +45,7 @@ export const wsValidate: typeof graphqlValidate = (
     schema,
     documentAST,
     rules ??
-      (process.env.GRAPHQL_INTROSPECTION === 'true'
+      (environment.GRAPHQL_INTROSPECTION
         ? specifiedRules
         : [...specifiedRules, NoSchemaIntrospectionCustomRule]),
     options

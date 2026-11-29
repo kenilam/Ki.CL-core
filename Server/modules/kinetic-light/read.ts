@@ -4,7 +4,6 @@ import {
   runProviderFailover,
   UnusableReplyError,
 } from '@/Server/data-sources/ai/failover.js';
-import { parseModelList } from '@/Server/data-sources/ai/model-list.js';
 import { buildVisionProviders } from '@/Server/data-sources/ai/vision/index.js';
 import { parseModelJson } from '@/Server/helpers/parse-model-json.js';
 import type { KineticLightReading } from '@/Server/types/graphql.js';
@@ -21,7 +20,7 @@ const TEMPERATURE = 0.1;
 const MAX_TITLE_LENGTH = 60;
 const DEFAULT_TEMPO = 90;
 const DEFAULT_BEATS_PER_BAR = 4;
-const DEFAULT_MODELS = [
+const MODELS = [
   'gemini-3.5-flash',
   'gemini-flash-latest',
   'gemini-flash-lite-latest',
@@ -177,12 +176,6 @@ function toReading(raw: string, barsPerLine: readonly number[]): Chords {
   };
 }
 
-function models(): string[] {
-  const fromList = parseModelList(process.env.KINETIC_LIGHT_VISION_MODELS);
-
-  return fromList.length > 0 ? fromList : DEFAULT_MODELS;
-}
-
 function describe(name: string, barsPerLine: readonly number[]): string {
   const file = `The file is called "${name}" and is attached.`;
 
@@ -218,7 +211,7 @@ export async function readChords(
           }
         : undefined,
     },
-    models()
+    MODELS
   );
 
   return runProviderFailover(

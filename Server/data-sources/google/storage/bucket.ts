@@ -3,6 +3,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import appRoot from 'app-root-path';
 import { Storage, type Bucket } from '@google-cloud/storage';
 
+import * as environment from '@/Server/environment.js';
+
 const SECRET_DIRECTORY = appRoot.resolve('Server/.secret');
 const SERVICE_ACCOUNT_FILENAME = 'google.storage.service.account.json';
 const SERVICE_ACCOUNT_PATH = `${SECRET_DIRECTORY}/${SERVICE_ACCOUNT_FILENAME}`;
@@ -19,8 +21,6 @@ function ensureServiceAccountFile(serviceAccount: string) {
 }
 
 /**
- * Lazy client - server can boot without GCS; the callers throw when used.
- *
  * Credentials come from the environment the server is running in whenever it
  * can supply them: on Cloud Run that is the service account the service runs
  * as, and locally it is whatever `gcloud auth application-default login` left
@@ -37,7 +37,7 @@ function getStorage(): Storage {
     return storageInstance;
   }
 
-  const serviceAccount = process.env.GOOGLE_STORAGE_SERVICE_ACCOUNT;
+  const serviceAccount = environment.GOOGLE_STORAGE_SERVICE_ACCOUNT;
 
   storageInstance = serviceAccount
     ? (ensureServiceAccountFile(serviceAccount),
@@ -61,30 +61,12 @@ function getStorage(): Storage {
  * `taxon-visual` is the pipeline's output, written at runtime. `static` is the
  * site's own imagery, uploaded at deploy time so it need not be committed.
  */
-const BUCKET_SEGMENTS: Record<string, string | undefined> = {
-  'taxon-visual': process.env.GOOGLE_STORAGE_BUCKET_ID,
-  static: process.env.GOOGLE_STORAGE_STATIC_BUCKET_ID,
-};
+const BUCKET_SEGMENTS = new Map([
+  ['taxon-visual', environment.GOOGLE_STORAGE_BUCKET_ID],
+  ['static', environment.GOOGLE_STORAGE_STATIC_BUCKET_ID],
+]);
 
-/** Bucket ids by URL segment, skipping any the environment has not configured. */
-export function getBucketSegments(): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(BUCKET_SEGMENTS).filter(
-      (entry): entry is [string, string] => {
-        return Boolean(entry[1]);
-      }
-    )
-  );
-}
-
-/** The bucket a URL segment maps to, or null when it is not one of ours. */
-export function getBucketForSegment(segment: string): Bucket | null {
-  const bucketId = getBucketSegments()[segment];
-
-  if (!bucketId) {
-    return null;
-  }
-
+function bucketById(bucketId: string): Bucket {
   const cached = bucketInstances.get(bucketId);
 
   if (cached) {
@@ -97,25 +79,16 @@ export function getBucketForSegment(segment: string): Bucket | null {
   return bucket;
 }
 
-/** The pipeline's bucket - the one it writes generated plates into. */
-export function getBucket(): Bucket {
-  const bucket = getBucketForSegment('taxon-visual');
+/** The bucket a URL segment maps to, or null when it is not one of ours. */
+export function getBucketForSegment(segment: string): Bucket | null {
+  const bucketId = BUCKET_SEGMENTS.get(segment);
 
-  if (!bucket) {
-    throw new Error(
-      'Google Storage is not configured (GOOGLE_STORAGE_BUCKET_ID)'
-    );
-  }
-
-  return bucket;
+  return bucketId ? bucketById(bucketId) : null;
 }
 
-export function getBucketId(): string {
-  const bucketId = process.env.GOOGLE_STORAGE_BUCKET_ID;
-  if (!bucketId) {
-    throw new Error('GOOGLE_STORAGE_BUCKET_ID is not configured');
-  }
-  return bucketId;
+/** The pipeline's bucket - the one it writes generated plates into. */
+export function getBucket(): Bucket {
+  return bucketById(environment.GOOGLE_STORAGE_BUCKET_ID);
 }
 
 /**
@@ -124,10 +97,6 @@ export function getBucketId(): string {
  * They're files a visitor sent, kept only while work that needs them runs.
  */
 export const PRIVATE_PREFIX = 'private/';
-
-export function getStorageProxyPrefix(): string {
-  return process.env.GOOGLE_STORAGE_PROXY || '/assets';
-}
 
 /**
  * Same-origin path served via the Storage proxy, e.g.
@@ -138,6 +107,6 @@ export function getStorageProxyPrefix(): string {
  * renamed or replaced.
  */
 export function publicObjectPath(objectName: string): string {
-  const proxy = getStorageProxyPrefix().replace(/\/$/, '');
+  const proxy = environment.GOOGLE_STORAGE_PROXY.replace(/\/$/, '');
   return `${proxy}/taxon-visual/${objectName.replace(/^\//, '')}`;
 }

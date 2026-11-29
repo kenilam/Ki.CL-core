@@ -2,13 +2,13 @@ import type { ProviderAttempt } from '@/Server/data-sources/ai/failover.js';
 import type { VisionChatOptions } from './types.js';
 import {
   chatGeminiVision,
+  GEMINI_VISION_MODELS,
   isGeminiVisionConfigured,
-  resolveGeminiVisionModels,
 } from './gemini.js';
 import {
   chatOpenAiVision,
   isOpenAiVisionConfigured,
-  resolveOpenAiVisionModel,
+  OPENAI_VISION_MODEL,
 } from './openai.js';
 
 /**
@@ -25,11 +25,11 @@ import {
  */
 export function buildVisionProviders(
   options: VisionChatOptions,
-  geminiModels = resolveGeminiVisionModels()
+  geminiModels = GEMINI_VISION_MODELS
 ): ProviderAttempt<string>[] {
   return [
     {
-      name: `openai:${resolveOpenAiVisionModel()}`,
+      name: `openai:${OPENAI_VISION_MODEL}`,
       isConfigured: isOpenAiVisionConfigured,
       run: () => {
         return chatOpenAiVision(options);

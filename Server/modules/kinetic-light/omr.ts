@@ -1,6 +1,7 @@
 import * as v from 'valibot';
 
-const DEFAULT_URL = 'http://localhost:3400';
+import * as environment from '@/Server/environment.js';
+
 const TIMEOUT_MS = 180_000;
 const IDENTITY_URL =
   'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity';
@@ -12,10 +13,6 @@ const SheetSchema = v.object({
 });
 
 export type Sheet = v.InferOutput<typeof SheetSchema>;
-
-function omrUrl(): string {
-  return process.env.KINETIC_LIGHT_OMR_URL?.trim() || DEFAULT_URL;
-}
 
 async function authorization(url: string): Promise<Record<string, string>> {
   if (!url.startsWith('https://')) {
@@ -40,7 +37,7 @@ export async function readNotes(
   bytes: Buffer,
   mime: string
 ): Promise<Sheet | null> {
-  const url = omrUrl();
+  const url = environment.KINETIC_LIGHT_OMR_URL;
   const response = await fetch(`${url}/read`, {
     method: 'POST',
     headers: { 'Content-Type': mime, ...(await authorization(url)) },

@@ -9,10 +9,7 @@ import { ImageAgentStyle } from '@/Server/types/graphql.js';
  * one costs the person a message and the service a model call, so the bar
  * for asking rises as the count does.
  */
-export function maxQuestions(): number {
-  const value = Number(process.env.IMAGE_AGENT_MAX_QUESTIONS);
-  return Number.isInteger(value) && value >= 0 ? value : 3;
-}
+const MAX_QUESTIONS = 3;
 
 /**
  * Offered with every question, so the person can always skip straight to
@@ -155,11 +152,10 @@ function parseDecision(raw: string): Decision | null {
  * model that keeps asking is overruled rather than trusted.
  */
 export async function clarify(input: ClarifyInput): Promise<Decision> {
-  const limit = maxQuestions();
-  const mustDraw = input.asked >= limit;
+  const mustDraw = input.asked >= MAX_QUESTIONS;
 
   const user = [
-    `Questions asked so far: ${input.asked} of ${limit}.`,
+    `Questions asked so far: ${input.asked} of ${MAX_QUESTIONS}.`,
     mustDraw ? 'The limit is reached: you must draw.' : null,
     input.brief ? `Earlier brief: ${input.brief}` : null,
     input.style ? `Earlier style: ${input.style}` : null,

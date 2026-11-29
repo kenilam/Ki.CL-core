@@ -1,10 +1,4 @@
-export {
-  getBucket,
-  getBucketId,
-  getStorageProxyPrefix,
-  PRIVATE_PREFIX,
-  publicObjectPath,
-} from './bucket.js';
+export { getBucket, PRIVATE_PREFIX, publicObjectPath } from './bucket.js';
 export {
   deleteObject,
   downloadObject,

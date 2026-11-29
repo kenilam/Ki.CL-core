@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 
-import { getBucketForSegment, getBucketId, PRIVATE_PREFIX } from './bucket.js';
+import { getBucketForSegment, PRIVATE_PREFIX } from './bucket.js';
 
 /**
  * Authenticated same-origin asset proxy.
@@ -175,5 +175,3 @@ export function createGoogleStorageAssetHandler() {
     }
   };
 }
-
-export { getBucketId };

@@ -1,6 +1,8 @@
 import cors from 'cors';
 
-const origins = process.env.CORS_ORIGINS?.split(',') || [];
+import * as environment from '@/Server/environment.js';
+
+const origins = environment.CORS_ORIGINS.split(',');
 
 export const corsMiddleware = cors({
   origin: (origin, callback) => {

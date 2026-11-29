@@ -1,4 +1,5 @@
 import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
+import * as environment from '@/Server/environment.js';
 import type {
   OpenAIChatResponse,
   TextChatOptions,
@@ -9,13 +10,13 @@ const DEFAULT_MODEL = 'gpt-4o-mini';
 const PROVIDER = 'openai';
 
 export function isOpenAiTextConfigured(): boolean {
-  return Boolean(process.env.OPENAI_API_KEY?.trim());
+  return Boolean(environment.OPENAI_API_KEY);
 }
 
 export async function chatOpenAi(
   options: TextChatOptions & { model?: string }
 ): Promise<string> {
-  const apiKey = process.env.OPENAI_API_KEY?.trim();
+  const apiKey = environment.OPENAI_API_KEY;
   if (!apiKey) {
     throw new Error('OPENAI_API_KEY is not configured');
   }

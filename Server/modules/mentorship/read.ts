@@ -2,6 +2,7 @@ import {
   Mentorships,
   type IMentorship,
 } from '@/Server/data-sources/mongodb/mentorships/model.js';
+import * as environment from '@/Server/environment.js';
 import { fetchMentorProfile } from './profile.js';
 
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000;
@@ -65,7 +66,7 @@ const stored = (slug: string) => {
 };
 
 export async function readMentorship(): Promise<IMentorship | null> {
-  const slug = process.env.ADPLIST_MENTOR_SLUG?.trim();
+  const slug = environment.ADPLIST_MENTOR_SLUG;
 
   if (!slug) {
     return null;
