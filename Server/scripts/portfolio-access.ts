@@ -1,28 +1,103 @@
 /**
- * Grants or revokes a user's access to a portfolio piece, or removes a piece
- * and everyone's access to it. Granting creates the piece in `portfolio` first
- * if it isn't there yet.
+ * Grants or revokes a person's access to a portfolio piece, or removes a piece
+ * and everyone's access to it. Granting creates the piece in `portfolios`
+ * first if it isn't there yet. A person is named by their userGUID, which
+ * `make user.guid EMAIL=…` in Ki.CL-identity prints, since core doesn't read
+ * the accounts.
  *
  * Run (MONGODB_DATABASE picks test or production, as for the server):
- *   npx tsx Server/scripts/portfolio-access.ts grant moonshot someone@example.com
- *   npx tsx Server/scripts/portfolio-access.ts revoke moonshot someone@example.com
+ *   npx tsx Server/scripts/portfolio-access.ts grant moonshot <userGUID>
+ *   npx tsx Server/scripts/portfolio-access.ts revoke moonshot <userGUID>
  *   npx tsx Server/scripts/portfolio-access.ts list moonshot
  *   npx tsx Server/scripts/portfolio-access.ts remove moonshot
  */
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
-import { connectDatabase, mongoose } from 'server/data-sources/mongodb/index.js';
+import {
+  connectDatabase,
+  mongoose,
+} from 'server/data-sources/mongodb/index.js';
 import { PortfolioAccess } from 'server/data-sources/mongodb/portfolio-access/model.js';
-import { usersOf } from 'server/data-sources/mongodb/portfolio-relations.js';
 import { Portfolios } from 'server/data-sources/mongodb/portfolios/model.js';
-import { Users } from 'server/data-sources/mongodb/users/model.js';
 
 const USAGE =
-  'Usage: portfolioAccess.ts grant|revoke <path> <email> | list|remove <path>';
+  'Usage: portfolio-access.ts grant|revoke <path> <userGUID> | list|remove <path>';
+
+async function list(path: string, database: string): Promise<void> {
+  const portfolio = await Portfolios.findOne({ path });
+  const rows = portfolio
+    ? await PortfolioAccess.find(
+        { portfolioGUID: portfolio.portfolioGUID },
+        'userGUID'
+      )
+    : [];
+  const people = rows.map((row) => {
+    return row.userGUID;
+  });
+
+  console.log(`${path} in ${database}: ${people.join(', ') || 'nobody'}`);
+}
+
+async function remove(path: string, database: string): Promise<void> {
+  const portfolio = await Portfolios.findOne({ path });
+
+  if (!portfolio) {
+    console.log(`No ${path} in ${database}.`);
+    return;
+  }
+
+  const { deletedCount } = await PortfolioAccess.deleteMany({
+    portfolioGUID: portfolio.portfolioGUID,
+  });
+  await Portfolios.deleteOne({ portfolioGUID: portfolio.portfolioGUID });
+
+  console.log(
+    `Removed ${path} and ${deletedCount} access row(s) from ${database}.`
+  );
+}
+
+async function grant(
+  path: string,
+  userGUID: string,
+  database: string
+): Promise<void> {
+  // The piece is created on its first grant.
+  const portfolio = await Portfolios.findOneAndUpdate(
+    { path },
+    { $setOnInsert: { portfolioGUID: randomUUID(), path } },
+    { new: true, upsert: true }
+  );
+  const row = { portfolioGUID: portfolio.portfolioGUID, userGUID };
+
+  await PortfolioAccess.updateOne(row, { $setOnInsert: row }, { upsert: true });
+
+  console.log(`${userGUID} can open ${path} (${database}).`);
+}
+
+async function revoke(
+  path: string,
+  userGUID: string,
+  database: string
+): Promise<void> {
+  const portfolio = await Portfolios.findOne({ path });
+  const { deletedCount } = portfolio
+    ? await PortfolioAccess.deleteOne({
+        portfolioGUID: portfolio.portfolioGUID,
+        userGUID,
+      })
+    : { deletedCount: 0 };
+
+  console.log(
+    deletedCount
+      ? `${userGUID} can no longer open ${path} (${database}).`
+      : `${userGUID} had no access to ${path} (${database}).`
+  );
+}
 
 async function run(): Promise<void> {
-  const [command, rawPath, email] = process.argv.slice(2);
+  const [command, rawPath, rawUserGUID] = process.argv.slice(2);
   const path = rawPath?.trim().toLowerCase();
+  const userGUID = rawUserGUID?.trim().toLowerCase();
 
   if (!path || !['grant', 'revoke', 'list', 'remove'].includes(command ?? '')) {
     throw new Error(USAGE);
@@ -31,89 +106,19 @@ async function run(): Promise<void> {
   await connectDatabase();
   const database = mongoose.connection.name;
 
-  if (command === 'list') {
-    const portfolio = await Portfolios.findOne({ path: path });
-    const users = portfolio ? await usersOf(portfolio.portfolioGUID) : [];
-
-    console.log(
-      `${path} in ${database}: ${
-        users
-          .map((user) => {
-            return user.email;
-          })
-          .join(', ') || 'nobody'
-      }`
-    );
+  if (command === 'list' || command === 'remove') {
+    await { list, remove }[command](path, database);
     return;
   }
 
-  if (command === 'remove') {
-    const portfolio = await Portfolios.findOne({ path: path });
-
-    if (!portfolio) {
-      console.log(`No ${path} in ${database}.`);
-      return;
-    }
-
-    const { deletedCount } = await PortfolioAccess.deleteMany({
-      portfolioGUID: portfolio.portfolioGUID,
-    });
-    await Portfolios.deleteOne({ portfolioGUID: portfolio.portfolioGUID });
-
-    console.log(
-      `Removed ${path} and ${deletedCount} access row(s) from ${database}.`
-    );
-    return;
-  }
-
-  if (!email) {
+  if (!userGUID) {
     throw new Error(USAGE);
   }
 
-  const user = await Users.findOne(
-    { email: email.trim().toLowerCase() },
-    'userGUID email'
-  );
-
-  if (!user) {
-    throw new Error(`No user ${email} in ${database}.`);
-  }
-
-  if (command === 'grant') {
-    // The piece is created on its first grant.
-    const portfolio = await Portfolios.findOneAndUpdate(
-      { path: path },
-      { $setOnInsert: { portfolioGUID: randomUUID(), path: path } },
-      { new: true, upsert: true }
-    );
-
-    await PortfolioAccess.updateOne(
-      { portfolioGUID: portfolio.portfolioGUID, userGUID: user.userGUID },
-      {
-        $setOnInsert: {
-          portfolioGUID: portfolio.portfolioGUID,
-          userGUID: user.userGUID,
-        },
-      },
-      { upsert: true }
-    );
-
-    console.log(`${user.email} can open ${path} (${database}).`);
-    return;
-  }
-
-  const portfolio = await Portfolios.findOne({ path: path });
-  const { deletedCount } = portfolio
-    ? await PortfolioAccess.deleteOne({
-        portfolioGUID: portfolio.portfolioGUID,
-        userGUID: user.userGUID,
-      })
-    : { deletedCount: 0 };
-
-  console.log(
-    deletedCount
-      ? `${user.email} can no longer open ${path} (${database}).`
-      : `${user.email} had no access to ${path} (${database}).`
+  await { grant, revoke }[command as 'grant' | 'revoke'](
+    path,
+    userGUID,
+    database
   );
 }
 

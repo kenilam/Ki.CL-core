@@ -35,7 +35,6 @@ const PortfolioSchema = new Schema<IPortfolio>(
   }
 );
 
-/** This piece's access rows. `usersOf()` follows them to the users. */
 PortfolioSchema.virtual('access', {
   ref: 'PortfolioAccess',
   localField: 'portfolioGUID',

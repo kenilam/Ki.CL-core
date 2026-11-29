@@ -1,8 +1,7 @@
 /**
  * Keeps this service's record in the schema registry, the bucket the gateway
  * builds the supergraph from. Each service owns one record,
- * `services/<name>.json`: its name, its URL, its schema, and the path of its
- * JWKS for the service that signs access tokens.
+ * `services/<name>.json`: its name, its URL and its schema.
  *
  * Run:
  *   npx tsx Server/scripts/registry.ts record <url>
@@ -30,7 +29,6 @@ import { typeDefs } from 'server/type-defs.js';
 
 const NAME = 'core';
 const PREFIX = '';
-const JWKS: string | undefined = '/.well-known/jwks.json';
 
 const USAGE =
   'Usage: registry.ts record <url> | check <bucket> | publish <bucket> <url>';
@@ -41,7 +39,6 @@ interface ServiceRecord {
   name: string;
   url: string;
   sdl: string;
-  jwks?: string;
 }
 
 const LINKS = `extend schema
@@ -56,7 +53,6 @@ function record(url: string): ServiceRecord {
     name: NAME,
     url,
     sdl,
-    ...(JWKS ? { jwks: JWKS } : {}),
   };
 }
 

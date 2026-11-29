@@ -35,7 +35,7 @@ import { runKineticLightTask } from './modules/kinetic-light/task.js';
 import { runTaxonVisualTask } from './modules/taxon-visual/task.js';
 import * as words from 'server/data-sources/i18n/words.js';
 import { createGoogleStorageAssetHandler } from './data-sources/google/storage/asset-handler.js';
-import * as accessTokens from './helpers/access-tokens.js';
+import * as accounts from './data-sources/accounts/deleted.js';
 import { wsValidate } from './helpers/websocket.js';
 
 const PORT = Number(process.env.PORT) || 3100;
@@ -106,20 +106,6 @@ const server = new ApolloServer<Partial<Context>>({
         };
       },
     },
-    {
-      async requestDidStart() {
-        return {
-          async willSendResponse({ contextValue, response }) {
-            if (contextValue.authorization && response.body.kind === 'single') {
-              response.body.singleResult.extensions = {
-                ...response.body.singleResult.extensions,
-                authorization: contextValue.authorization,
-              };
-            }
-          },
-        };
-      },
-    },
     process.env.APOLLO_PLAYGROUND === 'true'
       ? ApolloServerPluginLandingPageLocalDefault({ footer: true })
       : ApolloServerPluginLandingPageDisabled(),
@@ -141,12 +127,6 @@ async function start() {
     }
 
     res.status(503).json({ status: 'unavailable' });
-  });
-
-  app.get('/.well-known/jwks.json', async (_req, res) => {
-    res
-      .set('Cache-Control', 'public, max-age=300')
-      .json(await accessTokens.jwks());
   });
 
   // GCS assets - stream via service account (bucket is private; anonymous proxy 403s)
@@ -191,6 +171,9 @@ async function start() {
       'taxon-visual': runTaxonVisualTask,
     })
   );
+
+  // Ki.CL-identity's account-deleted event, pushed by Pub/Sub, or posted by identity itself locally.
+  app.post('/internal/accounts/deleted', express.json(), accounts.deleted);
 
   app.use('/api', ...graphqlRoute);
   app.use('/graphql', ...graphqlRoute);

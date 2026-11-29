@@ -50,9 +50,6 @@ const LOOKS: Record<string, { level: Level; running: boolean }> = {
   'api:kinetic_light_error': FAILED,
   found_chords: RUNNING,
   found_notes: RUNNING,
-  password_change_done: READY,
-  password_change_failed: FAILED,
-  password_change_waiting: { level: 'info', running: false },
   picture_ready: READY,
   plate_drawing: RUNNING,
   plate_failed: FAILED,
@@ -140,9 +137,4 @@ export async function notifyWatchers(
   at = new Date()
 ): Promise<void> {
   await send(step(collection, documentId, words, at));
-}
-
-/** Removes every notification of a deleted account. */
-export async function forget(ownerGUID: string): Promise<void> {
-  await send({ owner: ownerGUID, forget: true });
 }

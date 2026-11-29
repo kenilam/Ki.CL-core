@@ -3,9 +3,9 @@ type Portfolio {
   path: String
 }
 
-extend type MePayload {
+type Query {
   """
-  The portfolio pieces this user may open. Empty for an anonymous session.
+  The portfolio pieces the caller may open. Empty for an anonymous session.
   """
   portfolios: [Portfolio!]!
 }

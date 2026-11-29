@@ -11,10 +11,10 @@ import { parseCookies } from './cookies.js';
  * A browser sends its cookies on the upgrade request; a client that can't sets
  * them in connectionParams instead.
  */
-export function readWsCredentials(args: {
+export function wsAccessToken(args: {
   connectionParams?: Readonly<Record<string, unknown>> | undefined;
   request?: IncomingMessage | undefined;
-}): { accessToken?: string; cookieHeader?: string } {
+}): string | undefined {
   const { connectionParams, request } = args;
 
   const headerCookie =
@@ -27,9 +27,7 @@ export function readWsCredentials(args: {
       : typeof connectionParams?.Cookie === 'string'
         ? connectionParams.Cookie
         : undefined;
-  const cookieHeader = headerCookie || paramCookie;
-
-  return { accessToken: parseCookies(cookieHeader).access_token, cookieHeader };
+  return parseCookies(headerCookie || paramCookie).access_token;
 }
 
 /**

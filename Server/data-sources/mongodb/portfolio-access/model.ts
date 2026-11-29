@@ -1,6 +1,6 @@
 import mongoose, { Schema, type Document } from 'mongoose';
 
-/** One user's access to one portfolio piece. */
+/** One person's access to one portfolio piece, by the userGUID Ki.CL-identity gave them. */
 export interface IPortfolioAccess extends Document {
   portfolioGUID: string;
   userGUID: string;
@@ -39,13 +39,6 @@ PortfolioAccessSchema.virtual('portfolio', {
   ref: 'Portfolios',
   localField: 'portfolioGUID',
   foreignField: 'portfolioGUID',
-  justOne: true,
-});
-
-PortfolioAccessSchema.virtual('user', {
-  ref: 'Users',
-  localField: 'userGUID',
-  foreignField: 'userGUID',
   justOne: true,
 });
 

@@ -1,8 +1,8 @@
 # Ki.CL-core
 
-The GraphQL subgraph behind ki-cl.com for everything that hasn't moved into a service of its own yet: sessions, contact, mentorship, portfolio access, and the experiments still waiting to move. Languages are [Ki.CL-i18n](https://github.com/kenilam/Ki.CL-i18n)'s and notifications are [Ki.CL-notifications](https://github.com/kenilam/Ki.CL-notifications)'. The gateway, [Ki.CL-api](https://github.com/kenilam/Ki.CL-api), composes it with the other services into the one graph the site calls at `/api`.
+The GraphQL subgraph behind ki-cl.com for everything that hasn't moved into a service of its own yet: contact, mentorship, portfolio access, and the experiments still waiting to move. Accounts and sessions are [Ki.CL-identity](https://github.com/kenilam/Ki.CL-identity)'s, languages are [Ki.CL-i18n](https://github.com/kenilam/Ki.CL-i18n)'s and notifications are [Ki.CL-notifications](https://github.com/kenilam/Ki.CL-notifications)'. The gateway, [Ki.CL-api](https://github.com/kenilam/Ki.CL-api), composes it with the other services into the one graph the site calls at `/api`.
 
-`make run` starts it locally. `npx tsx Server/scripts/registry.ts sdl` prints the schema it publishes to the registry, and `cloudbuild.yaml` checks that schema against the other services before every deploy.
+`make run` starts it locally, and `make registry.local` writes its record, with the schema it publishes, to `~/.kicl/registry/services/core.json` for a local gateway. `cloudbuild.yaml` checks that schema against the other services before every deploy.
 
 ## Release
 
