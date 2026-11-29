@@ -25,12 +25,6 @@ export type Scalars = {
   UUID: { input: UUID; output: UUID; }
 };
 
-export type ActivateInput = {
-  registrationGUID: Scalars['UUID']['input'];
-  secret: Scalars['String']['input'];
-  userGUID: Scalars['UUID']['input'];
-};
-
 export type Asset = {
   __typename?: 'Asset';
   /**
@@ -45,10 +39,6 @@ export type Asset = {
 export type ContactInput = {
   email: Scalars['EmailAddress']['input'];
   message: Scalars['String']['input'];
-};
-
-export type DeleteMeInput = {
-  currentPassword: Scalars['String']['input'];
 };
 
 /** What the caller may still draw today. */
@@ -362,19 +352,6 @@ export enum KineticLightVoice {
   Wurlitzer = 'WURLITZER'
 }
 
-export type MePayload = {
-  __typename?: 'MePayload';
-  active?: Maybe<Scalars['Boolean']['output']>;
-  aud?: Maybe<Scalars['String']['output']>;
-  avatar?: Maybe<Scalars['String']['output']>;
-  email?: Maybe<Scalars['EmailAddress']['output']>;
-  firstName?: Maybe<Scalars['String']['output']>;
-  lastName?: Maybe<Scalars['String']['output']>;
-  /** The portfolio pieces this user may open. Empty for an anonymous session. */
-  portfolios: Array<Portfolio>;
-  userGUID?: Maybe<Scalars['UUID']['output']>;
-};
-
 export type Mentorship = {
   __typename?: 'Mentorship';
   fetchedAt: Scalars['DateTime']['output'];
@@ -411,10 +388,8 @@ export type MentorshipSession = {
 
 export type Mutation = {
   __typename?: 'Mutation';
-  activate?: Maybe<Scalars['Boolean']['output']>;
   /** Sends a message to the site's owner and acknowledges it at the sender's address. Needs a session that passed the Turnstile check. */
   contact?: Maybe<Scalars['Boolean']['output']>;
-  deleteMe?: Maybe<Scalars['Boolean']['output']>;
   /**
    * Go back to one of the person's messages and ask it again. Everything from
    * that message on leaves the conversation, and the message is sent again.
@@ -441,33 +416,11 @@ export type Mutation = {
   kineticLightRead: KineticLightReading;
   /** Keeps a MIDI or MusicXML file as a song, so it has a link. */
   kineticLightSave: KineticLightReading;
-  /** Sets the password kept with the request, once it has been confirmed. */
-  passwordChangeComplete?: Maybe<Scalars['Boolean']['output']>;
-  /** Called from the emailed link. Any session may call it: the secret is the proof. */
-  passwordChangeConfirm?: Maybe<Scalars['Boolean']['output']>;
-  /** Checks the current password, keeps the new one hashed, and emails the signed-in user a link to confirm the change. */
-  passwordChangeRequest: PasswordChange;
-  refreshToken?: Maybe<Scalars['Boolean']['output']>;
-  register?: Maybe<Scalars['Boolean']['output']>;
-  signIn?: Maybe<Scalars['Boolean']['output']>;
-  signOut?: Maybe<Scalars['Boolean']['output']>;
-  socialSignIn?: Maybe<Scalars['Boolean']['output']>;
-  updateMe?: Maybe<Scalars['Boolean']['output']>;
-};
-
-
-export type MutationActivateArgs = {
-  activate: ActivateInput;
 };
 
 
 export type MutationContactArgs = {
   contact: ContactInput;
-};
-
-
-export type MutationDeleteMeArgs = {
-  deleteMe: DeleteMeInput;
 };
 
 
@@ -498,78 +451,11 @@ export type MutationKineticLightSaveArgs = {
   song: KineticLightSongInput;
 };
 
-
-export type MutationPasswordChangeCompleteArgs = {
-  passwordChangeComplete: PasswordChangeCompleteInput;
-};
-
-
-export type MutationPasswordChangeConfirmArgs = {
-  passwordChangeConfirm: PasswordChangeConfirmInput;
-};
-
-
-export type MutationPasswordChangeRequestArgs = {
-  passwordChangeRequest: PasswordChangeRequestInput;
-};
-
-
-export type MutationRegisterArgs = {
-  register: RegisterInput;
-};
-
-
-export type MutationSignInArgs = {
-  signIn: SignInInput;
-};
-
-
-export type MutationSocialSignInArgs = {
-  socialSignIn: SocialSignInInput;
-};
-
-
-export type MutationUpdateMeArgs = {
-  updateMe: UpdateMeInput;
-};
-
-export type PasswordChange = {
-  __typename?: 'PasswordChange';
-  expiresAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  status: PasswordChangeStatus;
-};
-
-export type PasswordChangeCompleteInput = {
-  id: Scalars['ID']['input'];
-};
-
-export type PasswordChangeConfirmInput = {
-  id: Scalars['ID']['input'];
-  secret: Scalars['String']['input'];
-};
-
-export type PasswordChangeRequestInput = {
-  currentPassword: Scalars['String']['input'];
-  password: Scalars['String']['input'];
-};
-
-export enum PasswordChangeStatus {
-  Confirmed = 'CONFIRMED',
-  Expired = 'EXPIRED',
-  Pending = 'PENDING'
-}
-
 export type Portfolio = {
   __typename?: 'Portfolio';
   path?: Maybe<Scalars['String']['output']>;
   portfolioGUID?: Maybe<Scalars['UUID']['output']>;
 };
-
-export enum Provider {
-  Apple = 'apple',
-  Google = 'google'
-}
 
 export type Query = {
   __typename?: 'Query';
@@ -599,7 +485,6 @@ export type Query = {
   kineticLightReadings: Array<KineticLightReading>;
   /** The caller's songs that are ready to play, newest first. */
   kineticLightSongs: Array<KineticLightSong>;
-  me?: Maybe<MePayload>;
   /**
    * The site owner's mentoring record, as their public ADPList profile shows it.
    *
@@ -608,10 +493,8 @@ export type Query = {
    * has not been read yet.
    */
   mentorship?: Maybe<Mentorship>;
-  /** The signed-in user's request that is still waiting or confirmed, so a reloaded page can pick it up. */
-  passwordChange?: Maybe<PasswordChange>;
-  /** Whether the emailed link can still be confirmed. Any session may ask: the secret is the proof. */
-  passwordChangeLink: Scalars['Boolean']['output'];
+  /** The portfolio pieces the caller may open. Empty for an anonymous session. */
+  portfolios: Array<Portfolio>;
   /**
    * Find taxa by name.
    *
@@ -669,11 +552,6 @@ export type QueryKineticLightReadingArgs = {
 };
 
 
-export type QueryPasswordChangeLinkArgs = {
-  passwordChangeLink: PasswordChangeConfirmInput;
-};
-
-
 export type QueryTaxonSearchArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   query: Scalars['String']['input'];
@@ -700,42 +578,18 @@ export type QueryTreeOfLifeSubtreesArgs = {
   ottIds?: InputMaybe<Array<Scalars['Int']['input']>>;
 };
 
-export type RegisterInput = {
-  email: Scalars['EmailAddress']['input'];
-  firstName?: InputMaybe<Scalars['String']['input']>;
-  lastName?: InputMaybe<Scalars['String']['input']>;
-  password: Scalars['String']['input'];
-};
-
-export type SignInInput = {
-  email: Scalars['EmailAddress']['input'];
-  password: Scalars['String']['input'];
-};
-
-export type SocialSignInInput = {
-  provider: Provider;
-  token: Scalars['String']['input'];
-};
-
 export type Subscription = {
   __typename?: 'Subscription';
   /** Pushes the whole conversation on every change. */
   imageAgentThreadUpdated: ImageAgentThread;
   /** Pushes each of the caller's readings as it fills in and when it finishes. */
   kineticLightReadingUpdated: KineticLightReading;
-  /** The request's status now and on every change, until it is confirmed or expires. */
-  passwordChangeUpdated: PasswordChange;
   /** Pushes when async studio generation settles (READY, ERROR, or EXHAUSTED). */
   taxonVisualUpdated: TaxonVisual;
 };
 
 
 export type SubscriptionImageAgentThreadUpdatedArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type SubscriptionPasswordChangeUpdatedArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -842,11 +696,6 @@ export type TreeOfLifeNode = {
   visualStatus?: Maybe<TaxonVisualStatus>;
 };
 
-export type UpdateMeInput = {
-  firstName?: InputMaybe<Scalars['String']['input']>;
-  lastName?: InputMaybe<Scalars['String']['input']>;
-};
-
 export type WithIndex<TObject> = TObject & Record<string, any>;
 export type ResolversObject<TObject> = WithIndex<TObject>;
 
@@ -921,12 +770,10 @@ export type DirectiveResolverFn<TResult = Record<PropertyKey, never>, TParent = 
 
 /** Mapping between all available schema types and the resolvers types */
 export type ResolversTypes = ResolversObject<{
-  ActivateInput: ActivateInput;
   Asset: ResolverTypeWrapper<Asset>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
   ContactInput: ContactInput;
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
-  DeleteMeInput: DeleteMeInput;
   EmailAddress: ResolverTypeWrapper<Scalars['EmailAddress']['output']>;
   Float: ResolverTypeWrapper<Scalars['Float']['output']>;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
@@ -958,24 +805,14 @@ export type ResolversTypes = ResolversObject<{
   KineticLightStage: KineticLightStage;
   KineticLightStatus: KineticLightStatus;
   KineticLightVoice: KineticLightVoice;
-  MePayload: ResolverTypeWrapper<MePayload>;
   Mentorship: ResolverTypeWrapper<Mentorship>;
   MentorshipQuote: ResolverTypeWrapper<MentorshipQuote>;
   MentorshipReviews: ResolverTypeWrapper<MentorshipReviews>;
   MentorshipSession: ResolverTypeWrapper<MentorshipSession>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
   NonEmptyString: ResolverTypeWrapper<Scalars['NonEmptyString']['output']>;
-  PasswordChange: ResolverTypeWrapper<PasswordChange>;
-  PasswordChangeCompleteInput: PasswordChangeCompleteInput;
-  PasswordChangeConfirmInput: PasswordChangeConfirmInput;
-  PasswordChangeRequestInput: PasswordChangeRequestInput;
-  PasswordChangeStatus: PasswordChangeStatus;
   Portfolio: ResolverTypeWrapper<Portfolio>;
-  Provider: Provider;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
-  RegisterInput: RegisterInput;
-  SignInInput: SignInInput;
-  SocialSignInInput: SocialSignInInput;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   Subscription: ResolverTypeWrapper<Record<PropertyKey, never>>;
   TaxonSearchResult: ResolverTypeWrapper<TaxonSearchResult>;
@@ -987,17 +824,14 @@ export type ResolversTypes = ResolversObject<{
   TreeOfLifeNode: ResolverTypeWrapper<TreeOfLifeNode>;
   URL: ResolverTypeWrapper<Scalars['URL']['output']>;
   UUID: ResolverTypeWrapper<Scalars['UUID']['output']>;
-  UpdateMeInput: UpdateMeInput;
 }>;
 
 /** Mapping between all available schema types and the resolvers parents */
 export type ResolversParentTypes = ResolversObject<{
-  ActivateInput: ActivateInput;
   Asset: Asset;
   Boolean: Scalars['Boolean']['output'];
   ContactInput: ContactInput;
   DateTime: Scalars['DateTime']['output'];
-  DeleteMeInput: DeleteMeInput;
   EmailAddress: Scalars['EmailAddress']['output'];
   Float: Scalars['Float']['output'];
   ID: Scalars['ID']['output'];
@@ -1018,22 +852,14 @@ export type ResolversParentTypes = ResolversObject<{
   KineticLightSection: KineticLightSection;
   KineticLightSong: KineticLightSong;
   KineticLightSongInput: KineticLightSongInput;
-  MePayload: MePayload;
   Mentorship: Mentorship;
   MentorshipQuote: MentorshipQuote;
   MentorshipReviews: MentorshipReviews;
   MentorshipSession: MentorshipSession;
   Mutation: Record<PropertyKey, never>;
   NonEmptyString: Scalars['NonEmptyString']['output'];
-  PasswordChange: PasswordChange;
-  PasswordChangeCompleteInput: PasswordChangeCompleteInput;
-  PasswordChangeConfirmInput: PasswordChangeConfirmInput;
-  PasswordChangeRequestInput: PasswordChangeRequestInput;
   Portfolio: Portfolio;
   Query: Record<PropertyKey, never>;
-  RegisterInput: RegisterInput;
-  SignInInput: SignInInput;
-  SocialSignInInput: SocialSignInInput;
   String: Scalars['String']['output'];
   Subscription: Record<PropertyKey, never>;
   TaxonSearchResult: TaxonSearchResult;
@@ -1042,7 +868,6 @@ export type ResolversParentTypes = ResolversObject<{
   TreeOfLifeNode: TreeOfLifeNode;
   URL: Scalars['URL']['output'];
   UUID: Scalars['UUID']['output'];
-  UpdateMeInput: UpdateMeInput;
 }>;
 
 export type PublicDirectiveArgs = { };
@@ -1182,17 +1007,6 @@ export type KineticLightSongResolvers<ContextType = Context, ParentType extends 
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 }>;
 
-export type MePayloadResolvers<ContextType = Context, ParentType extends ResolversParentTypes['MePayload'] = ResolversParentTypes['MePayload']> = ResolversObject<{
-  active?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  aud?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  avatar?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  email?: Resolver<Maybe<ResolversTypes['EmailAddress']>, ParentType, ContextType>;
-  firstName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  lastName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  portfolios?: Resolver<Array<ResolversTypes['Portfolio']>, ParentType, ContextType>;
-  userGUID?: Resolver<Maybe<ResolversTypes['UUID']>, ParentType, ContextType>;
-}>;
-
 export type MentorshipResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Mentorship'] = ResolversParentTypes['Mentorship']> = ResolversObject<{
   fetchedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   quotes?: Resolver<Array<ResolversTypes['MentorshipQuote']>, ParentType, ContextType>;
@@ -1219,34 +1033,17 @@ export type MentorshipSessionResolvers<ContextType = Context, ParentType extends
 }>;
 
 export type MutationResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = ResolversObject<{
-  activate?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationActivateArgs, 'activate'>>;
   contact?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationContactArgs, 'contact'>>;
-  deleteMe?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationDeleteMeArgs, 'deleteMe'>>;
   imageAgentRetry?: Resolver<ResolversTypes['ImageAgentThread'], ParentType, ContextType, RequireFields<MutationImageAgentRetryArgs, 'threadId'>>;
   imageAgentSend?: Resolver<ResolversTypes['ImageAgentThread'], ParentType, ContextType, RequireFields<MutationImageAgentSendArgs, 'text'>>;
   kineticLightArrange?: Resolver<ResolversTypes['KineticLightReading'], ParentType, ContextType, RequireFields<MutationKineticLightArrangeArgs, 'id' | 'outline'>>;
   kineticLightRead?: Resolver<ResolversTypes['KineticLightReading'], ParentType, ContextType, RequireFields<MutationKineticLightReadArgs, 'file'>>;
   kineticLightSave?: Resolver<ResolversTypes['KineticLightReading'], ParentType, ContextType, RequireFields<MutationKineticLightSaveArgs, 'song'>>;
-  passwordChangeComplete?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationPasswordChangeCompleteArgs, 'passwordChangeComplete'>>;
-  passwordChangeConfirm?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationPasswordChangeConfirmArgs, 'passwordChangeConfirm'>>;
-  passwordChangeRequest?: Resolver<ResolversTypes['PasswordChange'], ParentType, ContextType, RequireFields<MutationPasswordChangeRequestArgs, 'passwordChangeRequest'>>;
-  refreshToken?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  register?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRegisterArgs, 'register'>>;
-  signIn?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationSignInArgs, 'signIn'>>;
-  signOut?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  socialSignIn?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationSocialSignInArgs, 'socialSignIn'>>;
-  updateMe?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUpdateMeArgs, 'updateMe'>>;
 }>;
 
 export interface NonEmptyStringScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['NonEmptyString'], any> {
   name: 'NonEmptyString';
 }
-
-export type PasswordChangeResolvers<ContextType = Context, ParentType extends ResolversParentTypes['PasswordChange'] = ResolversParentTypes['PasswordChange']> = ResolversObject<{
-  expiresAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  status?: Resolver<ResolversTypes['PasswordChangeStatus'], ParentType, ContextType>;
-}>;
 
 export type PortfolioResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Portfolio'] = ResolversParentTypes['Portfolio']> = ResolversObject<{
   path?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -1265,10 +1062,8 @@ export type QueryResolvers<ContextType = Context, ParentType extends ResolversPa
   kineticLightReading?: Resolver<Maybe<ResolversTypes['KineticLightReading']>, ParentType, ContextType, RequireFields<QueryKineticLightReadingArgs, 'id'>>;
   kineticLightReadings?: Resolver<Array<ResolversTypes['KineticLightReading']>, ParentType, ContextType>;
   kineticLightSongs?: Resolver<Array<ResolversTypes['KineticLightSong']>, ParentType, ContextType>;
-  me?: Resolver<Maybe<ResolversTypes['MePayload']>, ParentType, ContextType>;
   mentorship?: Resolver<Maybe<ResolversTypes['Mentorship']>, ParentType, ContextType>;
-  passwordChange?: Resolver<Maybe<ResolversTypes['PasswordChange']>, ParentType, ContextType>;
-  passwordChangeLink?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<QueryPasswordChangeLinkArgs, 'passwordChangeLink'>>;
+  portfolios?: Resolver<Array<ResolversTypes['Portfolio']>, ParentType, ContextType>;
   taxonSearch?: Resolver<Array<ResolversTypes['TaxonSearchResult']>, ParentType, ContextType, RequireFields<QueryTaxonSearchArgs, 'limit' | 'query'>>;
   taxonVisual?: Resolver<ResolversTypes['TaxonVisual'], ParentType, ContextType, RequireFields<QueryTaxonVisualArgs, 'name' | 'ottId'>>;
   treeOfLifeSubtree?: Resolver<Maybe<ResolversTypes['TreeOfLifeNode']>, ParentType, ContextType, RequireFields<QueryTreeOfLifeSubtreeArgs, 'heightLimit'>>;
@@ -1278,7 +1073,6 @@ export type QueryResolvers<ContextType = Context, ParentType extends ResolversPa
 export type SubscriptionResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Subscription'] = ResolversParentTypes['Subscription']> = ResolversObject<{
   imageAgentThreadUpdated?: SubscriptionResolver<ResolversTypes['ImageAgentThread'], "imageAgentThreadUpdated", ParentType, ContextType, RequireFields<SubscriptionImageAgentThreadUpdatedArgs, 'id'>>;
   kineticLightReadingUpdated?: SubscriptionResolver<ResolversTypes['KineticLightReading'], "kineticLightReadingUpdated", ParentType, ContextType>;
-  passwordChangeUpdated?: SubscriptionResolver<ResolversTypes['PasswordChange'], "passwordChangeUpdated", ParentType, ContextType, RequireFields<SubscriptionPasswordChangeUpdatedArgs, 'id'>>;
   taxonVisualUpdated?: SubscriptionResolver<ResolversTypes['TaxonVisual'], "taxonVisualUpdated", ParentType, ContextType, RequireFields<SubscriptionTaxonVisualUpdatedArgs, 'ottId'>>;
 }>;
 
@@ -1346,14 +1140,12 @@ export type Resolvers<ContextType = Context> = ResolversObject<{
   KineticLightReading?: KineticLightReadingResolvers<ContextType>;
   KineticLightSection?: KineticLightSectionResolvers<ContextType>;
   KineticLightSong?: KineticLightSongResolvers<ContextType>;
-  MePayload?: MePayloadResolvers<ContextType>;
   Mentorship?: MentorshipResolvers<ContextType>;
   MentorshipQuote?: MentorshipQuoteResolvers<ContextType>;
   MentorshipReviews?: MentorshipReviewsResolvers<ContextType>;
   MentorshipSession?: MentorshipSessionResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
   NonEmptyString?: GraphQLScalarType;
-  PasswordChange?: PasswordChangeResolvers<ContextType>;
   Portfolio?: PortfolioResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   Subscription?: SubscriptionResolvers<ContextType>;
