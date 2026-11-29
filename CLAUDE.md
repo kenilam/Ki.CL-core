@@ -15,6 +15,7 @@ yarn development            # codegen + start Server (tsx watch, NODE_ENV=develo
 yarn production              # codegen + start Server (NODE_ENV=production)
 yarn build                   # codegen + tsc --noEmit (typecheck only, no test suite exists)
 yarn lint                    # oxlint
+make words            # this repo's English to the local Ki.CL-i18n at I18N_URL; words.prune a release later
 ```
 
 There is no test runner configured - verification is `yarn build` (typecheck) and `yarn lint`.
@@ -113,14 +114,14 @@ Work that carries on after the request that asked for it (an image agent turn, a
 Events reach subscribers on every instance through one change stream per process (`mongodb/changes.ts`) over `image_agent_threads`, `kinetic_light_readings` and `tree_of_life`. A module registers with `onChange` how its records become events, and while the stream is open it doesn't publish its own writes. If the stream can't open, writes are published in-process again until it does. Atlas Flex may allow only a few change streams per cluster, shared by `dev`, production and local servers, so each process opens one and the API's `maxScale` stays low. Every subscription is answered first with what's true now (`helpers/starting-with.ts`), then with each update. A phone drops the WebSocket whenever its browser leaves the foreground, and an update sent while it's down is lost; the client re-subscribes when it reconnects, so the catch-up brings it level. A thread and a plate send their record, and readings send the caller's in progress or changed in the last 30 minutes.
 
 ### User-facing text
-No sentence a person reads is written in the code. Error messages, validation messages, the image agent's fixed lines and the emails are in `Server/locales/en-US/api.json` and `Server/locales/en-US/email.json`, and reach [Ki.CL-i18n](https://github.com/kenilam/Ki.CL-i18n), which owns the `translations` collection, when core deploys: the `Words` step in `cloudbuild.yaml` sends `Server/locales` before the new code goes live.
+No sentence a person reads is written in the code. Error messages, validation messages, the image agent's fixed lines and the emails are in `Server/locales/en-US/api.json` and `Server/locales/en-US/email.json`, and reach [Ki.CL-i18n](https://github.com/kenilam/Ki.CL-i18n), which owns the `translations` collection, when core deploys: the `Words` step in `cloudbuild.yaml` sends `Server/locales` with `scripts/words.mjs` before the new code goes live. Locally, `make words` sends it to the Ki.CL-i18n service at `I18N_URL`.
 
 `translate(namespace, key, values?)` in `Server/helpers/translate.ts` reads a string. It is synchronous: it answers from a copy kept in memory (`Server/data-sources/i18n/words.ts`), which asks `Ki.CL-i18n`'s `/internal/translations` for the translations of exactly the English in the JSON files, before the server listens and again every 60 seconds, and from the JSON file for English or a key `Ki.CL-i18n` doesn't have yet. So a new key works before it is translated. It follows i18next for what the files use: `{{name}}` values, `context` (`key_<context>`), plural forms picked with `Intl.PluralRules` for the language (`key_one`, `key_few`, `key_other`, and `key_zero` for 0 when it exists) and `$t(other_key)` within the namespace.
 
 ### Languages
 The request's `Accept-Language` header picks the language, and nothing else does: no argument, no custom header. `Server/middleware/accept-language.ts` sends it to `Ki.CL-i18n`'s `/internal/accept-language`, which answers with the complete languages it matches, highest `q` first, `en-US` last, and runs the request inside an `AsyncLocalStorage` with that list (`Server/helpers/accept-language.ts`). Each answer is kept for a minute (`Server/data-sources/i18n/index.ts`), and one that fails gives `en-US`. `translate()` answers in the first language of the list. The site's words, the list of languages and its live updates are `Ki.CL-i18n`'s fields, not core's. Work a request starts, such as the image agent's turn, keeps the request's languages. Outside a request the language is `en-US`.
 
-- The languages, the strings and the translate runs belong to `Ki.CL-i18n`: it keeps the `locales`, `translations` and `translation_runs` collections, translates on dev and copies to production, and has the commands that change them (`make locales.add`, `make translations.diff` and the rest). Core never reads them; it asks `Ki.CL-i18n` at `I18N_URL`.
+- The languages, the strings and the translate runs belong to `Ki.CL-i18n`: it keeps the `locales`, `translations` and `translation_runs` collections, translates on dev and copies to production, and has the commands that change them (`make locales.add`, `make translations.translate` and the rest). Core never reads them; it asks `Ki.CL-i18n` at `I18N_URL`.
 - `en-US` is `SOURCE` (`Server/helpers/language.ts`), the language the files are written in.
 - Names follow the standard they come from: the field is `accept-language` in Mongo, and `acceptLanguage` only where a hyphen can't be written (TS, GraphQL).
 - Resolvers are loaded with `import()` in `Server/schema.ts`. `loadFilesSync` used `require()`, which gave the resolvers their own copy of every module, with its own `AsyncLocalStorage` and copy of the words.
@@ -130,7 +131,7 @@ To add a string:
 - Read it where the message is produced, on each call, not into a module-level constant: `throw NotFound(translate('api', 'error_user_not_found'))`. The error factories in `Server/errors` take the finished message, and their defaults are translated already (`Unauthenticated()`). The `extensions.code` values are what clients depend on and do not change.
 - In a valibot schema use `message('validation_email')` from `Server/helpers/validation/message.ts`. It hands valibot a function, so the schema stays at module level and the text is read when a check fails.
 - In an email, the templates call `t('key')` and the `.ts` beside each one builds the subject and the plain-text body from the same keys. `layout.pug` takes `language`.
-- A deploy sends the English, and `Ki.CL-i18n` translates it. To remove strings, run `make translations.prune DIR=../Ki.CL-core/Server/locales` in `Ki.CL-i18n` a release after the one that stops reading them.
+- A deploy sends the English, and `Ki.CL-i18n` translates it. To remove strings, run `make words.prune` a release after the one that stops reading them.
 
 Not copy, and left in the code: prompts sent to models, log lines, script output, errors thrown for developers, GraphQL descriptions, and machine-readable bodies such as `{ "error": "Unauthorized" }`.
 
