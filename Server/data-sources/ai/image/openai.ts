@@ -1,4 +1,4 @@
-import { throwIfProviderLimitError } from 'server/data-sources/ai/provider-limit-error.js';
+import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
 
 const OPENAI_IMAGES_URL = 'https://api.openai.com/v1/images/generations';
 const MODEL = 'gpt-image-1';

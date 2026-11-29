@@ -1,4 +1,8 @@
-import { translate, type Key, type Values } from 'server/helpers/translate.js';
+import {
+  translate,
+  type Key,
+  type Values,
+} from '@/Server/helpers/translate.js';
 
 /**
  * A valibot message that is read when the check fails, not when the schema is

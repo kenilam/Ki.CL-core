@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { validate } from 'server/helpers/validation/validate.js';
+import { validate } from '@/Server/helpers/validation/validate.js';
 import { ContactSchema } from './validation.js';
-import { ContactMessages } from 'server/data-sources/mongodb/contact-messages/model.js';
-import { Gmail } from 'server/data-sources/google/index.js';
-import { Unauthenticated, Unavailable } from 'server/errors/index.js';
-import type { Context } from 'server/context/index.js';
+import { ContactMessages } from '@/Server/data-sources/mongodb/contact-messages/model.js';
+import { Gmail } from '@/Server/data-sources/google/index.js';
+import { Unauthenticated, Unavailable } from '@/Server/errors/index.js';
+import type { Context } from '@/Server/context/index.js';
 import { assertWithinQuota, retentionMs } from './quota.js';
-import { translate } from 'server/helpers/translate.js';
+import { translate } from '@/Server/helpers/translate.js';
 
 /** The inbox messages go to. Development has no mailer, so any name will do there. */
 function inbox(): string {

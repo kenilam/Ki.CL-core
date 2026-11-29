@@ -6,7 +6,7 @@ import {
   type KineticLightChord,
   type KineticLightSource,
   type KineticLightStage,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 
 const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 

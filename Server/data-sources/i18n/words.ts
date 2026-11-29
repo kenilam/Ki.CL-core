@@ -1,7 +1,7 @@
-import * as i18n from 'server/data-sources/i18n/index.js';
-import { SOURCE } from 'server/helpers/language.js';
-import api from 'server/locales/en-US/api.json' with { type: 'json' };
-import email from 'server/locales/en-US/email.json' with { type: 'json' };
+import * as i18n from '@/Server/data-sources/i18n/index.js';
+import { SOURCE } from '@/Server/helpers/language.js';
+import api from '@/Server/locales/en-US/api.json' with { type: 'json' };
+import email from '@/Server/locales/en-US/email.json' with { type: 'json' };
 
 const TTL_MS = 60_000;
 const ENGLISH = { api, email };

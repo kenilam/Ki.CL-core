@@ -1,18 +1,18 @@
 import { withFilter } from 'graphql-subscriptions';
 
-import type { Context } from 'server/context/index.js';
-import { anyProviderAvailable } from 'server/data-sources/ai/failover.js';
-import { buildImageProviders } from 'server/data-sources/ai/image/index.js';
-import { waitForPlate } from 'server/data-sources/mongodb/tree-of-life/plates.js';
+import type { Context } from '@/Server/context/index.js';
+import { anyProviderAvailable } from '@/Server/data-sources/ai/failover.js';
+import { buildImageProviders } from '@/Server/data-sources/ai/image/index.js';
+import { waitForPlate } from '@/Server/data-sources/mongodb/tree-of-life/plates.js';
 import {
   claimPlate,
   plateClaimed,
-} from 'server/data-sources/mongodb/tree-of-life/claim.js';
-import { TreeOfLifeNodes } from 'server/data-sources/mongodb/tree-of-life/model.js';
-import { ensureTreeOfLifeNodeByOttId } from 'server/data-sources/mongodb/tree-of-life/persist.js';
-import { validate } from 'server/helpers/validation/validate.js';
-import { startingWith } from 'server/helpers/starting-with.js';
-import { TaxonVisualStatus } from 'server/types/graphql.js';
+} from '@/Server/data-sources/mongodb/tree-of-life/claim.js';
+import { TreeOfLifeNodes } from '@/Server/data-sources/mongodb/tree-of-life/model.js';
+import { ensureTreeOfLifeNodeByOttId } from '@/Server/data-sources/mongodb/tree-of-life/persist.js';
+import { validate } from '@/Server/helpers/validation/validate.js';
+import { startingWith } from '@/Server/helpers/starting-with.js';
+import { TaxonVisualStatus } from '@/Server/types/graphql.js';
 import { taxonVisualObjectExists } from './generate-image.js';
 import { TAXON_VISUAL_UPDATED, taxonVisualPubSub } from './pubsub.js';
 import { toResult, toVisualScore } from './result.js';

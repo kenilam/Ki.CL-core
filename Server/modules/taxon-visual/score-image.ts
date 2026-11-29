@@ -1,7 +1,7 @@
-import { imageContentType } from 'server/helpers/image-format.js';
-import { parseModelJson } from 'server/helpers/parse-model-json.js';
-import { runProviderFailover } from 'server/data-sources/ai/failover.js';
-import { buildVisionProviders } from 'server/data-sources/ai/vision/index.js';
+import { imageContentType } from '@/Server/helpers/image-format.js';
+import { parseModelJson } from '@/Server/helpers/parse-model-json.js';
+import { runProviderFailover } from '@/Server/data-sources/ai/failover.js';
+import { buildVisionProviders } from '@/Server/data-sources/ai/vision/index.js';
 import {
   buildScoreImageSystemPrompt,
   buildScoreImageUserPrompt,

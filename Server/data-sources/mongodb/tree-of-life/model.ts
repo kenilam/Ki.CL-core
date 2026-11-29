@@ -4,7 +4,7 @@ import {
   TaxonVisualExhaustion,
   TaxonVisualStatus,
   type TaxonVisualScore,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 
 export type TreeOfLifeVisualScore = Omit<TaxonVisualScore, '__typename'>;
 

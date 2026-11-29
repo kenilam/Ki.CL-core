@@ -1,5 +1,5 @@
-import type { ProviderAttempt } from 'server/data-sources/ai/failover.js';
-import type { TextChatOptions } from 'server/data-sources/ai/types.js';
+import type { ProviderAttempt } from '@/Server/data-sources/ai/failover.js';
+import type { TextChatOptions } from '@/Server/data-sources/ai/types.js';
 import {
   chatGemini,
   generateDescriptionGemini,

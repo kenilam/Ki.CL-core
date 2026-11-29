@@ -1,8 +1,8 @@
 import {
   runLater,
   type RunPayload,
-} from 'server/data-sources/google/tasks/index.js';
-import { releasePlate } from 'server/data-sources/mongodb/tree-of-life/claim.js';
+} from '@/Server/data-sources/google/tasks/index.js';
+import { releasePlate } from '@/Server/data-sources/mongodb/tree-of-life/claim.js';
 import { runDescriptionOnly, runGeneration, runRegeneration } from './runs.js';
 
 type Plate = {

@@ -1,10 +1,10 @@
-import { ImageAgentThreads } from 'server/data-sources/mongodb/image-agent-threads/model.js';
-import { notify, text } from 'server/data-sources/notifications/notify.js';
+import { ImageAgentThreads } from '@/Server/data-sources/mongodb/image-agent-threads/model.js';
+import { notify, text } from '@/Server/data-sources/notifications/notify.js';
 import {
   ImageAgentMessageKind,
   ImageAgentRole,
   ImageAgentThreadStatus,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 import type { ImageAgentThreadResult } from './types.js';
 
 const THREADS = ImageAgentThreads.collection.collectionName;

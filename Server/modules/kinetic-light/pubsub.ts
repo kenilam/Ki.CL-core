@@ -3,8 +3,8 @@ import { PubSub } from 'graphql-subscriptions';
 import {
   onChange,
   watchingChanges,
-} from 'server/data-sources/mongodb/changes.js';
-import { KineticLightReadings } from 'server/data-sources/mongodb/kinetic-light-readings/model.js';
+} from '@/Server/data-sources/mongodb/changes.js';
+import { KineticLightReadings } from '@/Server/data-sources/mongodb/kinetic-light-readings/model.js';
 import { toResult, type LeanReading, type ReadingResult } from './result.js';
 
 export const kineticLightPubSub = new PubSub<{

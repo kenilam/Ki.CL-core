@@ -1,4 +1,4 @@
-import type { ProviderAttempt } from 'server/data-sources/ai/failover.js';
+import type { ProviderAttempt } from '@/Server/data-sources/ai/failover.js';
 import type { VisionChatOptions } from './types.js';
 import {
   chatGeminiVision,

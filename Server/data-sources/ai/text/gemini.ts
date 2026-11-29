@@ -1,9 +1,9 @@
-import { throwIfProviderLimitError } from 'server/data-sources/ai/provider-limit-error.js';
-import { parseModelList } from 'server/data-sources/ai/model-list.js';
+import { throwIfProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
+import { parseModelList } from '@/Server/data-sources/ai/model-list.js';
 import type {
   GeminiResponse,
   TextChatOptions,
-} from 'server/data-sources/ai/types.js';
+} from '@/Server/data-sources/ai/types.js';
 
 /**
  * Quality → capacity within Google (last org in the text pipeline).

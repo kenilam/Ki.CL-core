@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { message } from 'server/helpers/validation/message.js';
+import { message } from '@/Server/helpers/validation/message.js';
 
 export const MAX_FILE_BYTES = 8 * 1024 * 1024;
 export const MAX_FILE_SIZE = '8 MB';

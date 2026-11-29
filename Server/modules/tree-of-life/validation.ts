@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { message } from 'server/helpers/validation/message.js';
+import { message } from '@/Server/helpers/validation/message.js';
 
 /** Cellular organisms - Open Tree of Life synthetic root. */
 export const ROOT_OTT_ID = 93302;

@@ -1,5 +1,5 @@
-import { SOURCE } from 'server/helpers/language.js';
-import { withAcceptLanguages } from 'server/helpers/accept-language.js';
+import { SOURCE } from '@/Server/helpers/language.js';
+import { withAcceptLanguages } from '@/Server/helpers/accept-language.js';
 import { render, t } from './render.js';
 
 /** The message as it reaches the inbox. Replying answers the sender. */

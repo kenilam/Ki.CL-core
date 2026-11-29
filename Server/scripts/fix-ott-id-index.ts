@@ -6,7 +6,10 @@
  */
 import 'dotenv/config';
 
-import { connectDatabase, mongoose } from 'server/data-sources/mongodb/index.js';
+import {
+  connectDatabase,
+  mongoose,
+} from '@/Server/data-sources/mongodb/index.js';
 
 async function main() {
   await connectDatabase();

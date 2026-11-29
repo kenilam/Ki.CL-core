@@ -1,13 +1,13 @@
 import { Types } from 'mongoose';
 
-import { ProviderLimitError } from 'server/data-sources/ai/provider-limit-error.js';
-import { releasePlate } from 'server/data-sources/mongodb/tree-of-life/claim.js';
-import { TreeOfLifeNodes } from 'server/data-sources/mongodb/tree-of-life/model.js';
-import { settlePlate } from 'server/data-sources/mongodb/tree-of-life/plates.js';
+import { ProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
+import { releasePlate } from '@/Server/data-sources/mongodb/tree-of-life/claim.js';
+import { TreeOfLifeNodes } from '@/Server/data-sources/mongodb/tree-of-life/model.js';
+import { settlePlate } from '@/Server/data-sources/mongodb/tree-of-life/plates.js';
 import {
   TaxonVisualExhaustion,
   TaxonVisualStatus,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 import { generateTaxonDescription } from './generate-description.js';
 import { runTaxonVisualPipeline } from './pipeline.js';
 import { buildTaxonDescriptionPrompt } from './prompt.js';

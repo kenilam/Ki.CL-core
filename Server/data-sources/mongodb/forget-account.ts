@@ -1,10 +1,10 @@
 import {
   ContactMessages,
   type IContactMessage,
-} from 'server/data-sources/mongodb/contact-messages/model.js';
-import { forgetOwner } from 'server/data-sources/mongodb/forget-image-agent-owner.js';
-import { KineticLightReadings } from 'server/data-sources/mongodb/kinetic-light-readings/model.js';
-import { PortfolioAccess } from 'server/data-sources/mongodb/portfolio-access/model.js';
+} from '@/Server/data-sources/mongodb/contact-messages/model.js';
+import { forgetOwner } from '@/Server/data-sources/mongodb/forget-image-agent-owner.js';
+import { KineticLightReadings } from '@/Server/data-sources/mongodb/kinetic-light-readings/model.js';
+import { PortfolioAccess } from '@/Server/data-sources/mongodb/portfolio-access/model.js';
 
 /**
  * Removes what core keeps for a person whose account was deleted. Every step

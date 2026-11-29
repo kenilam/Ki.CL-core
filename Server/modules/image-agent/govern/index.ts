@@ -1,5 +1,5 @@
-import { ProviderLimitError } from 'server/data-sources/ai/provider-limit-error.js';
-import type { ImageAgentRejection } from 'server/types/graphql.js';
+import { ProviderLimitError } from '@/Server/data-sources/ai/provider-limit-error.js';
+import type { ImageAgentRejection } from '@/Server/types/graphql.js';
 import { classifyPrompt } from './classify.js';
 import { moderatePrompt, reasonForModeration } from './moderation.js';
 

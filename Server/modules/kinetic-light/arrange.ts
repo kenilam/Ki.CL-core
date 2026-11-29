@@ -1,18 +1,18 @@
 import * as v from 'valibot';
 
-import type { KineticLightReadingChord } from 'server/data-sources/mongodb/kinetic-light-readings/model.js';
+import type { KineticLightReadingChord } from '@/Server/data-sources/mongodb/kinetic-light-readings/model.js';
 import {
   runProviderFailover,
   UnusableReplyError,
-} from 'server/data-sources/ai/failover.js';
-import { buildTextChatProviders } from 'server/data-sources/ai/text/index.js';
-import { parseModelJson } from 'server/helpers/parse-model-json.js';
+} from '@/Server/data-sources/ai/failover.js';
+import { buildTextChatProviders } from '@/Server/data-sources/ai/text/index.js';
+import { parseModelJson } from '@/Server/helpers/parse-model-json.js';
 import {
   KineticLightBeat,
   KineticLightVoice,
   type KineticLightArrangement,
   type KineticLightPattern,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 import type { Outline } from './validation.js';
 
 const MAX_TOKENS = 6_000;

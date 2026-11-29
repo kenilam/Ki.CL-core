@@ -1,6 +1,6 @@
-import { ContactMessages } from 'server/data-sources/mongodb/contact-messages/model.js';
-import { TooManyRequests } from 'server/errors/index.js';
-import { translate } from 'server/helpers/translate.js';
+import { ContactMessages } from '@/Server/data-sources/mongodb/contact-messages/model.js';
+import { TooManyRequests } from '@/Server/errors/index.js';
+import { translate } from '@/Server/helpers/translate.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

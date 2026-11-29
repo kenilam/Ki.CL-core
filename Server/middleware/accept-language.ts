@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 
-import * as i18n from 'server/data-sources/i18n/index.js';
-import { withAcceptLanguages } from 'server/helpers/accept-language.js';
+import * as i18n from '@/Server/data-sources/i18n/index.js';
+import { withAcceptLanguages } from '@/Server/helpers/accept-language.js';
 
 // Mounted after express.json(): the body parser calls next() from a stream callback, which runs outside this context.
 export async function acceptLanguage(

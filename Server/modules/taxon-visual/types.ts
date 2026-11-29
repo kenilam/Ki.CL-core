@@ -1,4 +1,4 @@
-import type { TaxonVisual, TaxonVisualScore } from 'server/types/graphql.js';
+import type { TaxonVisual, TaxonVisualScore } from '@/Server/types/graphql.js';
 
 export type TaxonVisualScoreResult = Omit<TaxonVisualScore, '__typename'>;
 

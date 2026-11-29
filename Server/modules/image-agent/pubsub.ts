@@ -3,8 +3,8 @@ import { PubSub } from 'graphql-subscriptions';
 import {
   onChange,
   watchingChanges,
-} from 'server/data-sources/mongodb/changes.js';
-import { ImageAgentThreads } from 'server/data-sources/mongodb/image-agent-threads/model.js';
+} from '@/Server/data-sources/mongodb/changes.js';
+import { ImageAgentThreads } from '@/Server/data-sources/mongodb/image-agent-threads/model.js';
 import {
   toResult,
   type ImageAgentThreadResult,

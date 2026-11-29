@@ -1,8 +1,8 @@
-import * as words from 'server/data-sources/i18n/words.js';
-import { SOURCE } from 'server/helpers/language.js';
-import { currentAcceptLanguages } from 'server/helpers/accept-language.js';
-import api from 'server/locales/en-US/api.json' with { type: 'json' };
-import email from 'server/locales/en-US/email.json' with { type: 'json' };
+import * as words from '@/Server/data-sources/i18n/words.js';
+import { SOURCE } from '@/Server/helpers/language.js';
+import { currentAcceptLanguages } from '@/Server/helpers/accept-language.js';
+import api from '@/Server/locales/en-US/api.json' with { type: 'json' };
+import email from '@/Server/locales/en-US/email.json' with { type: 'json' };
 
 const BUNDLED = { api, email };
 

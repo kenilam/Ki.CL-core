@@ -1,4 +1,4 @@
-import type { TextChatOptions } from 'server/data-sources/ai/types.js';
+import type { TextChatOptions } from '@/Server/data-sources/ai/types.js';
 
 export type VisionChatOptions = TextChatOptions & {
   /** Raw image or PDF bytes - encoded per provider, never stored. */

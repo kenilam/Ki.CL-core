@@ -1,12 +1,12 @@
-import { validate } from 'server/helpers/validation/validate.js';
-import { BadUserInput, NotFound } from 'server/errors/index.js';
-import type { Context } from 'server/context/index.js';
+import { validate } from '@/Server/helpers/validation/validate.js';
+import { BadUserInput, NotFound } from '@/Server/errors/index.js';
+import type { Context } from '@/Server/context/index.js';
 import {
   TreeOfLifeSubtreeSchema,
   TreeOfLifeSubtreesSchema,
 } from './validation.js';
 import { resolveSubtreeRoots, type SubtreeKey } from './resolve-subtree.js';
-import { translate } from 'server/helpers/translate.js';
+import { translate } from '@/Server/helpers/translate.js';
 
 function throwOtolMiss(miss: { status: number; message?: string }): never {
   if (miss.status === 0) {

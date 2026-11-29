@@ -1,11 +1,11 @@
 import type {
   IImageAgentThread,
   ImageAgentThreadMessage,
-} from 'server/data-sources/mongodb/image-agent-threads/model.js';
+} from '@/Server/data-sources/mongodb/image-agent-threads/model.js';
 import type {
   ImageAgentMessage,
   ImageAgentThread,
-} from 'server/types/graphql.js';
+} from '@/Server/types/graphql.js';
 
 /** `asset` is resolved from `assetId`. Dates are Mongo's, not the branded scalar. */
 export type ImageAgentMessageResult = Omit<

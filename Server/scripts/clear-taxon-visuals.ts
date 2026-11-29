@@ -8,11 +8,14 @@
  */
 import 'dotenv/config';
 
-import { connectDatabase, mongoose } from 'server/data-sources/mongodb/index.js';
+import {
+  connectDatabase,
+  mongoose,
+} from '@/Server/data-sources/mongodb/index.js';
 
-import { Assets } from 'server/data-sources/mongodb/assets/model.js';
-import { TreeOfLifeNodes } from 'server/data-sources/mongodb/tree-of-life/model.js';
-import { getBucket } from 'server/data-sources/google/storage/bucket.js';
+import { Assets } from '@/Server/data-sources/mongodb/assets/model.js';
+import { TreeOfLifeNodes } from '@/Server/data-sources/mongodb/tree-of-life/model.js';
+import { getBucket } from '@/Server/data-sources/google/storage/bucket.js';
 
 const wipeTree = process.argv.includes('--wipe-tree');
 

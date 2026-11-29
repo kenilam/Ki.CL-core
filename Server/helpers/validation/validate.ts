@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import { GraphQLError } from 'graphql';
-import { translate } from 'server/helpers/translate.js';
+import { translate } from '@/Server/helpers/translate.js';
 
 export function validate<TSchema extends v.GenericSchema>(
   schema: TSchema,

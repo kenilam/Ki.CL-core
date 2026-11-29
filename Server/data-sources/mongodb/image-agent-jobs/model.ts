@@ -1,10 +1,10 @@
 import mongoose, { Schema, type Document, Types } from 'mongoose';
 
-import type { ImageAgentStyle } from 'server/types/graphql.js';
+import type { ImageAgentStyle } from '@/Server/types/graphql.js';
 import {
   ImageAgentScoreSchema,
   type ImageAgentJobScore,
-} from 'server/data-sources/mongodb/image-agent-score.js';
+} from '@/Server/data-sources/mongodb/image-agent-score.js';
 
 /**
  * Status of a drawing. Internal: the API shows the conversation, and a job is

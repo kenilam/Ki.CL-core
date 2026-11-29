@@ -1,8 +1,8 @@
 import {
   KineticLightFailure,
   KineticLightReadings,
-} from 'server/data-sources/mongodb/kinetic-light-readings/model.js';
-import { KineticLightStatus } from 'server/types/graphql.js';
+} from '@/Server/data-sources/mongodb/kinetic-light-readings/model.js';
+import { KineticLightStatus } from '@/Server/types/graphql.js';
 import { notifyReading } from './notify.js';
 import { toResult } from './result.js';
 

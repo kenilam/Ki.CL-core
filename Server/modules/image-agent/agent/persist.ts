@@ -1,13 +1,13 @@
 import { createHash } from 'node:crypto';
 
-import { Storage } from 'server/data-sources/google/index.js';
-import { Assets } from 'server/data-sources/mongodb/assets/model.js';
+import { Storage } from '@/Server/data-sources/google/index.js';
+import { Assets } from '@/Server/data-sources/mongodb/assets/model.js';
 import {
   imageContentType,
   imageExtension,
-} from 'server/helpers/image-format.js';
-import type { CreatedAsset } from 'server/data-sources/mongodb/assets/model.js';
-import type { GeneratedImage } from 'server/data-sources/ai/image/types.js';
+} from '@/Server/helpers/image-format.js';
+import type { CreatedAsset } from '@/Server/data-sources/mongodb/assets/model.js';
+import type { GeneratedImage } from '@/Server/data-sources/ai/image/types.js';
 
 /** Agent output sits under its own prefix in the pipeline bucket. */
 const OBJECT_PREFIX = 'agent/';

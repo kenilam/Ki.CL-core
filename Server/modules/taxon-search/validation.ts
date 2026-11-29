@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { message } from 'server/helpers/validation/message.js';
+import { message } from '@/Server/helpers/validation/message.js';
 
 /**
  * A blank query would match everything, so it is rejected rather than answered

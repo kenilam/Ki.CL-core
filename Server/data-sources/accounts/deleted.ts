@@ -1,7 +1,7 @@
 import type { protos } from '@google-cloud/pubsub';
 import type { Request, Response } from 'express';
 
-import { forgetAccount } from 'server/data-sources/mongodb/forget-account.js';
+import { forgetAccount } from '@/Server/data-sources/mongodb/forget-account.js';
 
 /** Sent by Ki.CL-identity once an account is deleted. */
 interface Deleted {

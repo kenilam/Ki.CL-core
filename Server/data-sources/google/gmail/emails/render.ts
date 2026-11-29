@@ -1,7 +1,11 @@
 import { join } from 'node:path';
 import pug from 'pug';
-import { currentAcceptLanguages } from 'server/helpers/accept-language.js';
-import { translate, type Key, type Values } from 'server/helpers/translate.js';
+import { currentAcceptLanguages } from '@/Server/helpers/accept-language.js';
+import {
+  translate,
+  type Key,
+  type Values,
+} from '@/Server/helpers/translate.js';
 
 const compiled = new Map<string, pug.compileTemplate>();
 

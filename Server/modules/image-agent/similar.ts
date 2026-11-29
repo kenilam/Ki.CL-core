@@ -1,5 +1,5 @@
-import { ImageAgentThreads } from 'server/data-sources/mongodb/image-agent-threads/model.js';
-import { ImageAgentRole } from 'server/types/graphql.js';
+import { ImageAgentThreads } from '@/Server/data-sources/mongodb/image-agent-threads/model.js';
+import { ImageAgentRole } from '@/Server/types/graphql.js';
 import { visible, type LeanImageAgentThread } from './types.js';
 
 /** Recent conversations looked through. Past this, a match is unlikely to be wanted. */

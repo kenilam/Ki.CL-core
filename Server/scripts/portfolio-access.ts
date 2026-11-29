@@ -16,9 +16,9 @@ import { randomUUID } from 'node:crypto';
 import {
   connectDatabase,
   mongoose,
-} from 'server/data-sources/mongodb/index.js';
-import { PortfolioAccess } from 'server/data-sources/mongodb/portfolio-access/model.js';
-import { Portfolios } from 'server/data-sources/mongodb/portfolios/model.js';
+} from '@/Server/data-sources/mongodb/index.js';
+import { PortfolioAccess } from '@/Server/data-sources/mongodb/portfolio-access/model.js';
+import { Portfolios } from '@/Server/data-sources/mongodb/portfolios/model.js';
 
 const USAGE =
   'Usage: portfolio-access.ts grant|revoke <path> <userGUID> | list|remove <path>';

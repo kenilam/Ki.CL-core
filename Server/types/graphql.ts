@@ -1,11 +1,11 @@
-import { DateTime } from '^/Codegen/scalars.js';
-import { EmailAddress } from '^/Codegen/scalars.js';
-import { JWT } from '^/Codegen/scalars.js';
-import { NonEmptyString } from '^/Codegen/scalars.js';
-import { URL } from '^/Codegen/scalars.js';
-import { UUID } from '^/Codegen/scalars.js';
+import { DateTime } from '@/Codegen/scalars.js';
+import { EmailAddress } from '@/Codegen/scalars.js';
+import { JWT } from '@/Codegen/scalars.js';
+import { NonEmptyString } from '@/Codegen/scalars.js';
+import { URL } from '@/Codegen/scalars.js';
+import { UUID } from '@/Codegen/scalars.js';
 import { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
-import { Context } from 'server/context/index.js';
+import { Context } from '@/Server/context/index.js';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type RequireFields<T, K extends keyof T> = Omit<T, K> & { [P in K]-?: NonNullable<T[P]> };

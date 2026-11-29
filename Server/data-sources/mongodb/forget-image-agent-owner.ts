@@ -1,7 +1,7 @@
-import { Storage } from 'server/data-sources/google/index.js';
-import { Assets } from 'server/data-sources/mongodb/assets/model.js';
-import { ImageAgentJobs } from 'server/data-sources/mongodb/image-agent-jobs/model.js';
-import { ImageAgentThreads } from 'server/data-sources/mongodb/image-agent-threads/model.js';
+import { Storage } from '@/Server/data-sources/google/index.js';
+import { Assets } from '@/Server/data-sources/mongodb/assets/model.js';
+import { ImageAgentJobs } from '@/Server/data-sources/mongodb/image-agent-jobs/model.js';
+import { ImageAgentThreads } from '@/Server/data-sources/mongodb/image-agent-threads/model.js';
 
 /** The agent's objects in the bucket, as `persistImage` names them. */
 const OBJECT = /\/taxon-visual\/(agent\/[^/?#]+)/;

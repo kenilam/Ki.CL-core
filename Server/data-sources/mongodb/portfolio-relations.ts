@@ -1,8 +1,8 @@
 import {
   Portfolios,
   type IPortfolio,
-} from 'server/data-sources/mongodb/portfolios/model.js';
-import { PortfolioAccess } from 'server/data-sources/mongodb/portfolio-access/model.js';
+} from '@/Server/data-sources/mongodb/portfolios/model.js';
+import { PortfolioAccess } from '@/Server/data-sources/mongodb/portfolio-access/model.js';
 
 /** The pieces a person may open, through their rows in `portfolio_access`. */
 export async function portfoliosOf(userGUID: string): Promise<IPortfolio[]> {
