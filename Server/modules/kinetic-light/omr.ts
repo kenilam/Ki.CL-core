@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 
+import * as clientKey from '@/Server/client-key.js';
 import * as environment from '@/Server/environment.js';
 
 const TIMEOUT_MS = 180_000;
@@ -40,7 +41,11 @@ export async function readNotes(
   const url = environment.KINETIC_LIGHT_OMR_URL;
   const response = await fetch(`${url}/read`, {
     method: 'POST',
-    headers: { 'Content-Type': mime, ...(await authorization(url)) },
+    headers: {
+      'Content-Type': mime,
+      [clientKey.HEADER]: environment.KICL_CLIENT_KEY,
+      ...(await authorization(url)),
+    },
     body: new Uint8Array(bytes),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });

@@ -3,6 +3,7 @@ import type { IncomingHttpHeaders } from 'node:http';
 import { GoogleAuth } from 'google-auth-library';
 
 import { SOURCE } from '@/Server/helpers/language.js';
+import * as clientKey from '@/Server/client-key.js';
 import * as environment from '@/Server/environment.js';
 
 const TTL_MS = 60_000;
@@ -38,6 +39,8 @@ async function ask<T>(
 
   try {
     const headers = new Headers(init.headers);
+
+    headers.set(clientKey.HEADER, environment.KICL_CLIENT_KEY);
 
     if (I18N_URL.startsWith('https://')) {
       auth ??= new GoogleAuth();
