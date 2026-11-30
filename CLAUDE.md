@@ -31,13 +31,13 @@ Codegen must be re-run (`yarn codegen`) after editing any `Server/modules/**/*.g
 
 ### Federation
 
-Core is a subgraph. [Ki.CL-api](https://github.com/kenilam/Ki.CL-api) is the api: it composes core with the other services into the graph the site calls at `/api`, and it owns the browser-facing client. The api reads each service's schema from the registry bucket, never from the service, so core builds its schema with `makeExecutableSchema` as before and has no `_service` or `_entities` fields.
+Core is a subgraph. [Ki.CL-api](https://github.com/kenilam/Ki.CL-api) is the api: it composes core with the other services into the graph the site calls at `/api`, and it owns the browser-facing client. The api reads each service's schema from the service itself, through Apollo Federation's `_service` field, so core's schema has `_service` and no `_entities`, since it has no entities.
 
-`Server/type-defs.ts` is the merged SDL; `Server/schema.ts` adds the resolvers to it. `Server/scripts/registry.ts` builds core's record, with federation's `@link` added to the SDL. It writes the record to the local registry (`record`), composes it with every other published record (`check`), and writes it (`publish`). `cloudbuild.yaml` runs `check` before deploying and `publish` after. Each service publishes `services/<name>.json` with its name, URL and SDL. The bucket comes from the `_REGISTRY_BUCKET` substitution.
+`Server/type-defs.ts` is the merged SDL; `Server/schema.ts` adds the resolvers to it and Apollo Federation's `_service` field from `Server/federation.ts`. `{ _service { sdl } }` on `/api` answers core's SDL under federation's `@link` header, behind the client key, and the api composes core from it at `KICL_CORE_URL`.
 
 The api refuses every root field without a session unless the service marks it `@public`, declared in `Server/modules/auth.graphql` and carried through composition by `@composeDirective`. Every session has passed a Turnstile check, so no field needs more than a session. If one ever does, the token gets the standard `scope` claim and the field federation's `@requiresScopes`. The mark is the only place a field's access is decided; core itself checks nothing.
 
-New services prefix their root fields with their name (`colourFieldPick`), and their `check` fails a field without it. Every type a new service returns also has an `id`, so any consumer's Apollo cache normalizes it with no config. Core's fields and types predate both rules and stay as they are; they leave core with their modules, renamed on the way out.
+New services prefix their root fields with their name (`colourFieldPick`), so none clashes in the api's graph. Every type a new service returns also has an `id`, so any consumer's Apollo cache normalizes it with no config. Core's fields and types predate both rules and stay as they are; they leave core with their modules, renamed on the way out.
 
 ### Module-per-feature schema
 
@@ -161,7 +161,6 @@ Every value that differs between machines or deployments comes from the environm
 
 - `NODE_ENV`: `development` or `production`. `make run` and `make run.production` set it, and so does the Dockerfile. Development lets every origin through CORS.
 - `PORT`: the port core listens on. Cloud Run sets it.
-- `SERVICE_URL` and `REGISTRY`: read only by `make registry.local`. `SERVICE_URL` is where an api on this machine reaches core, and `REGISTRY` the registry folder outside every repo that the api reads.
 - `MONGODB_ATLAS_URI` and `MONGODB_DATABASE`: the cluster and the database in it.
 - `CORS_ORIGINS`: the origins allowed outside development, comma-separated.
 - `GRAPHQL_INTROSPECTION` and `APOLLO_PLAYGROUND`: optional. `true` turns on introspection, and the playground with its GET routes; empty leaves them off.
@@ -178,8 +177,7 @@ Every value that differs between machines or deployments comes from the environm
 - `PUSH_SERVICE_ACCOUNT`: optional. The account Pub/Sub signs its pushes as. Empty, as locally, a push needs the client key like any other request.
 - `OPENAI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID` with `CLOUDFLARE_API_TOKEN`, `POLLINATIONS_API_KEY`, `GROQ_API_KEY` with `GROQ_TEXT_MODEL`, and `GEMINI_API_KEY`: optional. A provider without its key is skipped, except Pollinations, which works without one at lower limits. Groq has no default model, because it retires them.
 - `NOTIFICATIONS_TOPIC` and `NOTIFICATIONS_URL`: optional. The notifications topic in a deployment, or locally a notifications service to post to instead. With neither, no notification is sent.
-- `KICL_I18N_URL`: optional. Ki.CL-i18n's root, dev's by default: core asks it for its words and the visitor's languages, and `make words` sends this repo's English there. Empty answers everything in English.
-- `BUCKET`: read only by `scripts/words.mjs` in the deploy's `Words` step, to find Ki.CL-i18n in the registry when `KICL_I18N_URL` is empty. Leave it empty on your machine.
+- `KICL_I18N_URL`: optional. Ki.CL-i18n's root, dev's by default: core asks it for its words and the visitor's languages, and `make words` sends this repo's English there. Empty answers everything in English. The deploy's `Words` step takes it from the `_I18N_URL` substitution.
 
 ## Writing
 
