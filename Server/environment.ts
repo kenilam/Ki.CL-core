@@ -48,5 +48,5 @@ export const GROQ_TEXT_MODEL = optional('GROQ_TEXT_MODEL');
 export const GEMINI_API_KEY = optional('GEMINI_API_KEY');
 export const NOTIFICATIONS_TOPIC = optional('NOTIFICATIONS_TOPIC');
 export const NOTIFICATIONS_URL = optional('NOTIFICATIONS_URL');
-export const I18N_URL = optional('I18N_URL');
+export const KICL_I18N_URL = optional('KICL_I18N_URL');
 export const PUSH_SERVICE_ACCOUNT = optional('PUSH_SERVICE_ACCOUNT');
