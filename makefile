@@ -56,10 +56,6 @@ kinetic-light.examples:
 contact.forget:
 	@npx tsx Server/scripts/contact-messages.ts forget "$(EMAIL)"
 
-# This service's record for an api on this machine, at SERVICE_URL, in the registry folder in REGISTRY.
-registry.local:
-	@npx tsx Server/scripts/registry.ts record
-
 # This repo's English, sent to KICL_I18N_URL in .env the way each deploy's Words step sends it. A release later, words.prune also removes the keys the files no longer have.
 words:
 	@node --env-file-if-exists=.env scripts/words.mjs Server/locales

@@ -1,9 +1,11 @@
 import { makeExecutableSchema } from '@graphql-tools/schema';
 import { loadFiles } from '@graphql-tools/load-files';
 import { mergeResolvers } from '@graphql-tools/merge';
+import { print } from 'graphql';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import * as federation from './federation.js';
 import { typeDefs } from './type-defs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -18,7 +20,9 @@ const resolverFiles = await loadFiles(
   }
 );
 
+const subgraph = federation.subgraph(print(typeDefs));
+
 export const schema = makeExecutableSchema({
-  typeDefs,
-  resolvers: mergeResolvers(resolverFiles),
+  typeDefs: [typeDefs, subgraph.typeDefs],
+  resolvers: [mergeResolvers(resolverFiles), subgraph.resolvers],
 });
