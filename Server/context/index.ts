@@ -6,7 +6,7 @@ import * as accessTokens from '@/Server/helpers/access-tokens.js';
 import { wsAccessToken } from '@/Server/helpers/websocket.js';
 
 export interface Context {
-  /** The visitor's userGUID, from the access token the gateway verified. */
+  /** The visitor's userGUID, from the access token the api verified. */
   tokenPayload: { userGUID: string } | null;
   loaders: ReturnType<typeof createLoaders>;
 }

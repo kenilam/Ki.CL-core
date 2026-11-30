@@ -1,5 +1,5 @@
 """
 Anyone can call this field, with or without a session. Every other root field
-needs one, and the gateway refuses it with UNAUTHENTICATED.
+needs one, and the api refuses it with UNAUTHENTICATED.
 """
 directive @public on FIELD_DEFINITION
