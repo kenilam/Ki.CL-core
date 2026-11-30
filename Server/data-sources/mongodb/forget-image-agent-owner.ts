@@ -23,18 +23,13 @@ export async function forgetOwner(ownerGUID: string): Promise<void> {
   const assetIds = [...fromThreads, ...fromJobs].filter(Boolean);
   const assets = await Assets.find({ _id: { $in: assetIds } }, 'url');
 
-  // A picture left in the bucket is still served at its URL, so a failure is logged, not hidden.
+  // The files go first, so a delete that fails keeps the rows that point at them, and the event's retry finds them again.
   await Promise.all(
     assets.map(async ({ url }) => {
       const name = OBJECT.exec(url)?.[1];
 
       if (name) {
-        await Storage.deleteObject(name).catch((error) => {
-          return console.error(
-            `ImageAgent: ${name} was not removed from the bucket`,
-            error
-          );
-        });
+        await Storage.deleteObject(name);
       }
     })
   );
