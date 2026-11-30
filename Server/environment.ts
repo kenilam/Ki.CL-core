@@ -34,7 +34,6 @@ export const GOOGLE_STORAGE_SERVICE_ACCOUNT = optional(
 );
 export const API_RUNS_QUEUE = optional('API_RUNS_QUEUE');
 export const API_RUNS_URL = optional('API_RUNS_URL');
-export const API_RUNS_SERVICE_ACCOUNT = optional('API_RUNS_SERVICE_ACCOUNT');
 export const ADPLIST_MENTOR_SLUG = optional('ADPLIST_MENTOR_SLUG');
 export const MAILER_SERVICE = optional('MAILER_SERVICE');
 export const MAILER_USER = optional('MAILER_USER');
