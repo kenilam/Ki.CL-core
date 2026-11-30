@@ -15,7 +15,7 @@ yarn development            # codegen + start Server (tsx watch, NODE_ENV=develo
 yarn production              # codegen + start Server (NODE_ENV=production)
 yarn build                   # codegen + tsc --noEmit (typecheck only, no test suite exists)
 yarn lint                    # oxlint
-make words            # this repo's English to the local Ki.CL-i18n at I18N_URL; words.prune a release later
+make words            # this repo's English to Ki.CL-i18n at KICL_I18N_URL; words.prune a release later
 ```
 
 There is no test runner configured - verification is `yarn build` (typecheck) and `yarn lint`.
@@ -132,7 +132,7 @@ Events reach subscribers on every instance through one change stream per process
 
 ### User-facing text
 
-No sentence a person reads is written in the code. Error messages, validation messages, the image agent's fixed lines and the emails are in `Server/locales/en-US/api.json` and `Server/locales/en-US/email.json`, and reach [Ki.CL-i18n](https://github.com/kenilam/Ki.CL-i18n), which owns the `translations` collection, when core deploys: the `Words` step in `cloudbuild.yaml` sends `Server/locales` with `scripts/words.mjs` before the new code goes live. Locally, `make words` sends it to the Ki.CL-i18n service at `I18N_URL`.
+No sentence a person reads is written in the code. Error messages, validation messages, the image agent's fixed lines and the emails are in `Server/locales/en-US/api.json` and `Server/locales/en-US/email.json`, and reach [Ki.CL-i18n](https://github.com/kenilam/Ki.CL-i18n), which owns the `translations` collection, when core deploys: the `Words` step in `cloudbuild.yaml` sends `Server/locales` with `scripts/words.mjs` before the new code goes live. Locally, `make words` sends it to the Ki.CL-i18n service at `KICL_I18N_URL`.
 
 `translate(namespace, key, values?)` in `Server/helpers/translate.ts` reads a string. It is synchronous: it answers from a copy kept in memory (`Server/data-sources/i18n/words.ts`), which asks `Ki.CL-i18n`'s `/internal/translations` for the translations of exactly the English in the JSON files, before the server listens and again every 60 seconds, and from the JSON file for English or a key `Ki.CL-i18n` doesn't have yet. So a new key works before it is translated. It follows i18next for what the files use: `{{name}}` values, `context` (`key_<context>`), plural forms picked with `Intl.PluralRules` for the language (`key_one`, `key_few`, `key_other`, and `key_zero` for 0 when it exists) and `$t(other_key)` within the namespace.
 
@@ -140,7 +140,7 @@ No sentence a person reads is written in the code. Error messages, validation me
 
 The request's `Accept-Language` header picks the language, and nothing else does: no argument, no custom header. `Server/middleware/accept-language.ts` sends it to `Ki.CL-i18n`'s `/internal/accept-language`, which answers with the complete languages it matches, highest `q` first, `en-US` last, and runs the request inside an `AsyncLocalStorage` with that list (`Server/helpers/accept-language.ts`). Each answer is kept for a minute (`Server/data-sources/i18n/index.ts`), and one that fails gives `en-US`. `translate()` answers in the first language of the list. The site's words, the list of languages and its live updates are `Ki.CL-i18n`'s fields, not core's. Work a request starts, such as the image agent's turn, keeps the request's languages. Outside a request the language is `en-US`.
 
-- The languages, the strings and the translate runs belong to `Ki.CL-i18n`: it keeps the `locales`, `translations` and `translation_runs` collections, translates on dev and copies to production, and has the commands that change them (`make locales.add`, `make translations.translate` and the rest). Core never reads them; it asks `Ki.CL-i18n` at `I18N_URL`.
+- The languages, the strings and the translate runs belong to `Ki.CL-i18n`: it keeps the `locales`, `translations` and `translation_runs` collections, translates on dev and copies to production, and has the commands that change them (`make locales.add`, `make translations.translate` and the rest). Core never reads them; it asks `Ki.CL-i18n` at `KICL_I18N_URL`.
 - `en-US` is `SOURCE` (`Server/helpers/language.ts`), the language the files are written in.
 - Names follow the standard they come from: the field is `accept-language` in Mongo, and `acceptLanguage` only where a hyphen can't be written (TS, GraphQL).
 - Resolvers are loaded with `import()` in `Server/schema.ts`. `loadFilesSync` used `require()`, which gave the resolvers their own copy of every module, with its own `AsyncLocalStorage` and copy of the words.
@@ -178,8 +178,8 @@ Every value that differs between machines or deployments comes from the environm
 - `PUSH_SERVICE_ACCOUNT`: optional. The account Pub/Sub signs its pushes as. Empty, as locally, a push needs the client key like any other request.
 - `OPENAI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID` with `CLOUDFLARE_API_TOKEN`, `POLLINATIONS_API_KEY`, `GROQ_API_KEY` with `GROQ_TEXT_MODEL`, and `GEMINI_API_KEY`: optional. A provider without its key is skipped, except Pollinations, which works without one at lower limits. Groq has no default model, because it retires them.
 - `NOTIFICATIONS_TOPIC` and `NOTIFICATIONS_URL`: optional. The notifications topic in a deployment, or locally a notifications service to post to instead. With neither, no notification is sent.
-- `I18N_URL`: optional. The Ki.CL-i18n service core asks for its words and the visitor's languages, and where `make words` sends this repo's English. Empty answers everything in English.
-- `BUCKET`: read only by `scripts/words.mjs` in the deploy's `Words` step, to find Ki.CL-i18n in the registry when `I18N_URL` is empty. Leave it empty on your machine.
+- `KICL_I18N_URL`: optional. Ki.CL-i18n's root, dev's by default: core asks it for its words and the visitor's languages, and `make words` sends this repo's English there. Empty answers everything in English.
+- `BUCKET`: read only by `scripts/words.mjs` in the deploy's `Words` step, to find Ki.CL-i18n in the registry when `KICL_I18N_URL` is empty. Leave it empty on your machine.
 
 ## Writing
 
