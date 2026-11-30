@@ -37,6 +37,8 @@ import * as words from '@/Server/data-sources/i18n/words.js';
 import { createGoogleStorageAssetHandler } from './data-sources/google/storage/asset-handler.js';
 import * as accounts from './data-sources/accounts/deleted.js';
 import { wsValidate } from './helpers/websocket.js';
+import * as clientKey from './client-key.js';
+import * as push from './data-sources/google/push.js';
 
 const GRAPHQL_BODY_LIMIT = '12mb';
 
@@ -67,6 +69,11 @@ const graphqlWsCleanup = useServer(wsServerOptions, graphqlWss);
 const apiWsCleanup = useServer(wsServerOptions, apiWss);
 
 httpServer.on('upgrade', (request, socket, head) => {
+  if (!clientKey.matches(request)) {
+    socket.end('HTTP/1.1 401 Unauthorized\r\n\r\n');
+    return;
+  }
+
   const { pathname } = new URL(request.url ?? '/', 'http://localhost');
 
   if (pathname === '/graphql') {
@@ -118,6 +125,16 @@ async function start() {
   // The modules have registered how their records become events by now.
   watchChanges();
 
+  // Ki.CL-identity's account-deleted event, pushed by Pub/Sub, or posted by identity itself locally.
+  app.post(
+    '/internal/accounts/deleted',
+    push.check,
+    express.json(),
+    accounts.deleted
+  );
+
+  app.use(clientKey.check);
+
   app.get('/health', async (req, res) => {
     if (await pingPrimary()) {
       res.status(200).json({ status: 'ok' });
@@ -167,9 +184,6 @@ async function start() {
       'taxon-visual': runTaxonVisualTask,
     })
   );
-
-  // Ki.CL-identity's account-deleted event, pushed by Pub/Sub, or posted by identity itself locally.
-  app.post('/internal/accounts/deleted', express.json(), accounts.deleted);
 
   app.use('/api', ...graphqlRoute);
   app.use('/graphql', ...graphqlRoute);

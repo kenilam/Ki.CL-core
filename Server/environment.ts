@@ -25,6 +25,7 @@ export const GOOGLE_STORAGE_STATIC_BUCKET_ID = required(
 export const GOOGLE_STORAGE_PROXY = required('GOOGLE_STORAGE_PROXY');
 export const KINETIC_LIGHT_OMR_URL = required('KINETIC_LIGHT_OMR_URL');
 export const MAILER_CONTACT = required('MAILER_CONTACT');
+export const KICL_CLIENT_KEY = required('KICL_CLIENT_KEY');
 export const GRAPHQL_INTROSPECTION =
   optional('GRAPHQL_INTROSPECTION') === 'true';
 export const APOLLO_PLAYGROUND = optional('APOLLO_PLAYGROUND') === 'true';
@@ -49,3 +50,4 @@ export const GEMINI_API_KEY = optional('GEMINI_API_KEY');
 export const NOTIFICATIONS_TOPIC = optional('NOTIFICATIONS_TOPIC');
 export const NOTIFICATIONS_URL = optional('NOTIFICATIONS_URL');
 export const I18N_URL = optional('I18N_URL');
+export const PUSH_SERVICE_ACCOUNT = optional('PUSH_SERVICE_ACCOUNT');
