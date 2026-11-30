@@ -1,7 +1,6 @@
 import express, { type Request, type Response, type Router } from 'express';
 
 import { withAcceptLanguages } from '@/Server/helpers/accept-language.js';
-import * as environment from '@/Server/environment.js';
 
 import type { Run, RunPayload } from './queue.js';
 
