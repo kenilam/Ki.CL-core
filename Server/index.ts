@@ -133,8 +133,6 @@ async function start() {
     accounts.deleted
   );
 
-  app.use(clientKey.check);
-
   app.get('/health', async (req, res) => {
     if (await pingPrimary()) {
       res.status(200).json({ status: 'ok' });
@@ -143,6 +141,8 @@ async function start() {
 
     res.status(503).json({ status: 'unavailable' });
   });
+
+  app.use(clientKey.check);
 
   // GCS assets - stream via service account (bucket is private; anonymous proxy 403s)
   app.use(
