@@ -1,5 +1,4 @@
 import express, { type Request, type Response, type Router } from 'express';
-import { OAuth2Client } from 'google-auth-library';
 
 import { withAcceptLanguages } from '@/Server/helpers/accept-language.js';
 import * as environment from '@/Server/environment.js';
@@ -9,31 +8,6 @@ import type { Run, RunPayload } from './queue.js';
 export type RunHandlers = Partial<
   Record<Run, (payload: RunPayload) => Promise<void>>
 >;
-
-const verifier = new OAuth2Client();
-
-// Only Cloud Tasks, signing as the runs service account, may start a run.
-async function fromQueue(req: Request): Promise<boolean> {
-  const url = environment.API_RUNS_URL;
-  const email = environment.API_RUNS_SERVICE_ACCOUNT;
-  const token = req.headers.authorization?.replace(/^Bearer /, '');
-
-  if (!url || !email || !token) {
-    return false;
-  }
-
-  try {
-    const ticket = await verifier.verifyIdToken({
-      idToken: token,
-      audience: url,
-    });
-    const payload = ticket.getPayload();
-
-    return payload?.email === email && payload.email_verified === true;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * The work runs before the response is sent, so the request holds the CPU for
@@ -47,11 +21,6 @@ export function runsRoute(handlers: RunHandlers): Router {
     '/:run',
     express.json({ limit: '1mb' }),
     async (req: Request, res: Response) => {
-      if (!(await fromQueue(req))) {
-        res.status(403).end();
-        return;
-      }
-
       const run = req.params.run as Run;
       const handler = handlers[run];
 
