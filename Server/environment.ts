@@ -17,7 +17,6 @@ function optional(name: string): string | undefined {
 export const PORT = Number(required('PORT'));
 export const MONGODB_ATLAS_URI = required('MONGODB_ATLAS_URI');
 export const MONGODB_DATABASE = required('MONGODB_DATABASE');
-export const CORS_ORIGINS = required('CORS_ORIGINS');
 export const GOOGLE_STORAGE_BUCKET_ID = required('GOOGLE_STORAGE_BUCKET_ID');
 export const GOOGLE_STORAGE_STATIC_BUCKET_ID = required(
   'GOOGLE_STORAGE_STATIC_BUCKET_ID'
