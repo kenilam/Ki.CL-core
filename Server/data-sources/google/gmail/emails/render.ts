@@ -1,4 +1,3 @@
-import { join } from 'node:path';
 import pug from 'pug';
 import { currentAcceptLanguages } from '@/Server/helpers/accept-language.js';
 import {
@@ -32,7 +31,9 @@ export function render(name: string, locals: Record<string, unknown>): string {
   let template = compiled.get(name);
 
   if (!template) {
-    template = pug.compileFile(join(import.meta.dirname, `${name}.pug`));
+    template = pug.compileFile(
+      `Server/data-sources/google/gmail/emails/${name}.pug`
+    );
     compiled.set(name, template);
   }
 
