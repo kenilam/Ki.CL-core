@@ -17,7 +17,6 @@ import {
   createWsContext,
   type Context,
 } from './context/index.js';
-import { corsMiddleware } from './middleware/cors.js';
 import { securityHeaders } from './middleware/security-headers.js';
 import { acceptLanguage } from './middleware/accept-language.js';
 import {
@@ -145,11 +144,7 @@ async function start() {
   app.use(clientKey.check);
 
   // GCS assets - stream via service account (bucket is private; anonymous proxy 403s)
-  app.use(
-    environment.GOOGLE_STORAGE_PROXY,
-    corsMiddleware,
-    createGoogleStorageAssetHandler()
-  );
+  app.use(environment.GOOGLE_STORAGE_PROXY, createGoogleStorageAssetHandler());
 
   // Block GET on GraphQL paths when playground is disabled (production)
   if (!environment.APOLLO_PLAYGROUND) {
@@ -167,7 +162,6 @@ async function start() {
   const graphqlRoute = [
     securityHeaders,
     cookieParser(),
-    corsMiddleware,
     express.json({ limit: GRAPHQL_BODY_LIMIT }),
     acceptLanguage,
     expressMiddleware(server, {

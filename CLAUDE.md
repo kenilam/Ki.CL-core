@@ -161,7 +161,6 @@ Every value that differs between machines or deployments comes from the environm
 - `NODE_ENV`: `development` or `production`. `make run` and `make run.production` set it, and so does the Dockerfile. Development lets every origin through CORS.
 - `PORT`: the port core listens on. Cloud Run sets it.
 - `MONGODB_ATLAS_URI` and `MONGODB_DATABASE`: the cluster and the database in it.
-- `CORS_ORIGINS`: the origins allowed outside development, comma-separated.
 - `GRAPHQL_INTROSPECTION` and `APOLLO_PLAYGROUND`: optional. `true` turns on introspection, and the playground with its GET routes; empty leaves them off.
 - `GOOGLE_STORAGE_BUCKET_ID` and `GOOGLE_STORAGE_STATIC_BUCKET_ID`: the buckets behind `taxon-visual` and `static` under the asset path.
 - `GOOGLE_STORAGE_PROXY`: the path the buckets are served under.
