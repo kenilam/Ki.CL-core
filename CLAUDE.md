@@ -12,7 +12,7 @@ This is a Yarn 4 (Berry) workspace repo with two workspaces: `Server` and `Codeg
 yarn install                # install all workspaces
 yarn codegen                # regenerate Server/types/graphql.ts from the schema.graphql files
 yarn development            # codegen + start Server (tsx watch, NODE_ENV=development)
-yarn production              # codegen + start Server (NODE_ENV=production)
+yarn production              # codegen + bundle Server and start it with node (NODE_ENV=production)
 yarn build                   # codegen + tsc --noEmit (typecheck only, no test suite exists)
 yarn lint                    # oxlint
 make words            # this repo's English to Ki.CL-i18n at KICL_I18N_URL; words.prune a release later
@@ -26,7 +26,7 @@ Codegen must be re-run (`yarn codegen`) after editing any `Server/modules/**/*.g
 
 ### Workspaces
 
-- **Server** - Apollo Server 4 + Express 5 GraphQL API (TypeScript, ESM, `tsx` runtime, no build step for dev).
+- **Server** - Apollo Server 4 + Express 5 GraphQL API (TypeScript, ESM, run with `tsx` in development). The image bundles it with esbuild (`yarn build:server`, into `Server/dist/index.js`) and starts it with `node` alone, so no yarn or tsx process runs beside it. Server scripts run from the repo root, and the server opens its files by paths from there, because inside the bundle every module's `import.meta.url` is the bundle's own.
 - **Codegen** - GraphQL Code Generator config; reads all `Server/modules/**/*.graphql` schemas and emits typed resolvers.
 
 ### Federation
@@ -41,7 +41,7 @@ New services prefix their root fields with their name (`colourFieldPick`), so no
 
 ### Module-per-feature schema
 
-Each GraphQL feature lives under `Server/modules/<name>/` with a co-located `schema.graphql` + `resolver.ts` (and often `validation.ts`). `Server/schema.ts` globs every `modules/**/*.graphql` and `modules/**/resolver.{ts,js}`, merges them with `@graphql-tools/merge`, and builds the schema with `makeExecutableSchema`. To add a GraphQL feature, add a new `modules/<name>/` folder - no central registration is needed beyond that.
+Each GraphQL feature lives under `Server/modules/<name>/` with a co-located `schema.graphql` + `resolver.ts` (and often `validation.ts`). `Server/type-defs.ts` globs every `modules/**/*.graphql` and merges them with `@graphql-tools/merge`, and `Server/schema.ts` imports each module's resolvers and builds the schema with `makeExecutableSchema`. To add a GraphQL feature, add a new `modules/<name>/` folder. A new module adds its resolver to `Server/schema.ts`, and the server won't start while a root field has no resolver. Resolvers aren't found by a glob at runtime, because the bundle holds only the modules that are imported.
 
 Current modules: `contact`, `asset`, `tree-of-life`, `taxon-visual`, `taxon-search`, `portfolio`, `image-agent`, `kinetic-light`, `mentorship`. Accounts and sessions are [Ki.CL-identity](https://github.com/kenilam/Ki.CL-identity)'s.
 
@@ -143,7 +143,6 @@ The request's `Accept-Language` header picks the language, and nothing else does
 - The languages, the strings and the translate runs belong to `Ki.CL-i18n`: it keeps the `locales`, `translations` and `translation_runs` collections, translates on dev and copies to production, and has the commands that change them (`make locales.add`, `make translations.translate` and the rest). Core never reads them; it asks `Ki.CL-i18n` at `KICL_I18N_URL`.
 - `en-US` is `SOURCE` (`Server/helpers/language.ts`), the language the files are written in.
 - Names follow the standard they come from: the field is `accept-language` in Mongo, and `acceptLanguage` only where a hyphen can't be written (TS, GraphQL).
-- Resolvers are loaded with `import()` in `Server/schema.ts`. `loadFilesSync` used `require()`, which gave the resolvers their own copy of every module, with its own `AsyncLocalStorage` and copy of the words.
 
 To add a string:
 

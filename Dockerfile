@@ -22,8 +22,6 @@ COPY package.json yarn.lock .yarnrc.yml ./
 COPY Server/package.json ./Server/
 COPY Codegen/package.json ./Codegen/
 
-# Dev dependencies are needed at runtime: the server is run through `tsx`, which
-# is a devDependency, and there is no compile step.
 RUN yarn install --immutable
 
 COPY . .
@@ -32,10 +30,12 @@ COPY . .
 # start without this having run.
 RUN yarn codegen
 
+RUN yarn build:server
+
 ENV NODE_ENV=production
 
 # Cloud Run supplies PORT, 8080 unless the service names another, and ignores
 # EXPOSE, so this only documents it. The server has no port of its own.
 EXPOSE 8080
 
-CMD ["yarn", "tsx", "Server/index.ts"]
+CMD ["node", "Server/dist/index.js"]
