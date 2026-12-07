@@ -78,23 +78,23 @@ export function inferDomainFromLineage(
   return null;
 }
 
-function defaultMorphology(
-  domain: SpecimenDomain,
-  specimenName: string
-): string {
-  switch (domain) {
-    case 'microbe':
-      return 'Unicellular cells or small colonies as under a light microscope - not a macroscopic animal';
-    case 'plant':
-      return `Recognizable living plant form of ${specimenName}`;
-    case 'fungus':
-      return `Recognizable living fungal form of ${specimenName}`;
-    case 'animal':
-      return `Recognizable living animal form of ${specimenName}`;
-    default:
-      return `Recognizable living form of ${specimenName}`;
-  }
-}
+const MORPHOLOGIES: Record<SpecimenDomain, (specimenName: string) => string> = {
+  microbe: () => {
+    return 'Unicellular cells or small colonies as under a light microscope - not a macroscopic animal';
+  },
+  plant: (specimenName) => {
+    return `Recognizable living plant form of ${specimenName}`;
+  },
+  fungus: (specimenName) => {
+    return `Recognizable living fungal form of ${specimenName}`;
+  },
+  animal: (specimenName) => {
+    return `Recognizable living animal form of ${specimenName}`;
+  },
+  other: (specimenName) => {
+    return `Recognizable living form of ${specimenName}`;
+  },
+};
 
 function morphologyLooksVertebrate(morphology: string): boolean {
   return /\b(fish|fin|fins|torpedo|jaw|teeth|scale|scales|gill|mammal|bird|feather|wing|wings|snake|reptile|amphibian|dolphin|whale|shark)\b/i.test(
@@ -124,8 +124,8 @@ export function applyLineageDomainGate(
         domain: 'microbe',
         isMicroscopic: true,
         morphology: morphologyLooksVertebrate(specimen.morphology)
-          ? defaultMorphology('microbe', name)
-          : specimen.morphology || defaultMorphology('microbe', name),
+          ? MORPHOLOGIES.microbe(name)
+          : specimen.morphology || MORPHOLOGIES.microbe(name),
       };
     }
     if (
@@ -137,7 +137,7 @@ export function applyLineageDomainGate(
         domain: 'microbe',
         isMicroscopic: true,
         morphology: morphologyLooksVertebrate(specimen.morphology)
-          ? defaultMorphology('microbe', name)
+          ? MORPHOLOGIES.microbe(name)
           : specimen.morphology,
       };
     }
@@ -151,7 +151,7 @@ export function applyLineageDomainGate(
         ...specimen,
         isMicroscopic: true,
         morphology: morphologyLooksVertebrate(specimen.morphology)
-          ? defaultMorphology('microbe', name)
+          ? MORPHOLOGIES.microbe(name)
           : specimen.morphology,
       };
     }
@@ -162,7 +162,7 @@ export function applyLineageDomainGate(
     ) {
       return {
         ...specimen,
-        morphology: defaultMorphology(hint.domain, name),
+        morphology: MORPHOLOGIES[hint.domain](name),
       };
     }
     return specimen;
@@ -175,7 +175,7 @@ export function applyLineageDomainGate(
     morphology:
       (hint.domain === 'microbe' ||
       morphologyLooksVertebrate(specimen.morphology)
-        ? defaultMorphology(hint.domain, name)
-        : specimen.morphology) || defaultMorphology(hint.domain, name),
+        ? MORPHOLOGIES[hint.domain](name)
+        : specimen.morphology) || MORPHOLOGIES[hint.domain](name),
   };
 }
