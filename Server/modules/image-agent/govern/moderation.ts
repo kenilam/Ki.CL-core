@@ -107,13 +107,18 @@ export async function moderatePrompt(
   };
 }
 
+const REFUSALS = {
+  [ImageAgentRejection.Spam]: 'image_agent_refusal_outside',
+  [ImageAgentRejection.UnsafeOther]: 'image_agent_refusal_outside',
+  [ImageAgentRejection.UnsafeSexual]: 'image_agent_refusal_sexual',
+  [ImageAgentRejection.UnsafeViolent]: 'image_agent_refusal_harm',
+} as const satisfies Record<ImageAgentRejection, string>;
+
 export function reasonForModeration(verdict: ModerationVerdict): string {
-  switch (verdict.rejection) {
-    case ImageAgentRejection.UnsafeSexual:
-      return translate('api', 'image_agent_refusal_sexual');
-    case ImageAgentRejection.UnsafeViolent:
-      return translate('api', 'image_agent_refusal_harm');
-    default:
-      return translate('api', 'image_agent_refusal_outside');
-  }
+  return translate(
+    'api',
+    verdict.rejection
+      ? REFUSALS[verdict.rejection]
+      : 'image_agent_refusal_outside'
+  );
 }
