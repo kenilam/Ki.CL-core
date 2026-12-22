@@ -26,7 +26,7 @@ Codegen must be re-run (`yarn codegen`) after editing any `Server/modules/**/*.g
 
 ### Workspaces
 
-- **Server** - Apollo Server 4 + Express 5 GraphQL API (TypeScript, ESM, run with `tsx` in development). The image bundles it with esbuild (`yarn build:server`, into `Server/dist/index.js`) and starts it with `node` alone, so no yarn or tsx process runs beside it. Server scripts run from the repo root, and the server opens its files by paths from there, because inside the bundle every module's `import.meta.url` is the bundle's own.
+- **Server** - Apollo Server 5 + Express 5 GraphQL API (TypeScript, ESM, run with `tsx` in development). The image bundles it with esbuild (`yarn build:server`, into `Server/dist/index.js`) and starts it with `node` alone, so no yarn or tsx process runs beside it. Server scripts run from the repo root, and the server opens its files by paths from there, because inside the bundle every module's `import.meta.url` is the bundle's own.
 - **Codegen** - GraphQL Code Generator config; reads all `Server/modules/**/*.graphql` schemas and emits typed resolvers.
 
 ### Federation
@@ -51,7 +51,7 @@ Never use `../`-style relative imports inside `Server/`. Use the `@/*` alias, wh
 
 ### Auth model
 
-The api ([Ki.CL-api](https://github.com/kenilam/Ki.CL-api)) does every check: Turnstile, the session, the access token (verified with [Ki.CL-identity](https://github.com/kenilam/Ki.CL-identity)'s JWKS), the `@public` marks, the `WHITE_LIST_OPERATION` list of root fields that run without a session, and the `kicl_` operation-name prefix. Core checks one thing before anything else: every request, and every WebSocket upgrade, must carry `x-client-key` matching `KICL_CLIENT_KEY` (`Server/client-key.ts`), which the api forwards from the host. Cloud Run lets anyone reach it, so the key is what keeps it closed, and it takes the headers as the api forwards them. `createContext` reads `sub` from the `access_token` cookie without verifying it (`Server/helpers/access-tokens.ts`), since the api already has, and that `userGUID` is the visitor everywhere in core, as `context.tokenPayload`. Each resolver applies its own logic and throws its own errors.
+The api ([Ki.CL-api](https://github.com/kenilam/Ki.CL-api)) does every check: Turnstile, the session, the access token (verified with [Ki.CL-identity](https://github.com/kenilam/Ki.CL-identity)'s JWKS), the `@public` marks, the `@sessionless` marks on root fields that run without a session, and the `kicl_` operation-name prefix. Core checks one thing before anything else: every request, and every WebSocket upgrade, must carry `x-client-key` matching `KICL_CLIENT_KEY` (`Server/client-key.ts`), which the api forwards from the host. Cloud Run lets anyone reach it, so the key is what keeps it closed, and it takes the headers as the api forwards them. `createContext` reads `sub` from the `access_token` cookie without verifying it (`Server/helpers/access-tokens.ts`), since the api already has, and that `userGUID` is the visitor everywhere in core, as `context.tokenPayload`. Each resolver applies its own logic and throws its own errors.
 
 Accounts, sessions and the signing key are Ki.CL-identity's. Core never reads `users` or `sessions`, never writes a cookie and never changes a session. Whether a visitor is signed in doesn't matter to core: an anonymous session's `userGUID` simply owns nothing that needs an account, such as portfolio access.
 
@@ -95,7 +95,7 @@ Quotas (`govern/quota.ts`) are counted from Mongo so a restart does not reset th
 
 The agent's turn is a background run (see Background runs), so it doesn't depend on the process that took the message. `recover.ts` closes a turn that has been quiet too long (THINKING 2 minutes, DRAWING 8) for the caller's session with a FAILURE message and sets the thread back to IDLE. It runs when a thread is read or a message is sent, not at start-up, because another instance may still be working on the turn.
 
-A caller is the session token's owner (`userGUID`), and nothing else: the service does not read or store visitor addresses. Clearing cookies or changing device starts a new session with its own allowance; that is accepted, and the api's Turnstile check on every new session is what stops it being scripted. Every request needs a session, including reads, except the root fields in the api's `WHITE_LIST_OPERATION`.
+A caller is the session token's owner (`userGUID`), and nothing else: the service does not read or store visitor addresses. Clearing cookies or changing device starts a new session with its own allowance; that is accepted, and the api's Turnstile check on every new session is what stops it being scripted. Every request needs a session, including reads, except the root fields their service marks `@sessionless`.
 
 ### Notifications
 
