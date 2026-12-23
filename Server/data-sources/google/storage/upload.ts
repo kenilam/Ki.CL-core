@@ -42,11 +42,6 @@ export async function listObjects(prefix: string): Promise<string[]> {
   });
 }
 
-export async function downloadObject(objectName: string): Promise<Buffer> {
-  const [buffer] = await getBucket().file(objectName).download();
-  return buffer;
-}
-
 export async function deleteObject(objectName: string): Promise<void> {
   await getBucket().file(objectName).delete({ ignoreNotFound: true });
 }

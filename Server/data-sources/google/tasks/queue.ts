@@ -4,7 +4,7 @@ import { currentAcceptLanguages } from '@/Server/helpers/accept-language.js';
 import * as clientKey from '@/Server/client-key.js';
 import * as environment from '@/Server/environment.js';
 
-export type Run = 'image-agent' | 'kinetic-light' | 'taxon-visual';
+export type Run = 'image-agent' | 'taxon-visual';
 
 export type RunPayload = Record<string, unknown>;
 
@@ -17,10 +17,6 @@ function queueConfig() {
   const url = environment.API_RUNS_URL;
 
   return queue && url ? { queue, url } : null;
-}
-
-export function runsQueued(): boolean {
-  return queueConfig() !== null;
 }
 
 /**

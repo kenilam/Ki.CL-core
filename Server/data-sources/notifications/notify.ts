@@ -27,9 +27,6 @@ const PATHS: Record<string, (id: string) => string> = {
   image_agent_threads: (id) => {
     return `/${id}`;
   },
-  kinetic_light_readings: (id) => {
-    return `/${id}`;
-  },
   tree_of_life: (id) => {
     return `/${id}/details`;
   },
@@ -46,16 +43,10 @@ const LOOKS: Record<string, { level: Level; running: boolean }> = {
   agent_reply_refusal: { level: 'warning', running: false },
   agent_reply_running: RUNNING,
   agent_reply_text: { level: 'info', running: false },
-  'api:kinetic_light_error': FAILED,
-  found_chords: RUNNING,
-  found_notes: RUNNING,
   picture_ready: READY,
   plate_drawing: RUNNING,
   plate_failed: FAILED,
   plate_ready: READY,
-  progress_chords: RUNNING,
-  progress_notes: RUNNING,
-  ready_to_play: READY,
   status_running: RUNNING,
 };
 
