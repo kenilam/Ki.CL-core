@@ -16,6 +16,8 @@ export type LeanReading = Pick<
   | 'tempo'
   | 'beatsPerBar'
   | 'chords'
+  | 'repeats'
+  | 'octaveShifts'
   | 'arrangement'
   | 'createdAt'
   | 'updatedAt'
@@ -48,6 +50,8 @@ export function toResult(reading: LeanReading) {
     tempo: reading.tempo,
     beatsPerBar: reading.beatsPerBar,
     chords: reading.chords,
+    repeats: reading.repeats ?? [],
+    octaveShifts: reading.octaveShifts ?? [],
     arrangement: reading.arrangement ?? null,
     createdAt: reading.createdAt,
     updatedAt: reading.updatedAt,
