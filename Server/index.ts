@@ -30,7 +30,6 @@ import {
 } from './data-sources/mongodb/changes.js';
 import { runsRoute } from './data-sources/google/tasks/index.js';
 import { runImageAgentTask } from './modules/image-agent/task.js';
-import { runKineticLightTask } from './modules/kinetic-light/task.js';
 import { runTaxonVisualTask } from './modules/taxon-visual/task.js';
 import * as words from '@/Server/data-sources/i18n/words.js';
 import { createGoogleStorageAssetHandler } from './data-sources/google/storage/asset-handler.js';
@@ -174,7 +173,6 @@ async function start() {
     '/internal/runs',
     runsRoute({
       'image-agent': runImageAgentTask,
-      'kinetic-light': runKineticLightTask,
       'taxon-visual': runTaxonVisualTask,
     })
   );

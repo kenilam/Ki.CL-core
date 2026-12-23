@@ -42,15 +42,6 @@ portfolio.revoke:
 portfolio.list:
 	@npx tsx Server/scripts/portfolio-access.ts list "$(PIECE)"
 
-# Kinetic Light songs: make kinetic-light.migrate brings every song to the
-# current shape, then make kinetic-light.examples IDS="<id> <id>" makes songs
-# examples every visitor can play. MONGODB_DATABASE picks the database.
-kinetic-light.migrate:
-	@npx tsx Server/scripts/kinetic-light.ts migrate
-
-kinetic-light.examples:
-	@npx tsx Server/scripts/kinetic-light.ts examples $(IDS)
-
 # Contact form: make contact.forget EMAIL=someone@example.com
 # Deletes every message kept under that address, for a deletion request.
 contact.forget:

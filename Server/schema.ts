@@ -6,7 +6,6 @@ import * as scalars from './modules/resolver.js';
 import * as asset from './modules/asset/resolver.js';
 import * as contact from './modules/contact/resolver.js';
 import * as imageAgent from './modules/image-agent/resolver.js';
-import * as kineticLight from './modules/kinetic-light/resolver.js';
 import * as mentorship from './modules/mentorship/resolver.js';
 import * as portfolio from './modules/portfolio/resolver.js';
 import * as taxonSearch from './modules/taxon-search/resolver.js';
@@ -29,7 +28,6 @@ export const schema = makeExecutableSchema({
     asset.resolvers,
     contact.resolvers,
     imageAgent.resolvers,
-    kineticLight.resolvers,
     mentorship.resolvers,
     portfolio.resolvers,
     taxonSearch.resolvers,

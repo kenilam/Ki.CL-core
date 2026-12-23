@@ -3,7 +3,6 @@ import {
   type IContactMessage,
 } from '@/Server/data-sources/mongodb/contact-messages/model.js';
 import { forgetOwner } from '@/Server/data-sources/mongodb/forget-image-agent-owner.js';
-import { KineticLightReadings } from '@/Server/data-sources/mongodb/kinetic-light-readings/model.js';
 import { PortfolioAccess } from '@/Server/data-sources/mongodb/portfolio-access/model.js';
 
 /**
@@ -22,5 +21,4 @@ export async function forgetAccount({
   });
   // What they said to the image agent, and the pictures it drew for them.
   await forgetOwner(userGUID);
-  await KineticLightReadings.deleteMany({ ownerGUID: userGUID });
 }

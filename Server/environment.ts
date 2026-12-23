@@ -22,7 +22,6 @@ export const GOOGLE_STORAGE_STATIC_BUCKET_ID = required(
   'GOOGLE_STORAGE_STATIC_BUCKET_ID'
 );
 export const GOOGLE_STORAGE_PROXY = required('GOOGLE_STORAGE_PROXY');
-export const KINETIC_LIGHT_OMR_URL = required('KINETIC_LIGHT_OMR_URL');
 export const MAILER_CONTACT = required('MAILER_CONTACT');
 export const KICL_CLIENT_KEY = required('KICL_CLIENT_KEY');
 export const GRAPHQL_INTROSPECTION =

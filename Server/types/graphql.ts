@@ -159,217 +159,6 @@ export enum ImageAgentThreadStatus {
   Thinking = 'THINKING'
 }
 
-/** Sheets the caller may still read today. */
-export type KineticLightAllowance = {
-  __typename?: 'KineticLightAllowance';
-  /** One of the caller's sheets is being read. A new one is refused until it ends. */
-  busy: Scalars['Boolean']['output'];
-  limit: Scalars['Int']['output'];
-  /** Set while the caller has to wait before the next read. */
-  nextAllowedAt?: Maybe<Scalars['DateTime']['output']>;
-  /** Also 0 while the service is at its own limit. */
-  remaining: Scalars['Int']['output'];
-};
-
-/**
- * How a song starts, chosen by a model from the song's outline: the piano, the
- * drums, the scene's settings and a drum part in sections. `zoom` runs from 3
- * to 20, `hue` from 0 to 1 and `glow` from 0 to 3, as in the player's settings.
- */
-export type KineticLightArrangement = {
-  __typename?: 'KineticLightArrangement';
-  beat: KineticLightBeat;
-  glow: Scalars['Float']['output'];
-  hue: Scalars['Float']['output'];
-  sections: Array<KineticLightSection>;
-  /** The outline's `steps`, which the patterns are written in. */
-  steps: Scalars['Int']['output'];
-  voice: KineticLightVoice;
-  zoom: Scalars['Float']['output'];
-};
-
-/**
- * The drums a song starts with: none, the acoustic kit, the same kit recorded
- * lo-fi, hand percussion, or the LinnDrum and TR-808 drum machines.
- */
-export enum KineticLightBeat {
-  Kit = 'KIT',
-  Linndrum = 'LINNDRUM',
-  Lofi = 'LOFI',
-  Machine = 'MACHINE',
-  None = 'NONE',
-  Percussion = 'PERCUSSION'
-}
-
-/** A chord symbol printed above the staff. `bar` and `beat` count from 1, in quarter notes. */
-export type KineticLightChord = {
-  __typename?: 'KineticLightChord';
-  bar: Scalars['Int']['output'];
-  beat: Scalars['Float']['output'];
-  symbol: Scalars['String']['output'];
-};
-
-/**
- * The attached image or PDF. `data` is its bytes in base64. `name` is the file's
- * name: the song's title until the reader finds one, and a hint for finding it.
- * The name itself isn't kept.
- */
-export type KineticLightFile = {
-  data: Scalars['String']['input'];
-  name: Scalars['NonEmptyString']['input'];
-};
-
-/** A passage under an octave line such as 8va. `start` and `end` are its first and last bar, counting from 1. `octaves` is how far the notes sound from where they are printed: 1 for 8va, -1 for 8vb, 2 for 15ma. */
-export type KineticLightOctaveShift = {
-  __typename?: 'KineticLightOctaveShift';
-  end: Scalars['Int']['output'];
-  octaves: Scalars['Int']['output'];
-  start: Scalars['Int']['output'];
-};
-
-/**
- * What a model is told about a song so it can arrange it. `steps` is how many
- * steps a beat is split into: 2 for eighth notes, 3 for triplets, 4 for
- * sixteenths. `bars` has one string for each bar, with one character for each
- * step: `b` where a note below middle C starts, `x` where another note starts,
- * and `.` where none does.
- */
-export type KineticLightOutline = {
-  bars: Array<Scalars['String']['input']>;
-  beatsPerBar: Scalars['Int']['input'];
-  steps: Scalars['Int']['input'];
-  /** Quarter-note beats per minute. */
-  tempo: Scalars['Float']['input'];
-  title: Scalars['NonEmptyString']['input'];
-};
-
-/**
- * One bar of drums, one string for each drum with one character for each step:
- * `X` an accented hit, `x` a hit, `.` nothing. On the drum machine, `snare` is
- * played as a clap. In hand percussion, `kick` is a low conga, `snare` a conga
- * slap, `hat` and `openHat` a shaker, `ride` a high bongo, `highTom` a high
- * conga, `lowTom` a low bongo, and `crash` a big low conga.
- */
-export type KineticLightPattern = {
-  __typename?: 'KineticLightPattern';
-  hat: Scalars['String']['output'];
-  highTom: Scalars['String']['output'];
-  kick: Scalars['String']['output'];
-  lowTom: Scalars['String']['output'];
-  openHat: Scalars['String']['output'];
-  ride: Scalars['String']['output'];
-  snare: Scalars['String']['output'];
-};
-
-/**
- * A song behind a link, kept for 30 days, or for good when it's an example: a
- * sheet the API read, or a MIDI or MusicXML file. For a sheet, the notes come
- * from the sheet reader and everything else from a vision model. While READING,
- * the counts, title, tempo and chords fill in as each reader gets to them, and
- * `musicxml` waits for the end. When READY, a field is null, or `chords` empty,
- * when its reader failed or found nothing.
- */
-export type KineticLightReading = {
-  __typename?: 'KineticLightReading';
-  /** Null until the owner has asked a model to arrange the song. */
-  arrangement?: Maybe<KineticLightArrangement>;
-  /** Bars the sheet reader found. */
-  bars?: Maybe<Scalars['Int']['output']>;
-  beatsPerBar?: Maybe<Scalars['Int']['output']>;
-  chords: Array<KineticLightChord>;
-  createdAt: Scalars['DateTime']['output'];
-  /** Why the read failed, in the visitor's language. Null unless FAILED. */
-  failure?: Maybe<Scalars['String']['output']>;
-  id: Scalars['ID']['output'];
-  /** The MIDI file, in base64. */
-  midi?: Maybe<Scalars['String']['output']>;
-  /** The caller made this song, so they can ask for an arrangement. */
-  mine: Scalars['Boolean']['output'];
-  /** The notes on the staff, as MusicXML. */
-  musicxml?: Maybe<Scalars['String']['output']>;
-  /** Pitched notes the sheet reader found. */
-  notes?: Maybe<Scalars['Int']['output']>;
-  octaveShifts: Array<KineticLightOctaveShift>;
-  /** The repeats and octave lines printed on a sheet, as the vision model read them. `musicxml` is the sheet reader's and doesn't have them applied. */
-  repeats: Array<KineticLightRepeat>;
-  source: KineticLightSource;
-  /** Null once the reading has finished. */
-  stage?: Maybe<KineticLightStage>;
-  status: KineticLightStatus;
-  /** Quarter-note beats per minute. */
-  tempo?: Maybe<Scalars['Float']['output']>;
-  /** The file's name without its extension, until a reader finds the title. */
-  title: Scalars['String']['output'];
-  updatedAt: Scalars['DateTime']['output'];
-};
-
-/** A passage between repeat signs, played twice. `start` and `end` are its first and last bar, counting from 1. */
-export type KineticLightRepeat = {
-  __typename?: 'KineticLightRepeat';
-  end: Scalars['Int']['output'];
-  start: Scalars['Int']['output'];
-};
-
-/**
- * Bars `from` to `to`, counted from 1, that share a drum pattern. With no
- * `pattern` the drums rest. `fill` replaces the pattern on the section's last bar.
- */
-export type KineticLightSection = {
-  __typename?: 'KineticLightSection';
-  /** A crash on the section's first beat. */
-  crash: Scalars['Boolean']['output'];
-  fill?: Maybe<KineticLightPattern>;
-  from: Scalars['Int']['output'];
-  pattern?: Maybe<KineticLightPattern>;
-  to: Scalars['Int']['output'];
-};
-
-/** A song in a list, without its notes. */
-export type KineticLightSong = {
-  __typename?: 'KineticLightSong';
-  createdAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  source: KineticLightSource;
-  title: Scalars['String']['output'];
-};
-
-/**
- * A MIDI or MusicXML file the browser has read, to keep behind a link, with the
- * title the browser read from it: `midi` is the MIDI file in base64, `musicxml`
- * the MusicXML text. Give one of them.
- */
-export type KineticLightSongInput = {
-  midi?: InputMaybe<Scalars['String']['input']>;
-  musicxml?: InputMaybe<Scalars['String']['input']>;
-  title: Scalars['NonEmptyString']['input'];
-};
-
-/** Where a song came from: a sheet the API read, or a MIDI or MusicXML file. */
-export enum KineticLightSource {
-  File = 'FILE',
-  Sheet = 'SHEET'
-}
-
-/** What a reading is busy with: the notes on the staff, then the chord symbols. */
-export enum KineticLightStage {
-  Chords = 'CHORDS',
-  Notes = 'NOTES'
-}
-
-export enum KineticLightStatus {
-  Failed = 'FAILED',
-  Reading = 'READING',
-  Ready = 'READY'
-}
-
-export enum KineticLightVoice {
-  Grand = 'GRAND',
-  Sixteen = 'SIXTEEN',
-  Synth = 'SYNTH',
-  Upright = 'UPRIGHT',
-  Wurlitzer = 'WURLITZER'
-}
-
 export type Mentorship = {
   __typename?: 'Mentorship';
   fetchedAt: Scalars['DateTime']['output'];
@@ -420,20 +209,6 @@ export type Mutation = {
    * ImageAgentThreadUpdated.
    */
   imageAgentSend: ImageAgentThread;
-  /**
-   * Asks a model to choose how the caller's song starts and to write its drums,
-   * from an outline the browser made of it. A song is arranged once: one that
-   * already has an arrangement comes back as it is.
-   */
-  kineticLightArrange: KineticLightReading;
-  /**
-   * Starts reading the notes and chord symbols in an image or PDF of sheet music,
-   * and answers at once with the reading as READING. KineticLightReadingUpdated
-   * pushes it when it's done. A caller has one reading at a time.
-   */
-  kineticLightRead: KineticLightReading;
-  /** Keeps a MIDI or MusicXML file as a song, so it has a link. */
-  kineticLightSave: KineticLightReading;
 };
 
 
@@ -451,22 +226,6 @@ export type MutationImageAgentRetryArgs = {
 export type MutationImageAgentSendArgs = {
   text: Scalars['String']['input'];
   threadId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
-export type MutationKineticLightArrangeArgs = {
-  id: Scalars['ID']['input'];
-  outline: KineticLightOutline;
-};
-
-
-export type MutationKineticLightReadArgs = {
-  file: KineticLightFile;
-};
-
-
-export type MutationKineticLightSaveArgs = {
-  song: KineticLightSongInput;
 };
 
 export type Portfolio = {
@@ -494,15 +253,6 @@ export type Query = {
   imageAgentThread?: Maybe<ImageAgentThread>;
   /** The caller's conversations, most recently active first. */
   imageAgentThreads: Array<ImageAgentThread>;
-  kineticLightAllowance: KineticLightAllowance;
-  /** The example songs every visitor can play, in the order they were added. */
-  kineticLightExamples: Array<KineticLightSong>;
-  /** A song by its id, for anyone with the link. Null once it has expired. */
-  kineticLightReading?: Maybe<KineticLightReading>;
-  /** The caller's sheets still being read, newest first. */
-  kineticLightReadings: Array<KineticLightReading>;
-  /** The caller's songs that are ready to play, newest first. */
-  kineticLightSongs: Array<KineticLightSong>;
   /**
    * The site owner's mentoring record, as their public ADPList profile shows it.
    *
@@ -565,11 +315,6 @@ export type QueryImageAgentThreadsArgs = {
 };
 
 
-export type QueryKineticLightReadingArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type QueryTaxonSearchArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   query: Scalars['String']['input'];
@@ -600,8 +345,6 @@ export type Subscription = {
   __typename?: 'Subscription';
   /** Pushes the whole conversation on every change. */
   imageAgentThreadUpdated: ImageAgentThread;
-  /** Pushes each of the caller's readings as it fills in and when it finishes. */
-  kineticLightReadingUpdated: KineticLightReading;
   /** Pushes when async studio generation settles (READY, ERROR, or EXHAUSTED). */
   taxonVisualUpdated: TaxonVisual;
 };
@@ -808,23 +551,6 @@ export type ResolversTypes = ResolversObject<{
   Int: ResolverTypeWrapper<Scalars['Int']['output']>;
   JSONObject: ResolverTypeWrapper<Scalars['JSONObject']['output']>;
   JWT: ResolverTypeWrapper<Scalars['JWT']['output']>;
-  KineticLightAllowance: ResolverTypeWrapper<KineticLightAllowance>;
-  KineticLightArrangement: ResolverTypeWrapper<KineticLightArrangement>;
-  KineticLightBeat: KineticLightBeat;
-  KineticLightChord: ResolverTypeWrapper<KineticLightChord>;
-  KineticLightFile: KineticLightFile;
-  KineticLightOctaveShift: ResolverTypeWrapper<KineticLightOctaveShift>;
-  KineticLightOutline: KineticLightOutline;
-  KineticLightPattern: ResolverTypeWrapper<KineticLightPattern>;
-  KineticLightReading: ResolverTypeWrapper<KineticLightReading>;
-  KineticLightRepeat: ResolverTypeWrapper<KineticLightRepeat>;
-  KineticLightSection: ResolverTypeWrapper<KineticLightSection>;
-  KineticLightSong: ResolverTypeWrapper<KineticLightSong>;
-  KineticLightSongInput: KineticLightSongInput;
-  KineticLightSource: KineticLightSource;
-  KineticLightStage: KineticLightStage;
-  KineticLightStatus: KineticLightStatus;
-  KineticLightVoice: KineticLightVoice;
   Mentorship: ResolverTypeWrapper<Mentorship>;
   MentorshipQuote: ResolverTypeWrapper<MentorshipQuote>;
   MentorshipReviews: ResolverTypeWrapper<MentorshipReviews>;
@@ -862,18 +588,6 @@ export type ResolversParentTypes = ResolversObject<{
   Int: Scalars['Int']['output'];
   JSONObject: Scalars['JSONObject']['output'];
   JWT: Scalars['JWT']['output'];
-  KineticLightAllowance: KineticLightAllowance;
-  KineticLightArrangement: KineticLightArrangement;
-  KineticLightChord: KineticLightChord;
-  KineticLightFile: KineticLightFile;
-  KineticLightOctaveShift: KineticLightOctaveShift;
-  KineticLightOutline: KineticLightOutline;
-  KineticLightPattern: KineticLightPattern;
-  KineticLightReading: KineticLightReading;
-  KineticLightRepeat: KineticLightRepeat;
-  KineticLightSection: KineticLightSection;
-  KineticLightSong: KineticLightSong;
-  KineticLightSongInput: KineticLightSongInput;
   Mentorship: Mentorship;
   MentorshipQuote: MentorshipQuote;
   MentorshipReviews: MentorshipReviews;
@@ -961,87 +675,6 @@ export interface JwtScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes[
   name: 'JWT';
 }
 
-export type KineticLightAllowanceResolvers<ContextType = Context, ParentType extends ResolversParentTypes['KineticLightAllowance'] = ResolversParentTypes['KineticLightAllowance']> = ResolversObject<{
-  busy?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  limit?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  nextAllowedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  remaining?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type KineticLightArrangementResolvers<ContextType = Context, ParentType extends ResolversParentTypes['KineticLightArrangement'] = ResolversParentTypes['KineticLightArrangement']> = ResolversObject<{
-  beat?: Resolver<ResolversTypes['KineticLightBeat'], ParentType, ContextType>;
-  glow?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
-  hue?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
-  sections?: Resolver<Array<ResolversTypes['KineticLightSection']>, ParentType, ContextType>;
-  steps?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  voice?: Resolver<ResolversTypes['KineticLightVoice'], ParentType, ContextType>;
-  zoom?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
-}>;
-
-export type KineticLightChordResolvers<ContextType = Context, ParentType extends ResolversParentTypes['KineticLightChord'] = ResolversParentTypes['KineticLightChord']> = ResolversObject<{
-  bar?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  beat?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
-  symbol?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-}>;
-
-export type KineticLightOctaveShiftResolvers<ContextType = Context, ParentType extends ResolversParentTypes['KineticLightOctaveShift'] = ResolversParentTypes['KineticLightOctaveShift']> = ResolversObject<{
-  end?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  octaves?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  start?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type KineticLightPatternResolvers<ContextType = Context, ParentType extends ResolversParentTypes['KineticLightPattern'] = ResolversParentTypes['KineticLightPattern']> = ResolversObject<{
-  hat?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  highTom?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  kick?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  lowTom?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  openHat?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  ride?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  snare?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-}>;
-
-export type KineticLightReadingResolvers<ContextType = Context, ParentType extends ResolversParentTypes['KineticLightReading'] = ResolversParentTypes['KineticLightReading']> = ResolversObject<{
-  arrangement?: Resolver<Maybe<ResolversTypes['KineticLightArrangement']>, ParentType, ContextType>;
-  bars?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  beatsPerBar?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  chords?: Resolver<Array<ResolversTypes['KineticLightChord']>, ParentType, ContextType>;
-  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  failure?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  midi?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  mine?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  musicxml?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  notes?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  octaveShifts?: Resolver<Array<ResolversTypes['KineticLightOctaveShift']>, ParentType, ContextType>;
-  repeats?: Resolver<Array<ResolversTypes['KineticLightRepeat']>, ParentType, ContextType>;
-  source?: Resolver<ResolversTypes['KineticLightSource'], ParentType, ContextType>;
-  stage?: Resolver<Maybe<ResolversTypes['KineticLightStage']>, ParentType, ContextType>;
-  status?: Resolver<ResolversTypes['KineticLightStatus'], ParentType, ContextType>;
-  tempo?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-}>;
-
-export type KineticLightRepeatResolvers<ContextType = Context, ParentType extends ResolversParentTypes['KineticLightRepeat'] = ResolversParentTypes['KineticLightRepeat']> = ResolversObject<{
-  end?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  start?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type KineticLightSectionResolvers<ContextType = Context, ParentType extends ResolversParentTypes['KineticLightSection'] = ResolversParentTypes['KineticLightSection']> = ResolversObject<{
-  crash?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  fill?: Resolver<Maybe<ResolversTypes['KineticLightPattern']>, ParentType, ContextType>;
-  from?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  pattern?: Resolver<Maybe<ResolversTypes['KineticLightPattern']>, ParentType, ContextType>;
-  to?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-}>;
-
-export type KineticLightSongResolvers<ContextType = Context, ParentType extends ResolversParentTypes['KineticLightSong'] = ResolversParentTypes['KineticLightSong']> = ResolversObject<{
-  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  source?: Resolver<ResolversTypes['KineticLightSource'], ParentType, ContextType>;
-  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-}>;
-
 export type MentorshipResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Mentorship'] = ResolversParentTypes['Mentorship']> = ResolversObject<{
   fetchedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   quotes?: Resolver<Array<ResolversTypes['MentorshipQuote']>, ParentType, ContextType>;
@@ -1071,9 +704,6 @@ export type MutationResolvers<ContextType = Context, ParentType extends Resolver
   contact?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationContactArgs, 'contact'>>;
   imageAgentRetry?: Resolver<ResolversTypes['ImageAgentThread'], ParentType, ContextType, RequireFields<MutationImageAgentRetryArgs, 'threadId'>>;
   imageAgentSend?: Resolver<ResolversTypes['ImageAgentThread'], ParentType, ContextType, RequireFields<MutationImageAgentSendArgs, 'text'>>;
-  kineticLightArrange?: Resolver<ResolversTypes['KineticLightReading'], ParentType, ContextType, RequireFields<MutationKineticLightArrangeArgs, 'id' | 'outline'>>;
-  kineticLightRead?: Resolver<ResolversTypes['KineticLightReading'], ParentType, ContextType, RequireFields<MutationKineticLightReadArgs, 'file'>>;
-  kineticLightSave?: Resolver<ResolversTypes['KineticLightReading'], ParentType, ContextType, RequireFields<MutationKineticLightSaveArgs, 'song'>>;
 }>;
 
 export interface NonEmptyStringScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['NonEmptyString'], any> {
@@ -1092,11 +722,6 @@ export type QueryResolvers<ContextType = Context, ParentType extends ResolversPa
   imageAgentSimilar?: Resolver<Array<ResolversTypes['ImageAgentThread']>, ParentType, ContextType, RequireFields<QueryImageAgentSimilarArgs, 'text'>>;
   imageAgentThread?: Resolver<Maybe<ResolversTypes['ImageAgentThread']>, ParentType, ContextType, RequireFields<QueryImageAgentThreadArgs, 'id'>>;
   imageAgentThreads?: Resolver<Array<ResolversTypes['ImageAgentThread']>, ParentType, ContextType, Partial<QueryImageAgentThreadsArgs>>;
-  kineticLightAllowance?: Resolver<ResolversTypes['KineticLightAllowance'], ParentType, ContextType>;
-  kineticLightExamples?: Resolver<Array<ResolversTypes['KineticLightSong']>, ParentType, ContextType>;
-  kineticLightReading?: Resolver<Maybe<ResolversTypes['KineticLightReading']>, ParentType, ContextType, RequireFields<QueryKineticLightReadingArgs, 'id'>>;
-  kineticLightReadings?: Resolver<Array<ResolversTypes['KineticLightReading']>, ParentType, ContextType>;
-  kineticLightSongs?: Resolver<Array<ResolversTypes['KineticLightSong']>, ParentType, ContextType>;
   mentorship?: Resolver<Maybe<ResolversTypes['Mentorship']>, ParentType, ContextType>;
   portfolios?: Resolver<Array<ResolversTypes['Portfolio']>, ParentType, ContextType>;
   taxonSearch?: Resolver<Array<ResolversTypes['TaxonSearchResult']>, ParentType, ContextType, RequireFields<QueryTaxonSearchArgs, 'limit' | 'query'>>;
@@ -1107,7 +732,6 @@ export type QueryResolvers<ContextType = Context, ParentType extends ResolversPa
 
 export type SubscriptionResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Subscription'] = ResolversParentTypes['Subscription']> = ResolversObject<{
   imageAgentThreadUpdated?: SubscriptionResolver<ResolversTypes['ImageAgentThread'], "imageAgentThreadUpdated", ParentType, ContextType, RequireFields<SubscriptionImageAgentThreadUpdatedArgs, 'id'>>;
-  kineticLightReadingUpdated?: SubscriptionResolver<ResolversTypes['KineticLightReading'], "kineticLightReadingUpdated", ParentType, ContextType>;
   taxonVisualUpdated?: SubscriptionResolver<ResolversTypes['TaxonVisual'], "taxonVisualUpdated", ParentType, ContextType, RequireFields<SubscriptionTaxonVisualUpdatedArgs, 'ottId'>>;
 }>;
 
@@ -1168,15 +792,6 @@ export type Resolvers<ContextType = Context> = ResolversObject<{
   ImageAgentThread?: ImageAgentThreadResolvers<ContextType>;
   JSONObject?: GraphQLScalarType;
   JWT?: GraphQLScalarType;
-  KineticLightAllowance?: KineticLightAllowanceResolvers<ContextType>;
-  KineticLightArrangement?: KineticLightArrangementResolvers<ContextType>;
-  KineticLightChord?: KineticLightChordResolvers<ContextType>;
-  KineticLightOctaveShift?: KineticLightOctaveShiftResolvers<ContextType>;
-  KineticLightPattern?: KineticLightPatternResolvers<ContextType>;
-  KineticLightReading?: KineticLightReadingResolvers<ContextType>;
-  KineticLightRepeat?: KineticLightRepeatResolvers<ContextType>;
-  KineticLightSection?: KineticLightSectionResolvers<ContextType>;
-  KineticLightSong?: KineticLightSongResolvers<ContextType>;
   Mentorship?: MentorshipResolvers<ContextType>;
   MentorshipQuote?: MentorshipQuoteResolvers<ContextType>;
   MentorshipReviews?: MentorshipReviewsResolvers<ContextType>;

@@ -1,7 +1,6 @@
 export { getBucket, PRIVATE_PREFIX, publicObjectPath } from './bucket.js';
 export {
   deleteObject,
-  downloadObject,
   listObjects,
   objectExists,
   uploadBuffer,
