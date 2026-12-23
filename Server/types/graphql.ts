@@ -219,6 +219,14 @@ export type KineticLightFile = {
   name: Scalars['NonEmptyString']['input'];
 };
 
+/** A passage under an octave line such as 8va. `start` and `end` are its first and last bar, counting from 1. `octaves` is how far the notes sound from where they are printed: 1 for 8va, -1 for 8vb, 2 for 15ma. */
+export type KineticLightOctaveShift = {
+  __typename?: 'KineticLightOctaveShift';
+  end: Scalars['Int']['output'];
+  octaves: Scalars['Int']['output'];
+  start: Scalars['Int']['output'];
+};
+
 /**
  * What a model is told about a song so it can arrange it. `steps` is how many
  * steps a beat is split into: 2 for eighth notes, 3 for triplets, 4 for
@@ -281,6 +289,9 @@ export type KineticLightReading = {
   musicxml?: Maybe<Scalars['String']['output']>;
   /** Pitched notes the sheet reader found. */
   notes?: Maybe<Scalars['Int']['output']>;
+  octaveShifts: Array<KineticLightOctaveShift>;
+  /** The repeats and octave lines printed on a sheet, as the vision model read them. `musicxml` is the sheet reader's and doesn't have them applied. */
+  repeats: Array<KineticLightRepeat>;
   source: KineticLightSource;
   /** Null once the reading has finished. */
   stage?: Maybe<KineticLightStage>;
@@ -290,6 +301,13 @@ export type KineticLightReading = {
   /** The file's name without its extension, until a reader finds the title. */
   title: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
+};
+
+/** A passage between repeat signs, played twice. `start` and `end` are its first and last bar, counting from 1. */
+export type KineticLightRepeat = {
+  __typename?: 'KineticLightRepeat';
+  end: Scalars['Int']['output'];
+  start: Scalars['Int']['output'];
 };
 
 /**
@@ -795,9 +813,11 @@ export type ResolversTypes = ResolversObject<{
   KineticLightBeat: KineticLightBeat;
   KineticLightChord: ResolverTypeWrapper<KineticLightChord>;
   KineticLightFile: KineticLightFile;
+  KineticLightOctaveShift: ResolverTypeWrapper<KineticLightOctaveShift>;
   KineticLightOutline: KineticLightOutline;
   KineticLightPattern: ResolverTypeWrapper<KineticLightPattern>;
   KineticLightReading: ResolverTypeWrapper<KineticLightReading>;
+  KineticLightRepeat: ResolverTypeWrapper<KineticLightRepeat>;
   KineticLightSection: ResolverTypeWrapper<KineticLightSection>;
   KineticLightSong: ResolverTypeWrapper<KineticLightSong>;
   KineticLightSongInput: KineticLightSongInput;
@@ -846,9 +866,11 @@ export type ResolversParentTypes = ResolversObject<{
   KineticLightArrangement: KineticLightArrangement;
   KineticLightChord: KineticLightChord;
   KineticLightFile: KineticLightFile;
+  KineticLightOctaveShift: KineticLightOctaveShift;
   KineticLightOutline: KineticLightOutline;
   KineticLightPattern: KineticLightPattern;
   KineticLightReading: KineticLightReading;
+  KineticLightRepeat: KineticLightRepeat;
   KineticLightSection: KineticLightSection;
   KineticLightSong: KineticLightSong;
   KineticLightSongInput: KineticLightSongInput;
@@ -962,6 +984,12 @@ export type KineticLightChordResolvers<ContextType = Context, ParentType extends
   symbol?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 }>;
 
+export type KineticLightOctaveShiftResolvers<ContextType = Context, ParentType extends ResolversParentTypes['KineticLightOctaveShift'] = ResolversParentTypes['KineticLightOctaveShift']> = ResolversObject<{
+  end?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  octaves?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  start?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+}>;
+
 export type KineticLightPatternResolvers<ContextType = Context, ParentType extends ResolversParentTypes['KineticLightPattern'] = ResolversParentTypes['KineticLightPattern']> = ResolversObject<{
   hat?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   highTom?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -984,12 +1012,19 @@ export type KineticLightReadingResolvers<ContextType = Context, ParentType exten
   mine?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   musicxml?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   notes?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  octaveShifts?: Resolver<Array<ResolversTypes['KineticLightOctaveShift']>, ParentType, ContextType>;
+  repeats?: Resolver<Array<ResolversTypes['KineticLightRepeat']>, ParentType, ContextType>;
   source?: Resolver<ResolversTypes['KineticLightSource'], ParentType, ContextType>;
   stage?: Resolver<Maybe<ResolversTypes['KineticLightStage']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['KineticLightStatus'], ParentType, ContextType>;
   tempo?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+}>;
+
+export type KineticLightRepeatResolvers<ContextType = Context, ParentType extends ResolversParentTypes['KineticLightRepeat'] = ResolversParentTypes['KineticLightRepeat']> = ResolversObject<{
+  end?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  start?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 }>;
 
 export type KineticLightSectionResolvers<ContextType = Context, ParentType extends ResolversParentTypes['KineticLightSection'] = ResolversParentTypes['KineticLightSection']> = ResolversObject<{
@@ -1136,8 +1171,10 @@ export type Resolvers<ContextType = Context> = ResolversObject<{
   KineticLightAllowance?: KineticLightAllowanceResolvers<ContextType>;
   KineticLightArrangement?: KineticLightArrangementResolvers<ContextType>;
   KineticLightChord?: KineticLightChordResolvers<ContextType>;
+  KineticLightOctaveShift?: KineticLightOctaveShiftResolvers<ContextType>;
   KineticLightPattern?: KineticLightPatternResolvers<ContextType>;
   KineticLightReading?: KineticLightReadingResolvers<ContextType>;
+  KineticLightRepeat?: KineticLightRepeatResolvers<ContextType>;
   KineticLightSection?: KineticLightSectionResolvers<ContextType>;
   KineticLightSong?: KineticLightSongResolvers<ContextType>;
   Mentorship?: MentorshipResolvers<ContextType>;

@@ -10,6 +10,7 @@ import {
   KineticLightStatus,
 } from '@/Server/types/graphql.js';
 import { notifyReading } from './notify.js';
+import { readMarks, type Marks } from './marks.js';
 import { readNotes, type Sheet } from './omr.js';
 import { publishReadingUpdated } from './pubsub.js';
 import { readChords, type Chords } from './read.js';
@@ -31,13 +32,20 @@ function settled<T>(
   return null;
 }
 
-const CLEARED = { stage: null, tempo: null, chords: [] };
+const CLEARED = {
+  stage: null,
+  tempo: null,
+  chords: [],
+  repeats: [],
+  octaveShifts: [],
+};
 
 function finish(
   sheet: PromiseSettledResult<Sheet | null>,
   model: PromiseSettledResult<Chords>,
   notes: Sheet | null,
-  chords: Chords | null
+  chords: Chords | null,
+  marks: Marks | null
 ): UpdateQuery<IKineticLightReading> {
   if (sheet.status === 'rejected' && model.status === 'rejected') {
     return {
@@ -63,6 +71,8 @@ function finish(
     tempo: chords?.tempo ?? null,
     beatsPerBar: chords?.beatsPerBar ?? null,
     chords: chords?.chords ?? [],
+    repeats: marks?.repeats ?? [],
+    octaveShifts: marks?.octaveShifts ?? [],
   };
 }
 
@@ -125,12 +135,14 @@ export async function runReading(
     notes: notes?.notes ?? null,
   });
 
-  const [model] = await Promise.allSettled([
+  const [model, marked] = await Promise.allSettled([
     readChords(name, bytes, mime, notes?.lines, progress),
+    notes ? readMarks(bytes, mime, notes.lines) : null,
   ]);
   const chords = settled(model, 'The chord model', name);
+  const marks = settled(marked, 'The marks model', name);
 
-  await save(finish(sheet, model, notes, chords));
+  await save(finish(sheet, model, notes, chords, marks));
 }
 
 /** Ends a read that couldn't start. */

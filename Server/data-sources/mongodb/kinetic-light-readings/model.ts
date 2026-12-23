@@ -4,6 +4,8 @@ import {
   KineticLightStatus,
   type KineticLightArrangement,
   type KineticLightChord,
+  type KineticLightOctaveShift,
+  type KineticLightRepeat,
   type KineticLightSource,
   type KineticLightStage,
 } from '@/Server/types/graphql.js';
@@ -20,6 +22,13 @@ export type KineticLightFailure =
 
 export type KineticLightReadingChord = Omit<KineticLightChord, '__typename'>;
 
+export type KineticLightReadingRepeat = Omit<KineticLightRepeat, '__typename'>;
+
+export type KineticLightReadingOctaveShift = Omit<
+  KineticLightOctaveShift,
+  '__typename'
+>;
+
 export interface IKineticLightReading extends Document {
   _id: Types.ObjectId;
   ownerGUID: string | null;
@@ -35,6 +44,8 @@ export interface IKineticLightReading extends Document {
   tempo: number | null;
   beatsPerBar: number | null;
   chords: KineticLightReadingChord[];
+  repeats: KineticLightReadingRepeat[];
+  octaveShifts: KineticLightReadingOctaveShift[];
   arrangement: KineticLightArrangement | null;
   example: boolean;
   expiresAt: Date;
@@ -47,6 +58,23 @@ const ChordSchema = new Schema<KineticLightReadingChord>(
     bar: { type: Number, required: true },
     beat: { type: Number, required: true },
     symbol: { type: String, required: true },
+  },
+  { _id: false }
+);
+
+const RepeatSchema = new Schema<KineticLightReadingRepeat>(
+  {
+    start: { type: Number, required: true },
+    end: { type: Number, required: true },
+  },
+  { _id: false }
+);
+
+const OctaveShiftSchema = new Schema<KineticLightReadingOctaveShift>(
+  {
+    start: { type: Number, required: true },
+    end: { type: Number, required: true },
+    octaves: { type: Number, required: true },
   },
   { _id: false }
 );
@@ -66,6 +94,8 @@ const KineticLightReadingSchema = new Schema<IKineticLightReading>(
     tempo: { type: Number, default: null },
     beatsPerBar: { type: Number, default: null },
     chords: { type: [ChordSchema], default: [] },
+    repeats: { type: [RepeatSchema], default: [] },
+    octaveShifts: { type: [OctaveShiftSchema], default: [] },
     arrangement: { type: Schema.Types.Mixed, default: null },
     example: { type: Boolean, default: false },
     expiresAt: {

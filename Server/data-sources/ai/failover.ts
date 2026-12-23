@@ -20,6 +20,7 @@ const TIMEOUT_MS = {
   vision: 45_000,
   image: 90_000,
   chords: 120_000,
+  marks: 120_000,
   arrangement: 60_000,
 } as const;
 

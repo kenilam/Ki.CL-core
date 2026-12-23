@@ -20,7 +20,7 @@ const TEMPERATURE = 0.1;
 const MAX_TITLE_LENGTH = 60;
 const DEFAULT_TEMPO = 90;
 const DEFAULT_BEATS_PER_BAR = 4;
-const MODELS = [
+export const MODELS = [
   'gemini-3.5-flash',
   'gemini-flash-latest',
   'gemini-flash-lite-latest',
