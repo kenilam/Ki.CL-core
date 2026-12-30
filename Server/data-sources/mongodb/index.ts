@@ -35,7 +35,10 @@ export async function pingPrimary(): Promise<boolean> {
   try {
     await db.command(
       { ping: 1 },
-      { readPreference: 'primary', timeoutMS: PING_TIMEOUT_MS }
+      {
+        readPreference: 'primary',
+        signal: AbortSignal.timeout(PING_TIMEOUT_MS),
+      }
     );
     return true;
   } catch (error) {
